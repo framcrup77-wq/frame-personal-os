@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { Flame, Sparkles, Rotate3d } from 'lucide-react';
+import { Flame, Sparkles, Rotate3d, Play, Image } from 'lucide-react';
 import { sfx } from '../utils/sfx';
 
 const CORE_FORMS = [
@@ -15,6 +15,15 @@ export function HoloCore3D({
   dailySolved = 0,
   weaknessRanking = [],
   mistakeCount = 0,
+  profileName = 'FRAME (เฟรม)',
+  totalXP = 0,
+  backdropImage = '',
+  backdropPos = 'object-center',
+  backdropLabel = '',
+  backdropIndex = 0,
+  backdropTotal = 4,
+  onCycleBackdrop,
+  onStartDailyQuiz,
 }) {
   const mountRef = useRef(null);
   const overdriveRef = useRef(0);
@@ -75,8 +84,8 @@ export function HoloCore3D({
       return undefined;
     }
 
-    const width = container.clientWidth || 320;
-    const height = container.clientHeight || 260;
+    const width = container.clientWidth || 640;
+    const height = container.clientHeight || 400;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
     renderer.setClearColor(0x000000, 0);
@@ -85,21 +94,22 @@ export function HoloCore3D({
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
-    camera.position.set(0, 0.12, 6.35);
+    // Closer centerpiece framing so the 3D Anti-Magic Core feels large and commanding
+    camera.position.set(0, 0.08, 5.25);
 
     // Black Clover Devil Union Lighting
-    const ambient = new THREE.AmbientLight(0xf1f5f9, 0.48);
+    const ambient = new THREE.AmbientLight(0xf1f5f9, 0.52);
     scene.add(ambient);
 
-    const crimsonLight = new THREE.PointLight(0xff2e4c, 4.4, 24);
+    const crimsonLight = new THREE.PointLight(0xff2e4c, 4.8, 26);
     crimsonLight.position.set(-3.4, 2.6, 3.8);
     scene.add(crimsonLight);
 
-    const goldLight = new THREE.PointLight(0xe8be5a, 3.6, 22);
+    const goldLight = new THREE.PointLight(0xe8be5a, 4.0, 24);
     goldLight.position.set(3.6, -2.2, 3.8);
     scene.add(goldLight);
 
-    const steelLight = new THREE.PointLight(0x94a3b8, 2.0, 18);
+    const steelLight = new THREE.PointLight(0x94a3b8, 2.2, 20);
     steelLight.position.set(0, 3.5, -3.5);
     scene.add(steelLight);
 
@@ -109,7 +119,6 @@ export function HoloCore3D({
     const coreGroup = new THREE.Group();
     rootGroup.add(coreGroup);
 
-    // Core crystal reacts to overall mastery (more gold glow when mastery is high, intense crimson when weak)
     const coreMat = new THREE.MeshPhysicalMaterial({
       color: 0x16090e,
       emissive: 0x991124,
@@ -119,20 +128,20 @@ export function HoloCore3D({
       clearcoat: 1.0,
       flatShading: true,
       transparent: true,
-      opacity: 0.95,
+      opacity: 0.96,
     });
 
     const wireMat = new THREE.MeshBasicMaterial({
       color: 0xe8be5a,
       wireframe: true,
       transparent: true,
-      opacity: 0.68,
+      opacity: 0.72,
     });
 
     const innerGlowMat = new THREE.MeshBasicMaterial({
       color: 0xff2e4c,
       transparent: true,
-      opacity: 0.48,
+      opacity: 0.5,
     });
 
     const buildCoreGeometry = (type) => {
@@ -145,48 +154,45 @@ export function HoloCore3D({
       let mainGeo;
       let outerGeo;
       if (type === 'grimoire') {
-        mainGeo = new THREE.TorusKnotGeometry(0.82, 0.23, 96, 18, 2, 3);
-        outerGeo = new THREE.IcosahedronGeometry(1.42, 1);
+        mainGeo = new THREE.TorusKnotGeometry(0.84, 0.24, 96, 18, 2, 3);
+        outerGeo = new THREE.IcosahedronGeometry(1.44, 1);
       } else if (type === 'fiveleaf') {
-        mainGeo = new THREE.OctahedronGeometry(1.16, 0);
-        outerGeo = new THREE.OctahedronGeometry(1.54, 1);
+        mainGeo = new THREE.OctahedronGeometry(1.18, 0);
+        outerGeo = new THREE.OctahedronGeometry(1.56, 1);
       } else {
-        mainGeo = new THREE.IcosahedronGeometry(1.04, 0);
-        outerGeo = new THREE.IcosahedronGeometry(1.38, 1);
+        mainGeo = new THREE.IcosahedronGeometry(1.06, 0);
+        outerGeo = new THREE.IcosahedronGeometry(1.4, 1);
       }
 
       const solidMesh = new THREE.Mesh(mainGeo, coreMat);
       const wireMesh = new THREE.Mesh(outerGeo, wireMat);
-      const heartMesh = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 16), innerGlowMat);
+      const heartMesh = new THREE.Mesh(new THREE.SphereGeometry(0.44, 16, 16), innerGlowMat);
       coreGroup.add(solidMesh, wireMesh, heartMesh);
     };
 
     buildCoreGeometry(formRef.current);
     rebuildCoreRef.current = buildCoreGeometry;
 
-    // 3 Data-Linked Grimoire Magic Circle Rings:
-    // Ring 1 (Inner Gold)    -> Accuracy %
-    // Ring 2 (Mid Crimson)   -> Daily Quiz Progress
-    // Ring 3 (Outer Silver)  -> Memory Health %
+    // 3 Data-Linked Grimoire Magic Circle Rings
     const ring1Mat = new THREE.MeshStandardMaterial({
       color: 0xe8be5a,
       emissive: 0xa16207,
-      emissiveIntensity: 0.72,
+      emissiveIntensity: 0.75,
       metalness: 0.88,
       roughness: 0.2,
     });
-    const ring1 = new THREE.Mesh(new THREE.TorusGeometry(1.86, 0.035, 16, 100), ring1Mat);
+    const ring1 = new THREE.Mesh(new THREE.TorusGeometry(1.88, 0.036, 16, 100), ring1Mat);
     ring1.rotation.x = Math.PI / 2.6;
     rootGroup.add(ring1);
 
     const ring2Mat = new THREE.MeshStandardMaterial({
       color: 0xff2e4c,
       emissive: 0xb91c1c,
-      emissiveIntensity: 0.85,
+      emissiveIntensity: 0.88,
       metalness: 0.65,
       roughness: 0.22,
     });
-    const ring2 = new THREE.Mesh(new THREE.TorusGeometry(2.22, 0.026, 16, 100), ring2Mat);
+    const ring2 = new THREE.Mesh(new THREE.TorusGeometry(2.24, 0.028, 16, 100), ring2Mat);
     ring2.rotation.y = Math.PI / 3;
     ring2.rotation.x = -Math.PI / 5;
     rootGroup.add(ring2);
@@ -194,21 +200,21 @@ export function HoloCore3D({
     const ring3Mat = new THREE.MeshStandardMaterial({
       color: 0xe2e8f0,
       emissive: 0x64748b,
-      emissiveIntensity: 0.45,
+      emissiveIntensity: 0.48,
       metalness: 0.88,
       roughness: 0.22,
       transparent: true,
-      opacity: 0.8,
+      opacity: 0.82,
     });
-    const ring3 = new THREE.Mesh(new THREE.TorusGeometry(2.55, 0.017, 12, 100), ring3Mat);
+    const ring3 = new THREE.Mesh(new THREE.TorusGeometry(2.58, 0.018, 12, 100), ring3Mat);
     ring3.rotation.x = Math.PI / 1.9;
     ring3.rotation.z = Math.PI / 4;
     rootGroup.add(ring3);
 
-    // 6 Orbiting Topic Shards — Each shard's color & pulse reflect the 6 Accounting Topics' live mastery!
+    // 6 Orbiting Topic Shards synced directly to the 6 Accounting Topics
     const shardsGroup = new THREE.Group();
     rootGroup.add(shardsGroup);
-    const shardGeo = new THREE.OctahedronGeometry(0.16, 0);
+    const shardGeo = new THREE.OctahedronGeometry(0.17, 0);
     const shardMeshes = Array.from({ length: 6 }, (_, i) => {
       const mat = new THREE.MeshStandardMaterial({
         color: 0xe8be5a,
@@ -219,8 +225,8 @@ export function HoloCore3D({
       });
       const mesh = new THREE.Mesh(shardGeo, mat);
       const angle = (i / 6) * Math.PI * 2;
-      mesh.userData = { angle, radius: 2.38, yOffset: (i % 2 === 0 ? 1 : -1) * 0.30 };
-      mesh.position.set(Math.cos(angle) * 2.38, mesh.userData.yOffset, Math.sin(angle) * 2.38);
+      mesh.userData = { angle, radius: 2.4, yOffset: (i % 2 === 0 ? 1 : -1) * 0.32 };
+      mesh.position.set(Math.cos(angle) * 2.4, mesh.userData.yOffset, Math.sin(angle) * 2.4);
       shardsGroup.add(mesh);
       return mesh;
     });
@@ -232,11 +238,11 @@ export function HoloCore3D({
       opacity: 0,
       side: THREE.DoubleSide,
     });
-    const shockRing = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.3, 64), shockMat);
+    const shockRing = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.32, 64), shockMat);
     scene.add(shockRing);
 
-    // 3D Swirling Anti-Magic Ember Field (360 particles)
-    const particleCount = 360;
+    // 3D Swirling Anti-Magic Ember Field (420 particles)
+    const particleCount = 420;
     const basePositions = new Float32Array(particleCount * 3);
     const positions = new Float32Array(particleCount * 3);
     const colors = new Float32Array(particleCount * 3);
@@ -245,11 +251,11 @@ export function HoloCore3D({
     const cEmber = new THREE.Color(0xfb7185);
 
     for (let i = 0; i < particleCount; i++) {
-      const radius = 1.55 + Math.random() * 3.1;
+      const radius = 1.65 + Math.random() * 3.4;
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
       const x = radius * Math.sin(phi) * Math.cos(theta);
-      const y = radius * Math.sin(phi) * Math.sin(theta) * 0.68;
+      const y = radius * Math.sin(phi) * Math.sin(theta) * 0.66;
       const z = radius * Math.cos(phi);
       basePositions[i * 3] = x;
       basePositions[i * 3 + 1] = y;
@@ -268,17 +274,17 @@ export function HoloCore3D({
     pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     pGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     const pMat = new THREE.PointsMaterial({
-      size: 0.058,
+      size: 0.056,
       vertexColors: true,
       transparent: true,
-      opacity: 0.88,
+      opacity: 0.86,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
     const particles = new THREE.Points(pGeo, pMat);
     rootGroup.add(particles);
 
-    // Drag-to-Orbit (Mouse & iPad Touch)
+    // Drag-to-Orbit (Mouse & Touch)
     let dragging = false;
     let prevX = 0;
     let prevY = 0;
@@ -314,9 +320,11 @@ export function HoloCore3D({
 
     const resizeObserver = new ResizeObserver(() => {
       if (!container) return;
-      const w = container.clientWidth || 320;
-      const h = container.clientHeight || 260;
+      const w = container.clientWidth || 640;
+      const h = container.clientHeight || 400;
       camera.aspect = w / h;
+      // Keep model generously framed on narrow portrait screens too
+      camera.position.z = w < 480 ? 6.4 : 5.25;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     });
@@ -342,7 +350,6 @@ export function HoloCore3D({
         overdriveRef.current = Math.max(0, overdriveRef.current - dt * 0.88);
       }
 
-      // Data-driven core energy: scales rotation & emissive glow by mastery + daily quiz progress
       const masteryFactor = Math.max(0.25, (live.masteryPercent || 0) / 100);
       const dailyFactor = Math.max(0.2, (live.dailySolved || 0) / 10);
       const speedMult = 0.85 + masteryFactor * 0.45 + boost * 5.2;
@@ -354,7 +361,6 @@ export function HoloCore3D({
         velY *= 0.92;
       }
 
-      // Blend core emissive between Crimson (needs work) and Antique Gold (high mastery)
       coreMat.emissive.copy(colEmissiveLow).lerp(colEmissiveHigh, Math.max(0, (masteryFactor - 0.5) * 1.4));
       coreMat.emissiveIntensity = 0.85 + Math.sin(t * 3.1) * 0.18 + boost * 2.1;
 
@@ -363,7 +369,6 @@ export function HoloCore3D({
       const pulse = 1 + Math.sin(t * 2.8) * 0.045 + boost * 0.18;
       coreGroup.scale.setScalar(pulse);
 
-      // Ring glow intensities react to real metrics
       ring1Mat.emissiveIntensity = 0.35 + masteryFactor * 0.8 + boost * 1.1;
       ring2Mat.emissiveIntensity = 0.4 + dailyFactor * 0.9 + boost * 1.2;
       ring3Mat.opacity = 0.45 + ((live.memoryPercent || 0) / 100) * 0.5;
@@ -372,10 +377,9 @@ export function HoloCore3D({
       ring1.rotation.x = Math.PI / 2.6 + Math.sin(t * 0.95) * 0.16;
       ring2.rotation.y -= dt * (0.45 + dailyFactor * 0.4) * speedMult;
       ring2.rotation.z += dt * 0.25 * speedMult;
-      ring3.rotation.y += dt * 0.30 * speedMult;
+      ring3.rotation.y += dt * 0.3 * speedMult;
       ring3.rotation.x = Math.PI / 1.9 + Math.cos(t * 0.72) * 0.18;
 
-      // Sync the 6 orbiting shards directly to the 6 Accounting Topics' accuracy!
       const ranking = live.weaknessRanking || [];
       shardMeshes.forEach((m, idx) => {
         const topicStat = ranking[idx];
@@ -420,8 +424,8 @@ export function HoloCore3D({
         shockMat.opacity = 0;
       }
 
-      crimsonLight.intensity = 3.8 + (live.mistakeCount > 0 ? 0.9 : 0) + boost * 6.0;
-      goldLight.intensity = 2.8 + masteryFactor * 1.6 + boost * 4.5;
+      crimsonLight.intensity = 4.0 + (live.mistakeCount > 0 ? 0.9 : 0) + boost * 6.0;
+      goldLight.intensity = 3.0 + masteryFactor * 1.6 + boost * 4.5;
 
       renderer.render(scene, camera);
     };
@@ -454,91 +458,132 @@ export function HoloCore3D({
   }, []);
 
   return (
-    <div className="relative h-full min-h-[320px] sm:min-h-[350px] glass-card-gold overflow-hidden flex flex-col justify-between p-4">
+    <section className="relative min-h-[430px] sm:min-h-[490px] lg:min-h-[540px] glass-card-gold overflow-hidden flex flex-col justify-between p-4 sm:p-6">
+      {/* Soft Atmospheric Black Clover Backdrop behind the 3D Stage */}
+      {backdropImage && (
+        <img
+          src={backdropImage}
+          alt=""
+          aria-hidden="true"
+          className={`pointer-events-none select-none absolute inset-0 w-full h-full object-cover ${backdropPos} opacity-25 transition-all duration-500`}
+        />
+      )}
       <div
-        className="pointer-events-none absolute inset-0 opacity-80"
+        className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(circle at 50% 46%, rgba(255, 46, 76, 0.22), rgba(232, 190, 90, 0.09) 44%, transparent 74%)',
+            'radial-gradient(circle at 50% 48%, rgba(255, 46, 76, 0.18) 0%, rgba(10, 8, 15, 0.72) 52%, rgba(6, 6, 10, 0.94) 100%)',
         }}
       />
 
-      {/* Top Overlay Header */}
-      <div className="relative z-10 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[#ff2e4c] animate-pulse" />
-          <span className="text-xs font-bold text-[#f3cf7a] tracking-wide">
-            3D GRIMOIRE CORE • ผูกข้อมูลจริง
+      {/* Minimal Top Bar inside 3D Centerpiece */}
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <span className="w-2.5 h-2.5 rounded-full bg-[#ff2e4c] animate-pulse" />
+          <h1 className="text-sm sm:text-base font-bold text-white tracking-wide">
+            {profileName}
+          </h1>
+          <span className="px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-300/35 font-mono text-xs font-bold text-amber-200 tabular-nums">
+            {totalXP} XP
           </span>
         </div>
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/55 border border-white/15 text-[11px] text-slate-200">
-          <Rotate3d className="w-3.5 h-3.5 text-rose-400" strokeWidth={1.8} />
-          <span>ลากหมุน 360°</span>
-        </span>
+
+        <div className="flex items-center gap-2">
+          {onCycleBackdrop && (
+            <button
+              type="button"
+              onClick={onCycleBackdrop}
+              className="min-h-[34px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/60 hover:bg-black/80 border border-amber-300/30 text-[11px] font-medium text-amber-200 transition-colors"
+              title={`ฉากหลัง: ${backdropLabel}`}
+            >
+              <Image className="w-3.5 h-3.5" strokeWidth={1.7} />
+              <span className="hidden sm:inline">{backdropLabel}</span>
+              <span className="font-mono">({backdropIndex + 1}/{backdropTotal})</span>
+            </button>
+          )}
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/60 border border-white/15 text-[11px] text-slate-200">
+            <Rotate3d className="w-3.5 h-3.5 text-rose-400" strokeWidth={1.8} />
+            <span>ลากหมุน 360°</span>
+          </span>
+        </div>
       </div>
 
-      {/* Interactive Three.js WebGL Stage */}
-      <div className="relative flex-1 min-h-[195px] w-full my-1">
+      {/* HUGE CENTERED 3D THREE.JS STAGE */}
+      <div className="relative flex-1 min-h-[290px] sm:min-h-[340px] lg:min-h-[385px] w-full my-1">
         {webglError ? (
           <div className="h-full flex items-center justify-center text-xs text-slate-400">
             อุปกรณ์ไม่รองรับ WebGL 3D
           </div>
         ) : (
-          <div ref={mountRef} className="w-full h-full min-h-[195px]" />
+          <div ref={mountRef} className="w-full h-full min-h-[290px] sm:min-h-[340px] lg:min-h-[385px]" />
         )}
 
-        {/* Synced Data Telemetry Strip */}
-        <div className="pointer-events-none absolute bottom-1 inset-x-1 flex flex-wrap items-center justify-between gap-1.5">
-          <div className="flex items-center gap-1.5">
-            <span className="px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-md border border-amber-300/40 font-mono text-[11px] text-amber-200">
+        {/* Floating Live Telemetry Pills */}
+        <div className="pointer-events-none absolute bottom-1 inset-x-0 flex flex-wrap items-center justify-center sm:justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="px-3 py-1 rounded-full bg-black/70 backdrop-blur-md border border-amber-300/40 font-mono text-xs text-amber-200 font-semibold">
               แม่นยำ {masteryPercent}%
             </span>
-            <span className="px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-md border border-rose-400/40 font-mono text-[11px] text-rose-200">
+            <span className="px-3 py-1 rounded-full bg-black/70 backdrop-blur-md border border-rose-400/40 font-mono text-xs text-rose-200 font-semibold">
               ความจำ {memoryPercent}%
             </span>
           </div>
-          <span className="px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-md border border-white/15 font-mono text-[11px] text-slate-200">
-            6 ผลึก = 6 หมวดบัญชี
+          <span className="hidden sm:inline-flex px-3 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/15 font-mono text-xs text-slate-200">
+            6 ผลึก = 6 หมวดบัญชีขั้นต้น
           </span>
         </div>
       </div>
 
-      {/* Bottom Interactive 3D Controls + DEVIL UNION Shockwave Button */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-white/[0.08]">
-        <div className="flex items-center gap-1.5">
+      {/* Clean Bottom Controls + Primary Daily Quiz CTA */}
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-white/10">
+        <div className="flex flex-wrap items-center gap-1.5">
           {CORE_FORMS.map((f) => (
             <button
               key={f.id}
               type="button"
               onClick={() => switchForm(f.id)}
-              className={`min-h-[36px] px-2.5 py-1 rounded-xl text-[11px] font-semibold border transition-all ${
+              className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
                 coreForm === f.id
                   ? 'bg-rose-500/25 border-rose-400/60 text-rose-100'
-                  : 'bg-white/[0.05] border-white/10 text-slate-300 hover:text-white'
+                  : 'bg-black/45 border-white/12 text-slate-300 hover:text-white hover:border-white/25'
               }`}
             >
               {f.label}
             </button>
           ))}
+
+          <button
+            type="button"
+            onClick={triggerOverdrive}
+            className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 border transition-all active:scale-95 ${
+              overdriveActive
+                ? 'bg-[#be123c] text-white border-amber-200'
+                : 'bg-rose-600/25 hover:bg-rose-600/40 border-rose-400/50 text-rose-100'
+            }`}
+          >
+            {overdriveActive ? (
+              <Sparkles className="w-3.5 h-3.5 animate-spin" strokeWidth={2} />
+            ) : (
+              <Flame className="w-3.5 h-3.5" strokeWidth={2} />
+            )}
+            <span>DEVIL UNION</span>
+          </button>
         </div>
 
-        <button
-          type="button"
-          onClick={triggerOverdrive}
-          className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 border transition-all active:scale-95 ${
-            overdriveActive
-              ? 'bg-gradient-to-r from-rose-500 to-amber-400 text-white border-amber-200 shadow-[0_0_26px_rgba(255,46,76,0.85)]'
-              : 'bg-gradient-to-r from-rose-600/35 to-amber-500/30 hover:from-rose-600/55 hover:to-amber-500/45 border-rose-400/55 text-rose-100'
-          }`}
-        >
-          {overdriveActive ? (
-            <Sparkles className="w-3.5 h-3.5 animate-spin" strokeWidth={2} />
-          ) : (
-            <Flame className="w-3.5 h-3.5" strokeWidth={2} />
-          )}
-          <span>{overdriveActive ? 'DEVIL UNION!' : 'DEVIL UNION'}</span>
-        </button>
+        {onStartDailyQuiz && (
+          <button
+            type="button"
+            onClick={() => {
+              sfx.lock();
+              onStartDailyQuiz();
+            }}
+            className="min-h-[42px] px-5 py-2 rounded-xl hud-btn-solid text-xs sm:text-sm inline-flex items-center gap-2"
+          >
+            <Play className="w-4 h-4" strokeWidth={2} />
+            <span>เริ่มควิซวันนี้ ({dailySolved}/10)</span>
+          </button>
+        )}
       </div>
-    </div>
+    </section>
   );
 }

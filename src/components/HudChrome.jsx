@@ -17,37 +17,12 @@ import { CyberFXLayer } from './CyberFXLayer';
 
 const FX_STORAGE_KEY = 'frame_personal_os_fx_v1';
 
-const DOCK_TABS = [
-  {
-    id: 'home',
-    label: 'หน้าหลัก',
-    icon: Home,
-    glow: 'from-emerald-400/25 to-teal-400/20 border-emerald-400/50 text-emerald-300',
-  },
-  {
-    id: 'finance',
-    label: 'การเงิน',
-    icon: Wallet,
-    glow: 'from-teal-400/25 to-emerald-400/20 border-teal-400/50 text-teal-300',
-  },
-  {
-    id: 'stack',
-    label: 'บทเรียน',
-    icon: Layers,
-    glow: 'from-sky-400/25 to-teal-400/20 border-sky-400/50 text-sky-300',
-  },
-  {
-    id: 'exam',
-    label: 'ฝึกสอบ',
-    icon: FileCheck2,
-    glow: 'from-amber-400/25 to-orange-400/20 border-amber-400/50 text-amber-300',
-  },
-  {
-    id: 'discover',
-    label: 'ค้นพบ',
-    icon: Compass,
-    glow: 'from-amber-300/25 to-emerald-400/20 border-amber-300/55 text-amber-200',
-  },
+const NAV_TABS = [
+  { id: 'home', label: 'หน้าหลัก', sub: 'ศูนย์กลาง 3D', icon: Home },
+  { id: 'finance', label: 'การเงิน', sub: 'สลิป & กราฟ', icon: Wallet },
+  { id: 'stack', label: 'บทเรียน', sub: 'แผนผัง 6 ขั้น', icon: Layers },
+  { id: 'exam', label: 'ฝึกสอบ', sub: 'บัญชีอังกฤษ', icon: FileCheck2 },
+  { id: 'discover', label: 'ค้นพบ', sub: 'เพลง & สกิล', icon: Compass },
 ];
 
 function MobileTabItem({ tab, active, badgeCount, onSelect }) {
@@ -136,58 +111,24 @@ export function HudChrome({
       data-hud-mode={activeTab === 'exam' ? 'exam' : 'default'}
       className="cockpit-backdrop min-h-screen flex flex-col relative"
     >
-      {/* Interactive Starfield, Constellation Threads & Twilight Meteors */}
+      {/* Subtle Black Clover Anti-Magic Ember & Constellation Layer */}
       <CyberFXLayer enabled={fxEnabled} examMode={activeTab === 'exam'} />
 
-      {/* Floating Top Glass Bar */}
-      <div className="sticky top-0 z-30 px-3 sm:px-6 pt-3 pb-1">
-        <header className="max-w-7xl mx-auto glass-topbar px-3 sm:px-4 min-h-[52px] py-1.5 flex items-center justify-between gap-2">
-          {/* Left: Brand Pill + Desktop/iPad Nav */}
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <button
-              type="button"
-              onClick={() => {
-                sfx.click();
-                onTabChange('home');
-              }}
-              className="min-h-[38px] flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/45 text-rose-100 text-xs font-bold shrink-0"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-[#f3cf7a]" strokeWidth={1.8} />
-              <span>FRAME // CLOVER</span>
-            </button>
+      {/* Mobile & iPad Portrait Slim Top Bar (hidden on lg+ where Left Sidebar handles navigation) */}
+      <div className="lg:hidden sticky top-0 z-30 px-3 sm:px-5 pt-3 pb-1">
+        <header className="max-w-5xl mx-auto glass-topbar px-3 sm:px-4 min-h-[50px] py-1.5 flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              sfx.click();
+              onTabChange('home');
+            }}
+            className="min-h-[36px] flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/45 text-rose-100 text-xs font-bold shrink-0 whitespace-nowrap"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[#f3cf7a]" strokeWidth={1.8} />
+            <span>FRAME // CLOVER</span>
+          </button>
 
-            <nav aria-label="เมนูหลัก" className="hidden lg:flex items-center gap-1 text-xs">
-              {DOCK_TABS.map((t) => {
-                const active = activeTab === t.id;
-                const badge = t.id === 'exam' ? mistakeCount : t.id === 'stack' ? dueCount : 0;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    aria-current={active ? 'page' : undefined}
-                    onClick={() => {
-                      sfx.click();
-                      onTabChange(t.id);
-                    }}
-                    className={`min-h-[38px] px-3.5 py-1.5 rounded-full inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all ${
-                      active
-                        ? 'bg-rose-500/22 border border-rose-400/50 text-white font-semibold'
-                        : 'border border-transparent text-slate-300 hover:text-white hover:bg-white/[0.06]'
-                    }`}
-                  >
-                    <span>{t.label}</span>
-                    {badge > 0 && (
-                      <span className="px-1.5 py-0.5 rounded-full bg-[#be123c] text-white font-mono text-[10px] font-bold leading-none">
-                        {badge}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </nav>
-          </div>
-
-          {/* Right: Streak + FX + Sound + สูตรบัญชี + โปรไฟล์ + Clock */}
           <div className="flex items-center gap-1.5 shrink-0">
             <div className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-amber-400/12 border border-amber-400/30 text-amber-200 text-xs font-semibold whitespace-nowrap">
               <Flame className="w-3.5 h-3.5 text-rose-400" strokeWidth={1.8} />
@@ -196,26 +137,10 @@ export function HudChrome({
 
             <button
               type="button"
-              onClick={toggleFx}
-              aria-pressed={fxEnabled}
-              title="เปิด/ปิดเอฟเฟกต์ออร่าแอนตี้เมจิก"
-              className={`min-h-[38px] hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap transition-all ${
-                fxEnabled
-                  ? 'bg-rose-500/20 border-rose-400/45 text-rose-100'
-                  : 'bg-white/[0.05] border-white/10 text-slate-400'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5 text-[#f3cf7a]" strokeWidth={1.8} />
-              <span>FX</span>
-            </button>
-
-            <button
-              type="button"
               onClick={onToggleSfx}
               aria-pressed={sfxEnabled}
               aria-label={sfxEnabled ? 'ปิดเสียงปุ่มกด' : 'เปิดเสียงปุ่มกด'}
-              className="min-h-[38px] min-w-[38px] flex items-center justify-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 hover:border-white/25 text-xs text-slate-200 hover:text-white transition-colors"
-              title="เปิด/ปิดเสียงปุ่มกด"
+              className="min-h-[36px] min-w-[36px] flex items-center justify-center px-2 py-1 rounded-full bg-white/[0.06] border border-white/10 text-slate-200"
             >
               {sfxEnabled ? (
                 <Volume2 className="w-4 h-4 hud-text" strokeWidth={1.8} />
@@ -226,12 +151,11 @@ export function HudChrome({
 
             <button
               type="button"
-              onMouseEnter={() => sfx.hover()}
               onClick={() => {
                 sfx.lock();
                 onOpenCheatSheet();
               }}
-              className="min-h-[38px] flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/18 border border-amber-300/40 text-amber-200 hover:text-white text-xs font-semibold whitespace-nowrap transition-all"
+              className="min-h-[36px] flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/18 border border-amber-300/40 text-amber-200 text-xs font-semibold whitespace-nowrap"
             >
               <BookOpen className="w-3.5 h-3.5" strokeWidth={1.8} />
               <span>สูตรบัญชี</span>
@@ -239,41 +163,193 @@ export function HudChrome({
 
             <button
               type="button"
+              aria-label="โปรไฟล์"
               aria-current={activeTab === 'vault' ? 'page' : undefined}
               onClick={() => {
                 sfx.click();
                 onTabChange('vault');
               }}
-              className={`min-h-[38px] flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold whitespace-nowrap transition-all ${
+              className={`min-h-[36px] flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap ${
                 activeTab === 'vault'
                   ? 'bg-rose-500/22 border-rose-400/50 text-white'
-                  : 'bg-white/[0.06] border-white/12 text-slate-200 hover:text-white hover:border-white/25'
+                  : 'bg-white/[0.06] border-white/12 text-slate-200'
               }`}
             >
               <Shield className="w-3.5 h-3.5" strokeWidth={1.8} />
               <span className="hidden sm:inline">โปรไฟล์</span>
             </button>
-
-            <div className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/10 font-mono text-[11px] text-slate-200 tabular-nums whitespace-nowrap">
-              <span className="font-sans text-slate-300">{thaiDate}</span>
-              <span className="text-slate-500">•</span>
-              <span className="font-bold text-white">{timeStr}</span>
-            </div>
           </div>
         </header>
       </div>
 
-      {/* Main Content */}
-      <main className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 pt-4 pb-24 lg:pb-10">
-        {children}
-      </main>
+      {/* Desktop App Shell: Sleek Floating Left Sidebar + Clean Main Stage */}
+      <div className="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-6 py-3 lg:py-5 flex gap-5 items-start">
+        {/* LEFT SIDEBAR NAVIGATION (Desktop lg+) */}
+        <aside
+          aria-label="แถบเมนูด้านข้าง"
+          className="hidden lg:flex flex-col justify-between w-[224px] shrink-0 sticky top-5 h-[calc(100vh-40px)] max-h-[820px] glass-card-gold p-3.5"
+        >
+          <div className="space-y-4">
+            {/* Brand Header */}
+            <button
+              type="button"
+              onClick={() => {
+                sfx.click();
+                onTabChange('home');
+              }}
+              className="w-full text-left px-3 py-2.5 rounded-xl bg-rose-500/14 border border-rose-400/35 hover:border-amber-300/50 transition-colors"
+            >
+              <div className="flex items-center gap-2 text-xs font-bold text-rose-100">
+                <Sparkles className="w-4 h-4 text-[#f3cf7a] shrink-0" strokeWidth={1.8} />
+                <span className="tracking-wide">FRAME // CLOVER</span>
+              </div>
+              <div className="text-[11px] text-amber-200/80 mt-0.5 font-mono">
+                UTCC · บัญชี ปี 1
+              </div>
+            </button>
 
-      {/* Mobile & iPad Portrait Bottom Dock (hidden on lg+ where top bar navigates) */}
+            {/* Primary Navigation Links */}
+            <nav aria-label="เมนูหลัก" className="space-y-1.5">
+              {NAV_TABS.map((t) => {
+                const Icon = t.icon;
+                const active = activeTab === t.id;
+                const badge = t.id === 'exam' ? mistakeCount : t.id === 'stack' ? dueCount : 0;
+
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    aria-current={active ? 'page' : undefined}
+                    onClick={() => {
+                      sfx.click();
+                      onTabChange(t.id);
+                    }}
+                    className={`w-full min-h-[46px] px-3 py-2 rounded-xl flex items-center justify-between gap-2 border transition-all text-left ${
+                      active
+                        ? 'bg-rose-500/20 border-amber-300/55 text-white'
+                        : 'border-transparent text-slate-300 hover:text-white hover:bg-white/[0.05] hover:border-white/10'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Icon
+                        className={`w-4 h-4 shrink-0 ${active ? 'text-[#f3cf7a]' : 'text-slate-400'}`}
+                        strokeWidth={active ? 2 : 1.7}
+                      />
+                      <div className="min-w-0">
+                        <div className={`text-xs leading-tight ${active ? 'font-bold text-white' : 'font-medium'}`}>
+                          {t.label}
+                        </div>
+                        <div className="text-[11px] text-slate-400 leading-tight truncate">{t.sub}</div>
+                      </div>
+                    </div>
+                    {badge > 0 && (
+                      <span className="shrink-0 min-w-[20px] h-5 px-1.5 rounded-full bg-[#be123c] text-white font-mono text-[11px] font-bold flex items-center justify-center">
+                        {badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+
+              {/* Profile / Vault link */}
+              <button
+                type="button"
+                aria-current={activeTab === 'vault' ? 'page' : undefined}
+                onClick={() => {
+                  sfx.click();
+                  onTabChange('vault');
+                }}
+                className={`w-full min-h-[46px] px-3 py-2 rounded-xl flex items-center gap-2.5 border transition-all text-left ${
+                  activeTab === 'vault'
+                    ? 'bg-rose-500/20 border-amber-300/55 text-white'
+                    : 'border-transparent text-slate-300 hover:text-white hover:bg-white/[0.05] hover:border-white/10'
+                }`}
+              >
+                <Shield
+                  className={`w-4 h-4 shrink-0 ${activeTab === 'vault' ? 'text-[#f3cf7a]' : 'text-slate-400'}`}
+                  strokeWidth={activeTab === 'vault' ? 2 : 1.7}
+                />
+                <div className="min-w-0">
+                  <div className={`text-xs leading-tight ${activeTab === 'vault' ? 'font-bold text-white' : 'font-medium'}`}>
+                    โปรไฟล์
+                  </div>
+                  <div className="text-[11px] text-slate-400 leading-tight">บันทึก & สำรองข้อมูล</div>
+                </div>
+              </button>
+            </nav>
+          </div>
+
+          {/* Sidebar Utility Footer */}
+          <div className="space-y-2.5 pt-3 border-t border-white/10">
+            <button
+              type="button"
+              onMouseEnter={() => sfx.hover()}
+              onClick={() => {
+                sfx.lock();
+                onOpenCheatSheet();
+              }}
+              className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-amber-400/15 hover:bg-amber-400/22 border border-amber-300/40 text-amber-200 hover:text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
+            >
+              <BookOpen className="w-4 h-4" strokeWidth={1.8} />
+              <span>เปิดสูตรบัญชี</span>
+            </button>
+
+            <div className="flex items-center justify-between gap-1.5">
+              <div className="flex-1 min-h-[36px] flex items-center justify-center gap-1 px-2 py-1 rounded-xl bg-amber-400/10 border border-amber-400/25 text-amber-200 text-xs font-semibold">
+                <Flame className="w-3.5 h-3.5 text-rose-400" strokeWidth={1.8} />
+                <span>{streak} วัน</span>
+              </div>
+
+              <button
+                type="button"
+                onClick={toggleFx}
+                aria-pressed={fxEnabled}
+                title="เปิด/ปิดเอฟเฟกต์ออร่า"
+                className={`min-h-[36px] px-2.5 py-1 rounded-xl border text-xs font-semibold transition-colors ${
+                  fxEnabled
+                    ? 'bg-rose-500/20 border-rose-400/45 text-rose-100'
+                    : 'bg-white/[0.04] border-white/10 text-slate-400'
+                }`}
+              >
+                FX
+              </button>
+
+              <button
+                type="button"
+                onClick={onToggleSfx}
+                aria-pressed={sfxEnabled}
+                aria-label={sfxEnabled ? 'ปิดเสียงปุ่มกด' : 'เปิดเสียงปุ่มกด'}
+                title="เปิด/ปิดเสียงปุ่มกด"
+                className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl bg-white/[0.05] border border-white/10 hover:border-white/25 text-slate-200"
+              >
+                {sfxEnabled ? (
+                  <Volume2 className="w-4 h-4 hud-text" strokeWidth={1.8} />
+                ) : (
+                  <VolumeX className="w-4 h-4 text-slate-400" strokeWidth={1.8} />
+                )}
+              </button>
+            </div>
+
+            <div className="text-center font-mono text-[11px] text-slate-300 tabular-nums pt-0.5">
+              <span className="font-sans text-slate-400">{thaiDate}</span>
+              <span className="mx-1.5 text-slate-600">•</span>
+              <span className="font-bold text-white">{timeStr}</span>
+            </div>
+          </div>
+        </aside>
+
+        {/* MAIN CONTENT WORKSPACE */}
+        <main className="flex-1 min-w-0 pb-24 lg:pb-4">
+          {children}
+        </main>
+      </div>
+
+      {/* Mobile & iPad Portrait Bottom Dock (hidden on lg+ where Left Sidebar navigates) */}
       <nav
         aria-label="แถบเมนูหลัก"
         className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0a080f]/95 backdrop-blur-xl border-t border-amber-300/20 px-2 py-1.5 flex items-center gap-1"
       >
-        {DOCK_TABS.map((tab) => (
+        {NAV_TABS.map((tab) => (
           <MobileTabItem
             key={tab.id}
             tab={tab}
