@@ -24,6 +24,11 @@ export default function App() {
     setActiveTab('exam');
   };
 
+  const handleStartFlashcards = () => {
+    setExamAutoStart('flashcards');
+    setActiveTab('exam');
+  };
+
   return (
     <>
       <HudChrome
@@ -41,13 +46,16 @@ export default function App() {
             profile={os.state.profile}
             overallAccuracy={os.overallAccuracy}
             topWeakness={os.topWeakness}
+            weaknessRanking={os.weaknessRanking}
             dueQueue={os.dueQueue}
             mistakeCount={os.state.mistakeBank.length}
             onStartDailyQuiz={handleStartDailyQuiz}
             onRetryMistakes={handleRetryMistakes}
+            onStartFlashcards={handleStartFlashcards}
             onReviewTopic={os.reviewTopic}
             onGoStack={() => setActiveTab('stack')}
             onGoFinance={() => setActiveTab('finance')}
+            onGoVault={() => setActiveTab('vault')}
             onOpenCheatSheet={() => setCheatOpen(true)}
           />
         )}

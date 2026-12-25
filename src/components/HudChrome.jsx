@@ -1,54 +1,89 @@
 import React, { useState, useEffect } from 'react';
-import { Home, FileCheck2, Layers, Shield, Wallet, Volume2, VolumeX, BookOpen, Flame } from 'lucide-react';
-import { useTextScramble } from '../hooks/useTextScramble';
+import {
+  Home,
+  FileCheck2,
+  Layers,
+  Shield,
+  Wallet,
+  Volume2,
+  VolumeX,
+  BookOpen,
+  Flame,
+  Sparkles,
+} from 'lucide-react';
 import { sfx } from '../utils/sfx';
 
 const DOCK_TABS = [
-  { id: 'home',    code: '01', label: 'หน้าหลัก', icon: Home },
-  { id: 'exam',    code: '02', label: 'ฝึกสอบ',  icon: FileCheck2 },
-  { id: 'stack',   code: '03', label: 'บทเรียน', icon: Layers },
-  { id: 'vault',   code: '04', label: 'โปรไฟล์', icon: Shield },
-  { id: 'finance', code: '05', label: 'การเงิน', icon: Wallet },
+  {
+    id: 'home',
+    label: 'หน้าหลัก',
+    icon: Home,
+    glow: 'from-emerald-400/25 to-cyan-400/25 border-emerald-400/50 text-emerald-300',
+  },
+  {
+    id: 'exam',
+    label: 'ฝึกสอบ',
+    icon: FileCheck2,
+    glow: 'from-amber-400/25 to-orange-400/25 border-amber-400/50 text-amber-300',
+  },
+  {
+    id: 'stack',
+    label: 'บทเรียน',
+    icon: Layers,
+    glow: 'from-sky-400/25 to-indigo-400/25 border-sky-400/50 text-sky-300',
+  },
+  {
+    id: 'finance',
+    label: 'การเงิน',
+    icon: Wallet,
+    glow: 'from-teal-400/25 to-emerald-400/25 border-teal-400/50 text-teal-300',
+  },
+  {
+    id: 'vault',
+    label: 'โปรไฟล์',
+    icon: Shield,
+    glow: 'from-violet-400/25 to-fuchsia-400/25 border-violet-400/50 text-violet-300',
+  },
 ];
 
 function DockItem({ tab, active, badgeCount, onSelect }) {
   const Icon = tab.icon;
-  const { display, trigger } = useTextScramble(`${tab.code} ${tab.label}`, 160);
 
   return (
     <button
       type="button"
-      onMouseEnter={() => {
-        sfx.hover();
-        trigger();
-      }}
+      onMouseEnter={() => sfx.hover()}
       onClick={() => {
         sfx.lock();
         onSelect(tab.id);
       }}
-      className={`relative flex flex-col items-center justify-center px-3 sm:px-5 py-2 transition-colors duration-150 ${
-        active ? 'hud-text bg-white/[0.06]' : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.03]'
+      className={`group relative flex flex-col items-center justify-center px-3 sm:px-4 py-1.5 rounded-2xl transition-all duration-150 ${
+        active
+          ? 'bg-white/[0.1] -translate-y-0.5'
+          : 'hover:bg-white/[0.06] hover:-translate-y-0.5'
       }`}
     >
-      {/* Circular SVG icon emblem (keeps CSS border-radius strictly 0px!) */}
-      <div className="relative w-8 h-8 flex items-center justify-center">
-        <svg className="absolute inset-0 w-full h-full" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-          <circle
-            cx="18"
-            cy="18"
-            r="15.5"
-            stroke="currentColor"
-            strokeWidth={active ? '1.5' : '1'}
-            strokeDasharray={active ? 'none' : '4 3'}
-            opacity={active ? '1' : '0.45'}
-          />
-        </svg>
-        <Icon className="w-4 h-4 relative z-10" strokeWidth={1.5} />
+      <div
+        className={`w-10 h-10 rounded-xl border flex items-center justify-center bg-gradient-to-br transition-all duration-150 ${
+          active
+            ? `${tab.glow} shadow-lg`
+            : 'from-white/[0.06] to-white/[0.02] border-white/10 text-slate-300 group-hover:text-white group-hover:border-white/25'
+        }`}
+      >
+        <Icon className="w-5 h-5" strokeWidth={1.7} />
       </div>
-      <span className="mt-1 font-mono text-[10px] tracking-widest uppercase whitespace-nowrap">{display}</span>
-      {active && <span className="absolute bottom-0 inset-x-2 h-[2px] hud-bg" />}
+      <span
+        className={`mt-1 text-[11px] font-medium whitespace-nowrap ${
+          active ? 'text-white font-semibold' : 'text-slate-400 group-hover:text-slate-200'
+        }`}
+      >
+        {tab.label}
+      </span>
+      {active && (
+        <span className="absolute -bottom-0.5 w-5 h-1 rounded-full hud-bg" />
+      )}
       {badgeCount > 0 && (
-        <span className="absolute top-1.5 right-2 px-1 bg-[#ff3b5c] text-[#040812] font-mono text-[9px] font-bold leading-tight">
+        <span className="absolute top-0.5 right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#fb4d6a] text-white font-mono text-[10px] font-bold flex items-center justify-center shadow">
           {badgeCount}
         </span>
       )}
@@ -74,100 +109,115 @@ export function HudChrome({
     return () => clearInterval(timer);
   }, []);
 
-  const timeStr = clock.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
-  const dateStr = clock.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' }).toUpperCase();
+  const thaiDate = clock.toLocaleDateString('th-TH', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  });
+  const timeStr = clock.toLocaleTimeString('th-TH', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
 
   return (
     <div
       data-hud-mode={activeTab === 'exam' ? 'exam' : 'default'}
       className="cockpit-backdrop min-h-screen flex flex-col relative"
     >
-      {/* Thin Glowing Outer Cockpit Frame Border */}
-      <div
-        className="pointer-events-none fixed inset-1.5 sm:inset-2.5 z-40 border"
-        style={{
-          borderColor: 'var(--hud-border)',
-          boxShadow: 'inset 0 0 24px -14px var(--hud-glow)',
-        }}
-      >
-        <span className="absolute -top-[1px] -left-[1px] w-4 h-4 border-t-2 border-l-2" style={{ borderColor: 'var(--hud-accent)' }} />
-        <span className="absolute -top-[1px] -right-[1px] w-4 h-4 border-t-2 border-r-2" style={{ borderColor: 'var(--hud-accent)' }} />
-        <span className="absolute -bottom-[1px] -left-[1px] w-4 h-4 border-b-2 border-l-2" style={{ borderColor: 'var(--hud-accent)' }} />
-        <span className="absolute -bottom-[1px] -right-[1px] w-4 h-4 border-b-2 border-r-2" style={{ borderColor: 'var(--hud-accent)' }} />
-      </div>
+      {/* Floating Top Glass Desktop Pill Bar (inspired by KDE Glass OS bar) */}
+      <div className="sticky top-0 z-30 px-3 sm:px-6 pt-3 pb-1">
+        <header className="max-w-7xl mx-auto glass-topbar px-3 sm:px-4 h-12 flex items-center justify-between gap-2">
+          {/* Left: Brand Pill + Desktop Quick Links */}
+          <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+            <button
+              type="button"
+              onClick={() => {
+                sfx.click();
+                onTabChange('home');
+              }}
+              className="flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-400/15 border border-emerald-400/35 text-emerald-300 text-xs font-bold shrink-0"
+            >
+              <Sparkles className="w-3.5 h-3.5" strokeWidth={1.8} />
+              <span>FRAME OS</span>
+            </button>
 
-      {/* Global Slim Top Bar (52px) + Top Center Clock/Status Notch */}
-      <header className="sticky top-0 z-30 h-[52px] px-4 sm:px-7 flex items-center justify-between bg-[#040812]/85 backdrop-blur-md border-b border-white/[0.08]">
-        {/* Left: Brand + Online Telemetry */}
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span className="w-2 h-2 hud-bg shrink-0" />
-          <span className="font-mono text-xs sm:text-sm font-bold tracking-widest text-white uppercase truncate">
-            FRAME // OS
-          </span>
-          <span className="hidden lg:inline font-mono text-[10px] tracking-widest hud-text opacity-80">
-            {activeTab === 'exam' ? 'MODE: DEEP_FOCUS' : 'STATUS: ONLINE'}
-          </span>
-        </div>
-
-        {/* Center: Signature ITACHI Top Clock/Date Notch */}
-        <div
-          className="hidden md:flex flex-col items-center justify-center px-8 h-[48px] hud-notch border-x border-b bg-[#040812]/95"
-          style={{ borderColor: 'var(--hud-border)' }}
-        >
-          <span className="font-mono text-sm font-bold tracking-widest text-white leading-none tabular-nums">
-            {timeStr}
-          </span>
-          <span className="font-mono text-[9px] tracking-[0.2em] hud-text mt-1 leading-none">
-            {dateStr}
-          </span>
-        </div>
-
-        {/* Right: Streak + [SFX] + [สูตรบัญชี] */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <div className="flex items-center gap-1 px-2 py-1 border border-white/10 bg-white/[0.03] font-mono text-[10px] tracking-wider text-zinc-200">
-            <Flame className="w-3 h-3 text-[#f5a623]" strokeWidth={1.5} />
-            <span className="hidden sm:inline font-sans">สตรีค</span>
-            <span className="font-bold text-white">{streak} วัน</span>
+            <nav className="hidden md:flex items-center gap-1 text-xs">
+              {DOCK_TABS.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => {
+                    sfx.click();
+                    onTabChange(t.id);
+                  }}
+                  className={`px-3 py-1 rounded-full transition-colors duration-150 ${
+                    activeTab === t.id
+                      ? 'bg-white/12 text-white font-semibold'
+                      : 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </nav>
           </div>
 
-          <button
-            type="button"
-            onClick={onToggleSfx}
-            className="flex items-center gap-1 px-2 py-1 border border-white/10 bg-white/[0.03] hover:border-white/30 text-[11px] text-zinc-300 hover:text-white transition-colors duration-150"
-            title="เปิด/ปิดเสียงปุ่มกด"
-          >
-            {sfxEnabled ? <Volume2 className="w-3.5 h-3.5 hud-text" strokeWidth={1.5} /> : <VolumeX className="w-3.5 h-3.5 text-zinc-500" strokeWidth={1.5} />}
-            <span className="hidden sm:inline">เสียง: {sfxEnabled ? 'เปิด' : 'ปิด'}</span>
-          </button>
+          {/* Right: Status Pills (Streak + Sound + สูตรบัญชี + Thai Clock) */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-400/12 border border-amber-400/30 text-amber-300 text-[11px] font-semibold">
+              <Flame className="w-3.5 h-3.5" strokeWidth={1.8} />
+              <span>{streak} วัน</span>
+            </div>
 
-          <button
-            type="button"
-            onMouseEnter={() => sfx.hover()}
-            onClick={() => {
-              sfx.lock();
-              onOpenCheatSheet();
-            }}
-            className="flex items-center gap-1.5 px-2.5 py-1 hud-btn text-[11px] font-bold"
-          >
-            <BookOpen className="w-3.5 h-3.5" strokeWidth={1.5} />
-            <span>สูตรบัญชี</span>
-          </button>
-        </div>
-      </header>
+            <button
+              type="button"
+              onClick={onToggleSfx}
+              className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 hover:border-white/25 text-[11px] text-slate-300 hover:text-white transition-colors"
+              title="เปิด/ปิดเสียงปุ่มกด"
+            >
+              {sfxEnabled ? (
+                <Volume2 className="w-3.5 h-3.5 hud-text" strokeWidth={1.8} />
+              ) : (
+                <VolumeX className="w-3.5 h-3.5 text-slate-500" strokeWidth={1.8} />
+              )}
+              <span className="hidden sm:inline">{sfxEnabled ? 'เสียงเปิด' : 'ปิดเสียง'}</span>
+            </button>
 
-      {/* Main Viewport Content */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-7 pt-5 pb-28">
+            <button
+              type="button"
+              onMouseEnter={() => sfx.hover()}
+              onClick={() => {
+                sfx.lock();
+                onOpenCheatSheet();
+              }}
+              className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-400/20 to-yellow-300/15 border border-amber-300/40 text-amber-200 hover:text-white text-[11px] font-semibold transition-all"
+            >
+              <BookOpen className="w-3.5 h-3.5" strokeWidth={1.8} />
+              <span>สูตรบัญชี</span>
+            </button>
+
+            <div className="hidden lg:flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 font-mono text-[11px] text-slate-200 tabular-nums">
+              <span className="font-sans text-slate-300">{thaiDate}</span>
+              <span className="text-slate-500">•</span>
+              <span className="font-bold text-white">{timeStr}</span>
+            </div>
+          </div>
+        </header>
+      </div>
+
+      {/* Main Desktop Viewport */}
+      <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 pt-4 pb-28">
         {children}
       </main>
 
-      {/* Bottom Center Glass Cockpit Dock (4 Tabs Only) */}
-      <div className="fixed bottom-2.5 inset-x-0 z-30 flex justify-center px-3 pointer-events-none">
+      {/* Floating Bottom Glass Dock */}
+      <div className="fixed bottom-3 inset-x-0 z-30 flex justify-center px-3 pointer-events-none">
         <nav
-          aria-label="Cockpit Navigation Dock"
-          className="pointer-events-auto hud-dock hud-panel border flex items-center divide-x divide-white/[0.06] px-2 sm:px-3"
-          style={{ borderColor: 'var(--hud-border)' }}
+          aria-label="แถบเมนูหลัก"
+          className="pointer-events-auto glass-dock px-2 sm:px-3 py-1.5 flex items-center gap-1 sm:gap-2"
         >
-          {DOCK_TABS.map(tab => (
+          {DOCK_TABS.map((tab) => (
             <DockItem
               key={tab.id}
               tab={tab}

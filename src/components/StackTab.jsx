@@ -49,20 +49,19 @@ export function StackTab({
     [weaknessRanking]
   );
 
-  // 5-Axis Angular Radar Chart Data
+  // 5-Axis Radar Chart Data
   const radarData = useMemo(() => ({
     labels: SKILL_DOMAINS.map(d => d.short),
     datasets: [
       {
-        label: 'SKILL_LEVEL',
+        label: 'ระดับสกิล',
         data: SKILL_DOMAINS.map(d => Math.min(100, Math.max(15, Math.round(((skills[d.id] || 0) / 1000) * 100)))),
-        backgroundColor: 'rgba(0, 216, 255, 0.16)',
-        borderColor: '#00d8ff',
-        borderWidth: 1.5,
-        pointBackgroundColor: '#00d8ff',
-        pointBorderColor: '#040812',
-        pointRadius: 3,
-        pointStyle: 'rect',
+        backgroundColor: 'rgba(46, 229, 157, 0.18)',
+        borderColor: '#2ee59d',
+        borderWidth: 2,
+        pointBackgroundColor: '#2ee59d',
+        pointBorderColor: '#070e1b',
+        pointRadius: 4,
       },
     ],
   }), [skills]);
@@ -70,15 +69,15 @@ export function StackTab({
   const radarOptions = useMemo(() => ({
     responsive: true,
     maintainAspectRatio: false,
-    animation: { duration: 220 },
+    animation: { duration: 240 },
     plugins: {
       legend: { display: false },
       tooltip: {
-        cornerRadius: 0,
-        backgroundColor: '#040812',
-        borderColor: '#00d8ff',
+        cornerRadius: 10,
+        backgroundColor: 'rgba(10, 18, 32, 0.95)',
+        borderColor: '#2ee59d',
         borderWidth: 1,
-        titleFont: { family: 'JetBrains Mono', size: 10 },
+        titleFont: { family: 'Chakra Petch', size: 11 },
         bodyFont: { family: 'JetBrains Mono', size: 11 },
       },
     },
@@ -87,9 +86,9 @@ export function StackTab({
         min: 0,
         max: 100,
         ticks: { display: false, stepSize: 25 },
-        grid: { color: 'rgba(0, 216, 255, 0.14)' },
-        angleLines: { color: 'rgba(0, 216, 255, 0.16)' },
-        pointLabels: { color: '#e4e4e7', font: { family: 'JetBrains Mono', size: 10 } },
+        grid: { color: 'rgba(148, 197, 255, 0.14)' },
+        angleLines: { color: 'rgba(148, 197, 255, 0.16)' },
+        pointLabels: { color: '#e2e8f0', font: { family: 'Chakra Petch', size: 11 } },
       },
     },
   }), []);

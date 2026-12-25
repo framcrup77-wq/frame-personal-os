@@ -16,9 +16,9 @@ import { sfx } from '../utils/sfx';
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip);
 
 const SUB_MODES = [
-  { id: 'daily',      label: 'DAILY 10' },
-  { id: 'weakness',   label: 'WEAKNESS' },
-  { id: 'flashcards', label: 'FLASHCARDS' },
+  { id: 'daily',      label: 'ควิซรายวัน 10 ข้อ' },
+  { id: 'weakness',   label: 'วิเคราะห์จุดอ่อน' },
+  { id: 'flashcards', label: 'แฟลชการ์ดศัพท์' },
 ];
 
 export function ExamTab({
@@ -93,6 +93,9 @@ export function ExamTab({
       onClearAutoStart?.();
     } else if (autoStartMode === 'retry') {
       startRetryMistakes();
+      onClearAutoStart?.();
+    } else if (autoStartMode === 'flashcards') {
+      setSubMode('flashcards');
       onClearAutoStart?.();
     }
   }, [autoStartMode]);

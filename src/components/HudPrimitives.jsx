@@ -3,7 +3,7 @@ import { useTextScramble } from '../hooks/useTextScramble';
 import { sfx } from '../utils/sfx';
 
 export function ScrambleText({ text, className = '' }) {
-  const { display, trigger } = useTextScramble(text, 160);
+  const { display, trigger } = useTextScramble(text, 140);
   return (
     <span onMouseEnter={trigger} className={className}>
       {display}
@@ -21,13 +21,15 @@ export function HudButton({
   type = 'button',
   title,
 }) {
-  const { display, trigger } = useTextScramble(scrambleLabel || '', 155);
+  const { display, trigger } = useTextScramble(scrambleLabel || '', 140);
 
   const variantClasses = {
-    solid: 'hud-btn-solid hud-chamfer-sm',
-    ghost: 'hud-btn hud-brackets',
-    crimson: 'border border-[#ff3b5c]/60 bg-[#ff3b5c]/15 text-[#ff3b5c] hover:bg-[#ff3b5c]/30 hover:text-white transition-colors duration-150',
-    subtle: 'border border-white/10 bg-white/[0.03] text-zinc-300 hover:border-white/30 hover:text-white transition-colors duration-150',
+    solid: 'hud-btn-solid',
+    ghost: 'hud-btn',
+    crimson:
+      'rounded-xl border border-[#fb4d6a]/45 bg-[#fb4d6a]/15 text-[#ff7088] hover:bg-[#fb4d6a]/28 hover:text-white transition-all duration-150 active:scale-[0.97]',
+    subtle:
+      'rounded-xl border border-white/12 bg-white/[0.05] text-slate-200 hover:border-white/25 hover:bg-white/[0.1] hover:text-white transition-all duration-150 active:scale-[0.97]',
   };
 
   return (
@@ -47,44 +49,50 @@ export function HudButton({
           onClick?.(e);
         }
       }}
-      className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs font-mono uppercase tracking-wider disabled:opacity-40 disabled:cursor-not-allowed ${variantClasses[variant] || variantClasses.ghost} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs font-semibold tracking-wide disabled:opacity-40 disabled:cursor-not-allowed ${variantClasses[variant] || variantClasses.ghost} ${className}`}
     >
       {scrambleLabel ? display : children}
     </button>
   );
 }
 
-export function SegmentedMeter({ percent = 0, segments = 18, tone = 'accent', className = '' }) {
+export function SegmentedMeter({ percent = 0, tone = 'accent', className = '' }) {
   const clamped = Math.max(0, Math.min(100, Math.round(percent)));
-  const filled = Math.round((clamped / 100) * segments);
-  const fillClass =
+  const barStyle =
     tone === 'crimson'
-      ? 'bg-[#ff3b5c]'
+      ? 'from-[#fb4d6a] to-[#ff7b89]'
       : tone === 'cyan'
-      ? 'bg-[#00f0ff]'
+      ? 'from-[#38bdf8] to-[#22d3ee]'
       : tone === 'gold'
-      ? 'bg-[#f5a623]'
-      : 'hud-bg';
+      ? 'from-[#f59e0b] to-[#fde047]'
+      : 'from-[#2ee59d] to-[#38bdf8]';
 
   return (
-    <div className={`flex items-center gap-[2px] w-full ${className}`} aria-label={`${clamped}%`}>
-      {Array.from({ length: segments }, (_, i) => (
-        <span
-          key={i}
-          className={`h-[6px] flex-1 transition-colors duration-150 ${i < filled ? fillClass : 'bg-white/[0.08]'}`}
-        />
-      ))}
+    <div
+      className={`w-full h-2 rounded-full bg-white/[0.08] overflow-hidden ${className}`}
+      aria-label={`${clamped}%`}
+    >
+      <div
+        className={`h-full rounded-full bg-gradient-to-r ${barStyle} transition-all duration-300`}
+        style={{ width: `${clamped}%` }}
+      />
     </div>
   );
 }
 
-export function HudPanel({ tag, rightTag, children, className = '' }) {
+export function HudPanel({ tag, rightTag, children, className = '', gold = false }) {
   return (
-    <section className={`hud-panel hud-brackets p-4 ${className}`}>
+    <section className={`${gold ? 'glass-card-gold' : 'hud-panel'} p-4 sm:p-5 ${className}`}>
       {(tag || rightTag) && (
-        <div className="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-white/[0.08] font-mono text-[10px] tracking-widest uppercase">
-          <span className="hud-text font-semibold">{tag}</span>
-          {rightTag && <span className="text-zinc-400">{rightTag}</span>}
+        <div className="flex items-center justify-between gap-2 pb-3 mb-3.5 border-b border-white/[0.08] text-xs">
+          <span className={`font-bold tracking-wide ${gold ? 'text-[#f3cf7a]' : 'text-slate-100'}`}>
+            {tag}
+          </span>
+          {rightTag && (
+            <span className="px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 font-mono text-[10px] text-slate-300">
+              {rightTag}
+            </span>
+          )}
         </div>
       )}
       {children}

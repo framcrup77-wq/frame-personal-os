@@ -2,24 +2,21 @@
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
-    borderRadius: {
-      none: '0px',
-      DEFAULT: '0px',
-    },
     extend: {
       fontFamily: {
         sans: ['"Chakra Petch"', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'monospace'],
       },
       colors: {
-        cockpit: '#040812',
-        obsidian: '#07080a',
-        surface: '#081220',
-        hudCyan: '#00d8ff',
-        hudGold: '#f5a623',
-        hudCrimson: '#ff3b5c',
+        cockpit: '#070d19',
+        obsidian: '#0b1322',
+        surface: '#0f1b2e',
+        hudCyan: '#38bdf8',
+        hudEmerald: '#2ee59d',
+        hudGold: '#eab308',
+        hudCrimson: '#fb4d6a',
         hudSteel: '#e4e4e7',
-        hudMuted: '#71717a',
+        hudMuted: '#94a3b8',
       },
     },
   },
