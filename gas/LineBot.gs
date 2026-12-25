@@ -17,7 +17,7 @@
  */
 
 // ===================== CONFIGURATION =====================
-const MY_NAME_KEYWORDS = ['ศุภกร', 'Supakorn'];
+const MY_NAME_KEYWORDS = ['ศุภกร', 'ศุกกร', 'Supakorn'];
 
 const SHEET_NAMES = {
   TRANSACTIONS: 'Transactions',
