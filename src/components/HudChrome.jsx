@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { Home, FileCheck2, Layers, Shield, Volume2, VolumeX, BookOpen, Flame } from 'lucide-react';
+import { Home, FileCheck2, Layers, Shield, Wallet, Volume2, VolumeX, BookOpen, Flame } from 'lucide-react';
 import { useTextScramble } from '../hooks/useTextScramble';
 import { sfx } from '../utils/sfx';
 
 const DOCK_TABS = [
-  { id: 'home',  code: '01', label: 'HOME',  icon: Home },
-  { id: 'exam',  code: '02', label: 'EXAM',  icon: FileCheck2 },
-  { id: 'stack', code: '03', label: 'STACK', icon: Layers },
-  { id: 'vault', code: '04', label: 'VAULT', icon: Shield },
+  { id: 'home',    code: '01', label: 'HOME',    icon: Home },
+  { id: 'exam',    code: '02', label: 'EXAM',    icon: FileCheck2 },
+  { id: 'stack',   code: '03', label: 'STACK',   icon: Layers },
+  { id: 'vault',   code: '04', label: 'VAULT',   icon: Shield },
+  { id: 'finance', code: '05', label: 'FINANCE', icon: Wallet },
 ];
 
 function DockItem({ tab, active, badgeCount, onSelect }) {

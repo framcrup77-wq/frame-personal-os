@@ -5,6 +5,7 @@ import { HomeTab } from './components/HomeTab';
 import { ExamTab } from './components/ExamTab';
 import { StackTab } from './components/StackTab';
 import { VaultTab } from './components/VaultTab';
+import { FinanceTab } from './components/FinanceTab';
 import { CheatSheetModal } from './components/CheatSheetModal';
 
 export default function App() {
@@ -92,6 +93,8 @@ export default function App() {
             onResetSystem={os.resetSystem}
           />
         )}
+
+        {activeTab === 'finance' && <FinanceTab />}
       </HudChrome>
 
       <CheatSheetModal open={cheatOpen} onClose={() => setCheatOpen(false)} />
