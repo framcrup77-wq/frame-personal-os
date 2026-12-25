@@ -143,21 +143,31 @@ export function StackTab({
 
   const drawerVideoId = selectedTopic ? extractYouTubeId(selectedTopic.youtubeUrl) : null;
 
+  const STATUS_LABELS = {
+    ALL: 'ทั้งหมด',
+    TODO: 'ยังไม่เรียน',
+    DOING: 'กำลังเรียน',
+    DONE: 'เรียนแล้ว',
+  };
+
   return (
     <div className="space-y-4 hud-wipe">
       {/* Header + Telemetry Toggle */}
-      <div className="hud-panel hud-brackets px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-        <span className="font-mono text-xs tracking-widest hud-text font-bold">
-          SYS_03 // SKILL & LEARNING STACK
-        </span>
+      <div className="hud-panel hud-brackets px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="text-sm sm:text-base font-bold hud-text">
+            คลังบทเรียน & สกิล (Skill & Learning Stack)
+          </h2>
+          <p className="text-[11px] text-zinc-400">แตะที่หัวข้อเรียนเพื่อเปิดดูโน้ตส่วนตัวและคลิป YouTube</p>
+        </div>
         <div className="flex items-center gap-2">
-          <HudButton variant="subtle" onClick={() => setShowTelemetry(v => !v)} className="px-3 py-1.5">
+          <HudButton variant="subtle" onClick={() => setShowTelemetry(v => !v)} className="px-3 py-1.5 text-xs">
             {showTelemetry ? <ChevronUp className="w-3.5 h-3.5" strokeWidth={1.5} /> : <ChevronDown className="w-3.5 h-3.5" strokeWidth={1.5} />}
-            <span>{showTelemetry ? 'HIDE TELEMETRY' : 'SHOW TELEMETRY'}</span>
+            <span>{showTelemetry ? 'ซ่อนกราฟ' : 'แสดงกราฟ'}</span>
           </HudButton>
-          <HudButton variant="solid" onClick={() => setShowAdd(true)} className="px-3 py-1.5">
+          <HudButton variant="solid" onClick={() => setShowAdd(true)} className="px-3.5 py-1.5 text-xs">
             <Plus className="w-3.5 h-3.5" strokeWidth={1.5} />
-            <span>ADD TOPIC</span>
+            <span>เพิ่มหัวข้อเรียน</span>
           </HudButton>
         </div>
       </div>
@@ -165,30 +175,30 @@ export function StackTab({
       {/* Collapsible Telemetry: Angular Radar + 90-Day Heatmap */}
       {showTelemetry && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 hud-wipe">
-          <HudPanel tag="RADAR // 5_DOMAINS" rightTag="ANGULAR_HUD" className="lg:col-span-5">
+          <HudPanel tag="กราฟสมดุลสกิล (5 ด้าน)" rightTag="SKILL RADAR" className="lg:col-span-5">
             <div className="h-56 w-full">
               <Radar data={radarData} options={radarOptions} />
             </div>
           </HudPanel>
 
-          <HudPanel tag="ACTIVITY_HEATMAP // 90D" rightTag={`ACTIVE: ${heatmapDays.filter(d => d.count > 0).length}/90D`} className="lg:col-span-7 flex flex-col justify-between">
+          <HudPanel tag="สถิติความสม่ำเสมอ (90 วันล่าสุด)" rightTag={`เข้าเรียน ${heatmapDays.filter(d => d.count > 0).length}/90 วัน`} className="lg:col-span-7 flex flex-col justify-between">
             <div className="overflow-x-auto py-2">
               <div className="grid grid-flow-col grid-rows-7 gap-1 min-w-[480px]">
                 {heatmapDays.map(d => (
                   <div
                     key={d.date}
-                    title={`${d.date}: ${d.count} ops`}
+                    title={`${d.date}: ${d.count} กิจกรรม`}
                     className={`w-3.5 h-3.5 heat-${d.lv}`}
                   />
                 ))}
               </div>
             </div>
-            <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between font-mono text-[10px] text-zinc-400">
-              <span>CRIMSON INTENSITY MATRIX</span>
-              <div className="flex items-center gap-1">
-                <span>LOW</span>
+            <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-zinc-400">
+              <span>ความเข้มสีตามจำนวนกิจกรรมแต่ละวัน</span>
+              <div className="flex items-center gap-1 font-mono text-[10px]">
+                <span>น้อย</span>
                 {[0, 1, 2, 3, 4].map(l => <span key={l} className={`w-2.5 h-2.5 inline-block heat-${l}`} />)}
-                <span>MAX</span>
+                <span>มาก</span>
               </div>
             </div>
           </HudPanel>
@@ -197,8 +207,8 @@ export function StackTab({
 
       {/* Slim Single-Line Learning Stack */}
       <HudPanel
-        tag="LEARNING_STACK // CLICK ROW FOR DRAWER"
-        rightTag={`${filteredTopics.length} ITEMS`}
+        tag="รายการบทเรียน (แตะแถวเพื่อจดโน้ต / ดูคลิป)"
+        rightTag={`${filteredTopics.length} หัวข้อ`}
       >
         <div className="flex flex-wrap items-center gap-1.5 mb-3">
           {['ALL', 'TODO', 'DOING', 'DONE'].map(st => (
@@ -206,11 +216,11 @@ export function StackTab({
               key={st}
               type="button"
               onClick={() => { sfx.click(); setStatusFilter(st); }}
-              className={`px-2.5 py-1 font-mono text-[10px] tracking-widest border ${
-                statusFilter === st ? 'hud-btn-solid' : 'border-white/10 bg-white/[0.03] text-zinc-400 hover:text-white'
+              className={`px-3 py-1.5 text-xs border ${
+                statusFilter === st ? 'hud-btn-solid' : 'border-white/10 bg-white/[0.03] text-zinc-300 hover:text-white'
               }`}
             >
-              [{st}]
+              {STATUS_LABELS[st]}
             </button>
           ))}
         </div>
@@ -227,17 +237,17 @@ export function StackTab({
               <div
                 key={topic.id}
                 onClick={() => { sfx.click(); setSelectedId(topic.id); }}
-                className="px-3 py-2.5 grid grid-cols-1 md:grid-cols-12 gap-2 items-center bg-black/25 hover:bg-white/[0.05] cursor-pointer transition-colors duration-150"
+                className="px-3.5 py-3 grid grid-cols-1 md:grid-cols-12 gap-2 items-center bg-black/25 hover:bg-white/[0.05] cursor-pointer transition-colors duration-150"
               >
                 {/* Title */}
                 <div className="md:col-span-5 flex items-center gap-2 min-w-0">
-                  <span className={`w-1.5 h-1.5 shrink-0 ${topic.status === 'DONE' ? 'hud-bg' : topic.status === 'DOING' ? 'bg-[#f5a623]' : 'bg-zinc-600'}`} />
+                  <span className={`w-2 h-2 shrink-0 ${topic.status === 'DONE' ? 'hud-bg' : topic.status === 'DOING' ? 'bg-[#f5a623]' : 'bg-zinc-600'}`} />
                   <span className="text-xs sm:text-sm font-medium text-zinc-100 truncate">{topic.title}</span>
                 </div>
 
                 {/* Category Tag */}
-                <div className="md:col-span-2 font-mono text-[10px] uppercase text-zinc-400 truncate">
-                  [{cat?.label || topic.category}]
+                <div className="md:col-span-2 text-[11px] text-zinc-400 truncate">
+                  {cat?.label || topic.category}
                 </div>
 
                 {/* Memory Health % LED Bar */}
@@ -249,23 +259,23 @@ export function StackTab({
                         segments={10}
                         tone={needsWeakReview || mem < 45 ? 'crimson' : 'accent'}
                       />
-                      <span className="font-mono text-[10px] text-zinc-300 tabular-nums">{mem}%</span>
+                      <span className="font-mono text-[11px] text-zinc-300 tabular-nums">{mem}%</span>
                     </>
                   ) : (
-                    <span className="font-mono text-[10px] text-zinc-500">{topic.status}</span>
+                    <span className="text-[11px] text-zinc-400">{STATUS_LABELS[topic.status] || topic.status}</span>
                   )}
                 </div>
 
                 {/* Next Review / Due / Weakness Flag */}
-                <div className="md:col-span-2 font-mono text-[10px] uppercase">
+                <div className="md:col-span-2 text-[11px]">
                   {needsWeakReview ? (
-                    <span className="text-[#ff3b5c] font-bold">NEEDS REVIEW ({weak.errorRate}%)</span>
+                    <span className="text-[#ff3b5c] font-bold">ควรทบทวน (ผิด {weak.errorRate}%)</span>
                   ) : due ? (
-                    <span className="text-[#f5a623] font-bold">DUE TODAY</span>
+                    <span className="text-[#f5a623] font-bold">ถึงรอบทบทวนวันนี้</span>
                   ) : topic.nextReviewDate ? (
-                    <span className="text-zinc-400">NEXT: {formatShortDate(topic.nextReviewDate)}</span>
+                    <span className="text-zinc-400">ทบทวน: {formatShortDate(topic.nextReviewDate)}</span>
                   ) : (
-                    <span className="text-zinc-600">--</span>
+                    <span className="text-zinc-600">-</span>
                   )}
                 </div>
 
@@ -278,11 +288,11 @@ export function StackTab({
                       sfx.correct();
                       onReviewTopic(topic.id);
                     }}
-                    className="px-2 py-1 hud-btn font-mono text-[10px] inline-flex items-center gap-1"
-                    title="Mark Reviewed (+20 XP)"
+                    className="px-2.5 py-1 hud-btn text-[11px] inline-flex items-center gap-1"
+                    title="กดทบทวนแล้ว (+20 XP)"
                   >
                     <Check className="w-3 h-3" strokeWidth={1.5} />
-                    <span>REV</span>
+                    <span>ทบทวน</span>
                   </button>
                 </div>
               </div>

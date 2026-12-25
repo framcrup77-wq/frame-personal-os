@@ -182,38 +182,38 @@ export function FinanceTab() {
   return (
     <div className="space-y-4 hud-wipe">
       {/* Slim Action Header */}
-      <div className="hud-panel hud-brackets px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5 font-mono text-xs tracking-widest">
+      <div className="hud-panel hud-brackets px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 text-sm">
           <span className={`w-2 h-2 ${gasUrl && !error ? 'hud-bg' : 'bg-[#f5a623]'}`} />
-          <span className="hud-text font-bold">SYS_05 // LINE_SLIP_LEDGER</span>
+          <span className="hud-text font-bold">สรุปรายรับ-รายจ่าย (LINE สลิป)</span>
           {lastSync && (
-            <span className="hidden sm:inline text-[10px] text-zinc-400">SYNC: {lastSync}</span>
+            <span className="hidden sm:inline font-mono text-[10px] text-zinc-400">อัปเดต: {lastSync}</span>
           )}
         </div>
         <div className="flex items-center gap-2">
           <HudButton
             variant="subtle"
             onClick={() => setShowConfig((v) => !v)}
-            className="px-3 py-1.5"
+            className="px-3 py-1.5 text-xs"
           >
             <Settings2 className="w-3.5 h-3.5" strokeWidth={1.5} />
-            <span>WEBHOOK_URL</span>
+            <span>ตั้งค่าลิงก์</span>
           </HudButton>
           <HudButton
             variant="solid"
             disabled={!gasUrl || loading}
             onClick={() => fetchLedger(gasUrl)}
-            className="px-3 py-1.5"
+            className="px-3.5 py-1.5 text-xs"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} strokeWidth={1.5} />
-            <span>{loading ? 'SYNCING...' : 'SYNC NOW'}</span>
+            <span>{loading ? 'กำลังโหลด...' : 'อัปเดตข้อมูล'}</span>
           </HudButton>
         </div>
       </div>
 
       {/* GAS Web App URL Connection Bar */}
       {showConfig && (
-        <HudPanel tag="CONNECT // GOOGLE_APPS_SCRIPT" rightTag="LOCAL_STORAGE">
+        <HudPanel tag="เชื่อมต่อ Google Sheets (Apps Script)" rightTag="บันทึกอัตโนมัติ">
           <form onSubmit={handleSaveUrl} className="flex flex-col sm:flex-row gap-2">
             <div className="flex-1 flex items-center gap-2 px-3 py-2 bg-black/60 border border-white/15 focus-within:border-[#00d8ff]">
               <Link2 className="w-3.5 h-3.5 hud-text shrink-0" strokeWidth={1.5} />
@@ -226,9 +226,9 @@ export function FinanceTab() {
                 className="w-full bg-transparent text-xs font-mono text-white focus:outline-none"
               />
             </div>
-            <HudButton type="submit" variant="solid" className="px-4 py-2 shrink-0">
+            <HudButton type="submit" variant="solid" className="px-4 py-2 shrink-0 text-xs">
               <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.5} />
-              <span>CONNECT & SYNC</span>
+              <span>เชื่อมต่อ & โหลดข้อมูล</span>
             </HudButton>
           </form>
         </HudPanel>
@@ -244,12 +244,12 @@ export function FinanceTab() {
       {/* 2 Wallets: PERSONAL vs CLOTHING */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <WalletCard
-          tag="WALLET_01 // PERSONAL"
+          tag="กระเป๋าที่ 1 // ส่วนตัว"
           title="ส่วนตัว (PERSONAL)"
           data={summary.PERSONAL}
         />
         <WalletCard
-          tag="WALLET_02 // CLOTHING"
+          tag="กระเป๋าที่ 2 // ธุรกิจ"
           title="ร้านขายเสื้อผ้า (CLOTHING)"
           data={summary.CLOTHING}
         />
@@ -257,15 +257,15 @@ export function FinanceTab() {
 
       {/* Filter + 1-Line Transaction Ledger */}
       <HudPanel
-        tag="TRANSACTIONS // GOOGLE_SHEETS_LIVE"
-        rightTag={`${filteredTx.length} RECORDS`}
+        tag="รายการโอนเงินล่าสุดจาก Google Sheets"
+        rightTag={`${filteredTx.length} รายการ`}
       >
         <div className="flex flex-wrap items-center gap-1.5 mb-3">
           {[
-            { id: 'ALL', label: 'ALL' },
-            { id: 'PERSONAL', label: 'PERSONAL' },
-            { id: 'CLOTHING', label: 'CLOTHING' },
-            { id: 'PENDING', label: `PENDING (${summary.pendingCount || 0})` },
+            { id: 'ALL', label: 'ทั้งหมด' },
+            { id: 'PERSONAL', label: 'ส่วนตัว' },
+            { id: 'CLOTHING', label: 'ขายเสื้อผ้า' },
+            { id: 'PENDING', label: `รอจัดหมวด (${summary.pendingCount || 0})` },
           ].map((f) => (
             <button
               key={f.id}
@@ -274,13 +274,13 @@ export function FinanceTab() {
                 sfx.click();
                 setScopeFilter(f.id);
               }}
-              className={`px-2.5 py-1 font-mono text-[10px] tracking-widest border ${
+              className={`px-3 py-1.5 text-xs border ${
                 scopeFilter === f.id
                   ? 'hud-btn-solid'
-                  : 'border-white/10 bg-white/[0.03] text-zinc-400 hover:text-white'
+                  : 'border-white/10 bg-white/[0.03] text-zinc-300 hover:text-white'
               }`}
             >
-              [{f.label}]
+              {f.label}
             </button>
           ))}
         </div>

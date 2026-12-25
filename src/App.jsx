@@ -47,6 +47,8 @@ export default function App() {
             onRetryMistakes={handleRetryMistakes}
             onReviewTopic={os.reviewTopic}
             onGoStack={() => setActiveTab('stack')}
+            onGoFinance={() => setActiveTab('finance')}
+            onOpenCheatSheet={() => setCheatOpen(true)}
           />
         )}
 

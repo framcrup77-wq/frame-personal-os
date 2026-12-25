@@ -4,11 +4,11 @@ import { useTextScramble } from '../hooks/useTextScramble';
 import { sfx } from '../utils/sfx';
 
 const DOCK_TABS = [
-  { id: 'home',    code: '01', label: 'HOME',    icon: Home },
-  { id: 'exam',    code: '02', label: 'EXAM',    icon: FileCheck2 },
-  { id: 'stack',   code: '03', label: 'STACK',   icon: Layers },
-  { id: 'vault',   code: '04', label: 'VAULT',   icon: Shield },
-  { id: 'finance', code: '05', label: 'FINANCE', icon: Wallet },
+  { id: 'home',    code: '01', label: 'หน้าหลัก', icon: Home },
+  { id: 'exam',    code: '02', label: 'ฝึกสอบ',  icon: FileCheck2 },
+  { id: 'stack',   code: '03', label: 'บทเรียน', icon: Layers },
+  { id: 'vault',   code: '04', label: 'โปรไฟล์', icon: Shield },
+  { id: 'finance', code: '05', label: 'การเงิน', icon: Wallet },
 ];
 
 function DockItem({ tab, active, badgeCount, onSelect }) {
@@ -122,22 +122,22 @@ export function HudChrome({
           </span>
         </div>
 
-        {/* Right: Streak + [SFX] + [CHEAT_SHEET] */}
+        {/* Right: Streak + [SFX] + [สูตรบัญชี] */}
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <div className="flex items-center gap-1 px-2 py-1 border border-white/10 bg-white/[0.03] font-mono text-[10px] tracking-widest text-zinc-200">
+          <div className="flex items-center gap-1 px-2 py-1 border border-white/10 bg-white/[0.03] font-mono text-[10px] tracking-wider text-zinc-200">
             <Flame className="w-3 h-3 text-[#f5a623]" strokeWidth={1.5} />
-            <span className="hidden sm:inline">STREAK:</span>
-            <span className="font-bold text-white">{String(streak).padStart(2, '0')}D</span>
+            <span className="hidden sm:inline font-sans">สตรีค</span>
+            <span className="font-bold text-white">{streak} วัน</span>
           </div>
 
           <button
             type="button"
             onClick={onToggleSfx}
-            className="flex items-center gap-1 px-2 py-1 border border-white/10 bg-white/[0.03] hover:border-white/30 font-mono text-[10px] tracking-widest uppercase text-zinc-300 hover:text-white transition-colors duration-150"
-            title="Toggle Mechanical Web Audio SFX"
+            className="flex items-center gap-1 px-2 py-1 border border-white/10 bg-white/[0.03] hover:border-white/30 text-[11px] text-zinc-300 hover:text-white transition-colors duration-150"
+            title="เปิด/ปิดเสียงปุ่มกด"
           >
-            {sfxEnabled ? <Volume2 className="w-3 h-3 hud-text" strokeWidth={1.5} /> : <VolumeX className="w-3 h-3 text-zinc-500" strokeWidth={1.5} />}
-            <span className="hidden sm:inline">SFX:{sfxEnabled ? 'ON' : 'OFF'}</span>
+            {sfxEnabled ? <Volume2 className="w-3.5 h-3.5 hud-text" strokeWidth={1.5} /> : <VolumeX className="w-3.5 h-3.5 text-zinc-500" strokeWidth={1.5} />}
+            <span className="hidden sm:inline">เสียง: {sfxEnabled ? 'เปิด' : 'ปิด'}</span>
           </button>
 
           <button
@@ -147,10 +147,10 @@ export function HudChrome({
               sfx.lock();
               onOpenCheatSheet();
             }}
-            className="flex items-center gap-1.5 px-2.5 py-1 hud-btn font-mono text-[10px] tracking-widest uppercase font-bold"
+            className="flex items-center gap-1.5 px-2.5 py-1 hud-btn text-[11px] font-bold"
           >
-            <BookOpen className="w-3 h-3" strokeWidth={1.5} />
-            <span>CHEAT_SHEET</span>
+            <BookOpen className="w-3.5 h-3.5" strokeWidth={1.5} />
+            <span>สูตรบัญชี</span>
           </button>
         </div>
       </header>
