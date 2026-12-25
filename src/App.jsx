@@ -31,6 +31,11 @@ export default function App() {
     setActiveTab('exam');
   };
 
+  const handleStartTopicQuiz = (topicId) => {
+    setExamAutoStart(`topic:${topicId}`);
+    setActiveTab('exam');
+  };
+
   const handleOpenDiscover = (sub = 'music') => {
     setDiscoverSubTab(sub);
     setActiveTab('discover');
@@ -54,9 +59,13 @@ export default function App() {
             overallAccuracy={os.overallAccuracy}
             topWeakness={os.topWeakness}
             weaknessRanking={os.weaknessRanking}
+            learningTopics={os.state.learningTopics}
             dueQueue={os.dueQueue}
             mistakeCount={os.state.mistakeBank.length}
+            quizBankCount={os.state.quizBank.length}
+            flashcardCount={os.state.flashcards.length}
             onStartDailyQuiz={handleStartDailyQuiz}
+            onStartTopicQuiz={handleStartTopicQuiz}
             onRetryMistakes={handleRetryMistakes}
             onStartFlashcards={handleStartFlashcards}
             onReviewTopic={os.reviewTopic}
@@ -98,6 +107,7 @@ export default function App() {
             onAddTopic={os.addLearningTopic}
             onDeleteTopic={os.deleteLearningTopic}
             onOpenRecommendedSkills={() => handleOpenDiscover('skills')}
+            onStartTopicQuiz={handleStartTopicQuiz}
           />
         )}
 

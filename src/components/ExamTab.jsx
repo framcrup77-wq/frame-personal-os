@@ -87,6 +87,24 @@ export function ExamTab({
     });
   };
 
+  const startTopicQuiz = (topicId) => {
+    const topicQs = quizBank.filter(q => q.topic === topicId);
+    if (!topicQs.length) {
+      startDaily10();
+      return;
+    }
+    const shuffled = [...topicQs].sort(() => Math.random() - 0.5);
+    setSubMode('daily');
+    setSession({
+      mode: 'daily',
+      questions: shuffled.slice(0, 10),
+      index: 0,
+      selected: null,
+      score: 0,
+      finished: false,
+    });
+  };
+
   React.useEffect(() => {
     if (autoStartMode === 'daily') {
       startDaily10();
@@ -96,6 +114,9 @@ export function ExamTab({
       onClearAutoStart?.();
     } else if (autoStartMode === 'flashcards') {
       setSubMode('flashcards');
+      onClearAutoStart?.();
+    } else if (typeof autoStartMode === 'string' && autoStartMode.startsWith('topic:')) {
+      startTopicQuiz(autoStartMode.slice(6));
       onClearAutoStart?.();
     }
   }, [autoStartMode]);

@@ -156,7 +156,7 @@ export function HudChrome({
               <span>FRAME // CLOVER</span>
             </button>
 
-            <nav aria-label="เมนูหลัก" className="hidden md:flex items-center gap-1 text-xs">
+            <nav aria-label="เมนูหลัก" className="hidden lg:flex items-center gap-1 text-xs">
               {DOCK_TABS.map((t) => {
                 const active = activeTab === t.id;
                 const badge = t.id === 'exam' ? mistakeCount : t.id === 'stack' ? dueCount : 0;
@@ -169,7 +169,7 @@ export function HudChrome({
                       sfx.click();
                       onTabChange(t.id);
                     }}
-                    className={`min-h-[38px] px-3.5 py-1.5 rounded-full inline-flex items-center gap-1.5 transition-all ${
+                    className={`min-h-[38px] px-3.5 py-1.5 rounded-full inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all ${
                       active
                         ? 'bg-rose-500/22 border border-rose-400/50 text-white font-semibold'
                         : 'border border-transparent text-slate-300 hover:text-white hover:bg-white/[0.06]'
@@ -189,7 +189,7 @@ export function HudChrome({
 
           {/* Right: Streak + FX + Sound + สูตรบัญชี + โปรไฟล์ + Clock */}
           <div className="flex items-center gap-1.5 shrink-0">
-            <div className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-amber-400/12 border border-amber-400/30 text-amber-200 text-xs font-semibold">
+            <div className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-amber-400/12 border border-amber-400/30 text-amber-200 text-xs font-semibold whitespace-nowrap">
               <Flame className="w-3.5 h-3.5 text-rose-400" strokeWidth={1.8} />
               <span>{streak} วัน</span>
             </div>
@@ -199,7 +199,7 @@ export function HudChrome({
               onClick={toggleFx}
               aria-pressed={fxEnabled}
               title="เปิด/ปิดเอฟเฟกต์ออร่าแอนตี้เมจิก"
-              className={`min-h-[38px] hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full border text-xs font-semibold transition-all ${
+              className={`min-h-[38px] hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap transition-all ${
                 fxEnabled
                   ? 'bg-rose-500/20 border-rose-400/45 text-rose-100'
                   : 'bg-white/[0.05] border-white/10 text-slate-400'
@@ -231,7 +231,7 @@ export function HudChrome({
                 sfx.lock();
                 onOpenCheatSheet();
               }}
-              className="min-h-[38px] flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/18 border border-amber-300/40 text-amber-200 hover:text-white text-xs font-semibold transition-all"
+              className="min-h-[38px] flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/18 border border-amber-300/40 text-amber-200 hover:text-white text-xs font-semibold whitespace-nowrap transition-all"
             >
               <BookOpen className="w-3.5 h-3.5" strokeWidth={1.8} />
               <span>สูตรบัญชี</span>
@@ -244,7 +244,7 @@ export function HudChrome({
                 sfx.click();
                 onTabChange('vault');
               }}
-              className={`min-h-[38px] flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold transition-all ${
+              className={`min-h-[38px] flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold whitespace-nowrap transition-all ${
                 activeTab === 'vault'
                   ? 'bg-rose-500/22 border-rose-400/50 text-white'
                   : 'bg-white/[0.06] border-white/12 text-slate-200 hover:text-white hover:border-white/25'
@@ -254,7 +254,7 @@ export function HudChrome({
               <span className="hidden sm:inline">โปรไฟล์</span>
             </button>
 
-            <div className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/10 font-mono text-[11px] text-slate-200 tabular-nums">
+            <div className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/10 font-mono text-[11px] text-slate-200 tabular-nums whitespace-nowrap">
               <span className="font-sans text-slate-300">{thaiDate}</span>
               <span className="text-slate-500">•</span>
               <span className="font-bold text-white">{timeStr}</span>
@@ -264,14 +264,14 @@ export function HudChrome({
       </div>
 
       {/* Main Content */}
-      <main className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 pt-4 pb-24 md:pb-10">
+      <main className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 pt-4 pb-24 lg:pb-10">
         {children}
       </main>
 
-      {/* Mobile-only Solid Non-Occluding Bottom Tab Bar (hidden on md+ where top bar navigates) */}
+      {/* Mobile & iPad Portrait Bottom Dock (hidden on lg+ where top bar navigates) */}
       <nav
-        aria-label="แถบเมนูมือถือ"
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#070e1b]/95 backdrop-blur-xl border-t border-white/12 px-2 py-1.5 flex items-center gap-1"
+        aria-label="แถบเมนูหลัก"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0a080f]/95 backdrop-blur-xl border-t border-amber-300/20 px-2 py-1.5 flex items-center gap-1"
       >
         {DOCK_TABS.map((tab) => (
           <MobileTabItem
