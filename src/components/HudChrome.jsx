@@ -13,6 +13,9 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { sfx } from '../utils/sfx';
+import { CyberFXLayer } from './CyberFXLayer';
+
+const FX_STORAGE_KEY = 'frame_personal_os_fx_v1';
 
 const DOCK_TABS = [
   {
@@ -90,6 +93,27 @@ export function HudChrome({
   children,
 }) {
   const [clock, setClock] = useState(() => new Date());
+  const [fxEnabled, setFxEnabled] = useState(() => {
+    try {
+      const saved = localStorage.getItem(FX_STORAGE_KEY);
+      return saved === null ? true : saved === '1';
+    } catch {
+      return true;
+    }
+  });
+
+  const toggleFx = () => {
+    sfx.click();
+    setFxEnabled((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(FX_STORAGE_KEY, next ? '1' : '0');
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     const timer = setInterval(() => setClock(new Date()), 10000);
@@ -112,6 +136,9 @@ export function HudChrome({
       data-hud-mode={activeTab === 'exam' ? 'exam' : 'default'}
       className="cockpit-backdrop min-h-screen flex flex-col relative"
     >
+      {/* Interactive Starfield, Constellation Threads & Twilight Meteors */}
+      <CyberFXLayer enabled={fxEnabled} examMode={activeTab === 'exam'} />
+
       {/* Floating Top Glass Bar */}
       <div className="sticky top-0 z-30 px-3 sm:px-6 pt-3 pb-1">
         <header className="max-w-7xl mx-auto glass-topbar px-3 sm:px-4 min-h-[52px] py-1.5 flex items-center justify-between gap-2">
@@ -160,12 +187,27 @@ export function HudChrome({
             </nav>
           </div>
 
-          {/* Right: Streak + Sound + สูตรบัญชี + โปรไฟล์ + Clock */}
+          {/* Right: Streak + FX + Sound + สูตรบัญชี + โปรไฟล์ + Clock */}
           <div className="flex items-center gap-1.5 shrink-0">
             <div className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-amber-400/12 border border-amber-400/30 text-amber-200 text-xs font-semibold">
               <Flame className="w-3.5 h-3.5" strokeWidth={1.8} />
               <span>{streak} วัน</span>
             </div>
+
+            <button
+              type="button"
+              onClick={toggleFx}
+              aria-pressed={fxEnabled}
+              title="เปิด/ปิดเอฟเฟกต์อวกาศและดาวตก"
+              className={`min-h-[38px] hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full border text-xs font-semibold transition-all ${
+                fxEnabled
+                  ? 'bg-emerald-400/15 border-emerald-400/40 text-emerald-200'
+                  : 'bg-white/[0.05] border-white/10 text-slate-400'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5" strokeWidth={1.8} />
+              <span>FX</span>
+            </button>
 
             <button
               type="button"
@@ -222,7 +264,7 @@ export function HudChrome({
       </div>
 
       {/* Main Content */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 pt-4 pb-24 md:pb-10">
+      <main className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 pt-4 pb-24 md:pb-10">
         {children}
       </main>
 

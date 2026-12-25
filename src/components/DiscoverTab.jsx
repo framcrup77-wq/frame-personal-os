@@ -350,6 +350,45 @@ export function DiscoverTab({
       {/* ================================================================= */}
       {subTab === 'music' && (
         <div className="space-y-4 hud-wipe">
+          {/* Anime Music Lounge Atmospheric Banner + Live Equalizer */}
+          <div className="relative rounded-2xl overflow-hidden border border-amber-300/35 glass-card-gold holo-card min-h-[190px] sm:min-h-[220px] flex items-end">
+            <img
+              src="./images/anime-music.jpg"
+              alt="Anime Music Lounge"
+              className="absolute inset-0 w-full h-full object-cover object-center scale-[1.01]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#060d1c] via-[#060d1c]/65 to-transparent" />
+            <div className="holo-scanline" />
+
+            <div className="relative z-10 w-full p-4 sm:p-5 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-400/45 text-[11px] text-emerald-200 font-semibold mb-1.5">
+                  <Music2 className="w-3.5 h-3.5" strokeWidth={1.8} />
+                  <span>ANIME LOUNGE • MUSIC RADAR</span>
+                </span>
+                <h2 className="text-lg sm:text-xl font-bold text-white leading-tight">
+                  หาเพลงใหม่ให้ตรงเทส — ฟังพรีวิวได้ทันที
+                </h2>
+              </div>
+
+              {/* Animated Holographic Soundwave Visualizer */}
+              <div className="flex items-end gap-1 h-9 px-3 py-1.5 rounded-xl bg-black/55 backdrop-blur-md border border-emerald-400/35">
+                {[0, 0.15, 0.3, 0.1, 0.45, 0.2, 0.35, 0.05].map((delay, i) => (
+                  <span
+                    key={i}
+                    className={`w-1.5 h-full rounded-full bg-gradient-to-t from-emerald-400 to-amber-300 ${
+                      playingId ? 'eq-bar' : 'eq-bar-paused'
+                    }`}
+                    style={{ animationDelay: `${delay}s` }}
+                  />
+                ))}
+                <span className="ml-2 text-[11px] font-mono text-emerald-200">
+                  {playingId ? 'ON AIR' : 'READY'}
+                </span>
+              </div>
+            </div>
+          </div>
+
           {/* Taste Profile Builder */}
           <HudPanel tag="ตั้งค่าเทสเพลงของคุณ" rightTag="บันทึกอัตโนมัติ" gold>
             <div className="space-y-4">

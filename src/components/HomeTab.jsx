@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Play,
   Wrench,
@@ -20,6 +20,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { SegmentedMeter } from './HudPrimitives';
+import { HoloCore3D } from './HoloCore3D';
 import { sfx } from '../utils/sfx';
 
 const TOPIC_CRESTS = [
@@ -137,13 +138,109 @@ export function HomeTab({
   const masteryPct = overallAccuracy.attempted > 0 ? overallAccuracy.percent : 76;
   const visibleDue = dueQueue.slice(0, 3);
   const weakMap = Object.fromEntries(weaknessRanking.map((r) => [r.id, r]));
+  const [heroTilt, setHeroTilt] = useState({ rx: 0, ry: 0 });
 
   const avgMem = dueQueue.length
     ? Math.round(dueQueue.reduce((sum, i) => sum + (i.memoryHealth ?? 60), 0) / dueQueue.length)
     : 93;
 
+  const handleHeroMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    setHeroTilt({ rx: -y * 7, ry: x * 9 });
+  };
+
   return (
     <div className="space-y-4 hud-wipe">
+      {/* ==================== ROW 0: ANIME KEY VISUAL (3D TILT) + INTERACTIVE 3D HOLO CORE ==================== */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        {/* LEFT (7 cols): Interactive 3D-Tilt Anime Key Visual Banner */}
+        <section
+          onPointerMove={handleHeroMove}
+          onPointerLeave={() => setHeroTilt({ rx: 0, ry: 0 })}
+          style={{
+            transform: `perspective(1100px) rotateX(${heroTilt.rx}deg) rotateY(${heroTilt.ry}deg)`,
+          }}
+          className="lg:col-span-7 relative min-h-[300px] sm:min-h-[330px] glass-card-gold holo-card flex flex-col justify-between p-5 sm:p-6"
+        >
+          <img
+            src="./images/anime-hero.jpg"
+            alt="FRAME Personal OS Anime Observatory"
+            className="absolute inset-0 w-full h-full object-cover object-[center_28%] scale-[1.03] transition-transform duration-300"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#060d1c] via-[#060d1c]/55 to-[#060d1c]/20" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#060d1c]/80 via-[#060d1c]/25 to-transparent" />
+          <div className="holo-scanline" />
+
+          {/* Top Status Row */}
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/55 backdrop-blur-md border border-amber-300/45 text-xs font-bold text-[#f3cf7a]">
+              <Sparkles className="w-3.5 h-3.5" strokeWidth={1.8} />
+              <span>FRAME // PERSONAL OS</span>
+            </span>
+            <span className="px-3 py-1 rounded-full bg-emerald-400/20 backdrop-blur-md border border-emerald-400/45 font-mono text-xs font-bold text-emerald-200">
+              {profile.totalXP} XP • สตรีค {profile.streak} วัน
+            </span>
+          </div>
+
+          {/* Bottom Content & Primary Actions */}
+          <div className="relative z-10 space-y-3 mt-16">
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight drop-shadow">
+                ยินดีต้อนรับกลับ, {profile.name || 'เฟรม'}
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-200 mt-1 max-w-xl">
+                ศูนย์บัญชาการส่วนตัว • เช็กยอดร้านเสื้อผ้า หาเพลงใหม่ อัปสกิล และติวบัญชี UTCC ปี 1
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  sfx.lock();
+                  onGoFinance?.();
+                }}
+                className="min-h-[44px] px-4 py-2 rounded-xl hud-btn-solid text-xs sm:text-sm inline-flex items-center gap-2"
+              >
+                <Wallet className="w-4 h-4" strokeWidth={1.8} />
+                <span>ดูสลิปการเงิน</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  sfx.lock();
+                  onGoDiscoverMusic?.();
+                }}
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-black/55 hover:bg-black/75 backdrop-blur-md border border-emerald-400/45 text-emerald-200 hover:text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-all"
+              >
+                <Music2 className="w-4 h-4" strokeWidth={1.8} />
+                <span>หาเพลงใหม่ตามเทส</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  sfx.lock();
+                  onStartDailyQuiz?.();
+                }}
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-black/55 hover:bg-black/75 backdrop-blur-md border border-amber-300/45 text-amber-200 hover:text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-all"
+              >
+                <Play className="w-4 h-4 fill-current" strokeWidth={1.8} />
+                <span>ควิซวันนี้ ({dailySolved}/10)</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* RIGHT (5 cols): Interactive Three.js 3D Model + Overdrive Shockwave FX */}
+        <div className="lg:col-span-5">
+          <HoloCore3D masteryPercent={masteryPct} />
+        </div>
+      </div>
+
       {/* ==================== ROW 1: 6 ACCOUNTING CRESTS + EMERALD GAUGE ==================== */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         {/* TOP-LEFT (7 cols): 6 Accounting Mastery Crests (Vongola Gallery Inspired) */}
