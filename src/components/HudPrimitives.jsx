@@ -60,12 +60,14 @@ export function SegmentedMeter({ percent = 0, tone = 'accent', className = '' })
   const clamped = Math.max(0, Math.min(100, Math.round(percent)));
   const barStyle =
     tone === 'crimson'
-      ? 'from-[#fb4d6a] to-[#ff7b89]'
+      ? 'from-[#e11d48] to-[#fb7185]'
       : tone === 'cyan'
       ? 'from-[#38bdf8] to-[#22d3ee]'
       : tone === 'gold'
-      ? 'from-[#f59e0b] to-[#fde047]'
-      : 'from-[#2ee59d] to-[#38bdf8]';
+      ? 'from-[#d97706] to-[#fde047]'
+      : tone === 'emerald'
+      ? 'from-[#10b981] to-[#34d399]'
+      : 'from-[#ff2e4c] to-[#e8be5a]';
 
   return (
     <div

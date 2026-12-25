@@ -150,10 +150,10 @@ export function HudChrome({
                 sfx.click();
                 onTabChange('home');
               }}
-              className="min-h-[38px] flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-400/15 border border-emerald-400/35 text-emerald-200 text-xs font-bold shrink-0"
+              className="min-h-[38px] flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/45 text-rose-100 text-xs font-bold shrink-0"
             >
-              <Sparkles className="w-3.5 h-3.5" strokeWidth={1.8} />
-              <span>FRAME OS</span>
+              <Sparkles className="w-3.5 h-3.5 text-[#f3cf7a]" strokeWidth={1.8} />
+              <span>FRAME // CLOVER</span>
             </button>
 
             <nav aria-label="เมนูหลัก" className="hidden md:flex items-center gap-1 text-xs">
@@ -171,7 +171,7 @@ export function HudChrome({
                     }}
                     className={`min-h-[38px] px-3.5 py-1.5 rounded-full inline-flex items-center gap-1.5 transition-all ${
                       active
-                        ? 'bg-emerald-400/18 border border-emerald-400/40 text-white font-semibold'
+                        ? 'bg-rose-500/22 border border-rose-400/50 text-white font-semibold'
                         : 'border border-transparent text-slate-300 hover:text-white hover:bg-white/[0.06]'
                     }`}
                   >
@@ -190,7 +190,7 @@ export function HudChrome({
           {/* Right: Streak + FX + Sound + สูตรบัญชี + โปรไฟล์ + Clock */}
           <div className="flex items-center gap-1.5 shrink-0">
             <div className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-amber-400/12 border border-amber-400/30 text-amber-200 text-xs font-semibold">
-              <Flame className="w-3.5 h-3.5" strokeWidth={1.8} />
+              <Flame className="w-3.5 h-3.5 text-rose-400" strokeWidth={1.8} />
               <span>{streak} วัน</span>
             </div>
 
@@ -198,14 +198,14 @@ export function HudChrome({
               type="button"
               onClick={toggleFx}
               aria-pressed={fxEnabled}
-              title="เปิด/ปิดเอฟเฟกต์อวกาศและดาวตก"
+              title="เปิด/ปิดเอฟเฟกต์ออร่าแอนตี้เมจิก"
               className={`min-h-[38px] hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full border text-xs font-semibold transition-all ${
                 fxEnabled
-                  ? 'bg-emerald-400/15 border-emerald-400/40 text-emerald-200'
+                  ? 'bg-rose-500/20 border-rose-400/45 text-rose-100'
                   : 'bg-white/[0.05] border-white/10 text-slate-400'
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5" strokeWidth={1.8} />
+              <Sparkles className="w-3.5 h-3.5 text-[#f3cf7a]" strokeWidth={1.8} />
               <span>FX</span>
             </button>
 
@@ -246,7 +246,7 @@ export function HudChrome({
               }}
               className={`min-h-[38px] flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold transition-all ${
                 activeTab === 'vault'
-                  ? 'bg-emerald-400/20 border-emerald-400/50 text-white'
+                  ? 'bg-rose-500/22 border-rose-400/50 text-white'
                   : 'bg-white/[0.06] border-white/12 text-slate-200 hover:text-white hover:border-white/25'
               }`}
             >

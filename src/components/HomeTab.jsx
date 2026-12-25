@@ -140,6 +140,37 @@ export function HomeTab({
   const weakMap = Object.fromEntries(weaknessRanking.map((r) => [r.id, r]));
   const [heroTilt, setHeroTilt] = useState({ rx: 0, ry: 0 });
 
+  const BC_WALLPAPERS = [
+    { src: './images/bc-asta-union.jpg', label: 'Asta Devil Union', pos: 'object-[center_20%]' },
+    { src: './images/bc-grimoire-altar.jpg', label: 'Five-Leaf Grimoire', pos: 'object-center' },
+    { src: './images/bc-squad-crests.jpg', label: '9 Magic Knight Squads', pos: 'object-center' },
+    { src: './images/bc-music-night.jpg', label: 'Black Bulls Hideout', pos: 'object-center' },
+  ];
+
+  const [bgIndex, setBgIndex] = useState(() => {
+    try {
+      const saved = Number(localStorage.getItem('frame_personal_os_bc_bg'));
+      return Number.isFinite(saved) && saved >= 0 && saved < 4 ? saved : 0;
+    } catch {
+      return 0;
+    }
+  });
+
+  const cycleWallpaper = () => {
+    sfx.lock();
+    setBgIndex((prev) => {
+      const next = (prev + 1) % BC_WALLPAPERS.length;
+      try {
+        localStorage.setItem('frame_personal_os_bc_bg', String(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const activeWallpaper = BC_WALLPAPERS[bgIndex];
+
   const avgMem = dueQueue.length
     ? Math.round(dueQueue.reduce((sum, i) => sum + (i.memoryHealth ?? 60), 0) / dueQueue.length)
     : 93;
@@ -153,35 +184,43 @@ export function HomeTab({
 
   return (
     <div className="space-y-4 hud-wipe">
-      {/* ==================== ROW 0: ANIME KEY VISUAL (3D TILT) + INTERACTIVE 3D HOLO CORE ==================== */}
+      {/* ==================== ROW 0: BLACK CLOVER HERO (3D TILT + 4 WALLPAPERS) + 3D ANTI-MAGIC CORE ==================== */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        {/* LEFT (7 cols): Interactive 3D-Tilt Anime Key Visual Banner */}
+        {/* LEFT (7 cols): Interactive 3D-Tilt Black Clover Key Visual Banner */}
         <section
           onPointerMove={handleHeroMove}
           onPointerLeave={() => setHeroTilt({ rx: 0, ry: 0 })}
           style={{
             transform: `perspective(1100px) rotateX(${heroTilt.rx}deg) rotateY(${heroTilt.ry}deg)`,
           }}
-          className="lg:col-span-7 relative min-h-[300px] sm:min-h-[330px] glass-card-gold holo-card flex flex-col justify-between p-5 sm:p-6"
+          className="lg:col-span-7 relative min-h-[300px] sm:min-h-[340px] glass-card-gold holo-card flex flex-col justify-between p-5 sm:p-6"
         >
           <img
-            src="./images/anime-hero.jpg"
-            alt="FRAME Personal OS Anime Observatory"
-            className="absolute inset-0 w-full h-full object-cover object-[center_28%] scale-[1.03] transition-transform duration-300"
+            src={activeWallpaper.src}
+            alt={activeWallpaper.label}
+            className={`absolute inset-0 w-full h-full object-cover ${activeWallpaper.pos} scale-[1.03] transition-all duration-300`}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#060d1c] via-[#060d1c]/55 to-[#060d1c]/20" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#060d1c]/80 via-[#060d1c]/25 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#06060a] via-[#06060a]/60 to-[#06060a]/20" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#06060a]/85 via-[#06060a]/30 to-transparent" />
           <div className="holo-scanline" />
 
-          {/* Top Status Row */}
+          {/* Top Status Row + 1-Tap Wallpaper Switcher */}
           <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/55 backdrop-blur-md border border-amber-300/45 text-xs font-bold text-[#f3cf7a]">
-              <Sparkles className="w-3.5 h-3.5" strokeWidth={1.8} />
-              <span>FRAME // PERSONAL OS</span>
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/65 backdrop-blur-md border border-rose-400/45 text-xs font-bold text-rose-100">
+              <Sparkles className="w-3.5 h-3.5 text-[#f3cf7a]" strokeWidth={1.8} />
+              <span>BLACK CLOVER • GRIMOIRE OS</span>
             </span>
-            <span className="px-3 py-1 rounded-full bg-emerald-400/20 backdrop-blur-md border border-emerald-400/45 font-mono text-xs font-bold text-emerald-200">
-              {profile.totalXP} XP • สตรีค {profile.streak} วัน
-            </span>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={cycleWallpaper}
+                className="min-h-[34px] px-3 py-1 rounded-full bg-black/65 hover:bg-rose-600/40 backdrop-blur-md border border-amber-300/45 text-[11px] font-semibold text-amber-200 hover:text-white transition-colors"
+                title="กดสลับภาพ Black Clover"
+              >
+                สลับภาพ ({bgIndex + 1}/{BC_WALLPAPERS.length}) • {activeWallpaper.label}
+              </button>
+            </div>
           </div>
 
           {/* Bottom Content & Primary Actions */}
@@ -191,7 +230,7 @@ export function HomeTab({
                 ยินดีต้อนรับกลับ, {profile.name || 'เฟรม'}
               </h1>
               <p className="text-xs sm:text-sm text-slate-200 mt-1 max-w-xl">
-                ศูนย์บัญชาการส่วนตัว • เช็กยอดร้านเสื้อผ้า หาเพลงใหม่ อัปสกิล และติวบัญชี UTCC ปี 1
+                กริมัวร์ส่วนตัว • เช็กยอดร้านเสื้อผ้า หาเพลงใหม่ อัปสกิล และติวบัญชี UTCC ปี 1 ({profile.totalXP} XP)
               </p>
             </div>
 
@@ -214,7 +253,7 @@ export function HomeTab({
                   sfx.lock();
                   onGoDiscoverMusic?.();
                 }}
-                className="min-h-[44px] px-4 py-2 rounded-xl bg-black/55 hover:bg-black/75 backdrop-blur-md border border-emerald-400/45 text-emerald-200 hover:text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-all"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-black/65 hover:bg-rose-600/35 backdrop-blur-md border border-rose-400/45 text-rose-100 hover:text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-all"
               >
                 <Music2 className="w-4 h-4" strokeWidth={1.8} />
                 <span>หาเพลงใหม่ตามเทส</span>
@@ -226,7 +265,7 @@ export function HomeTab({
                   sfx.lock();
                   onStartDailyQuiz?.();
                 }}
-                className="min-h-[44px] px-4 py-2 rounded-xl bg-black/55 hover:bg-black/75 backdrop-blur-md border border-amber-300/45 text-amber-200 hover:text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-all"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-black/65 hover:bg-amber-500/30 backdrop-blur-md border border-amber-300/45 text-amber-200 hover:text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-all"
               >
                 <Play className="w-4 h-4 fill-current" strokeWidth={1.8} />
                 <span>ควิซวันนี้ ({dailySolved}/10)</span>
@@ -235,21 +274,29 @@ export function HomeTab({
           </div>
         </section>
 
-        {/* RIGHT (5 cols): Interactive Three.js 3D Model + Overdrive Shockwave FX */}
+        {/* RIGHT (5 cols): Interactive Three.js 3D Anti-Magic Core + Devil Union Shockwave */}
         <div className="lg:col-span-5">
           <HoloCore3D masteryPercent={masteryPct} />
         </div>
       </div>
 
-      {/* ==================== ROW 1: 6 ACCOUNTING CRESTS + EMERALD GAUGE ==================== */}
+      {/* ==================== ROW 1: 6 GRIMOIRE CRESTS (SQUAD CRESTS BACKDROP) + ACCURACY GAUGE ==================== */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        {/* TOP-LEFT (7 cols): 6 Accounting Mastery Crests (Vongola Gallery Inspired) */}
-        <section className="lg:col-span-7 glass-card-gold p-4 sm:p-5 flex flex-col justify-between overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+        {/* TOP-LEFT (7 cols): 6 Accounting Mastery Crests with 9 Squad Crests atmospheric backdrop */}
+        <section className="lg:col-span-7 relative glass-card-gold p-4 sm:p-5 flex flex-col justify-between overflow-hidden">
+          <img
+            src="./images/bc-squad-crests.jpg"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 w-full h-full object-cover object-center opacity-20"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0b090f]/80 via-[#0b090f]/75 to-[#06060a]/92" />
+
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 mb-4">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[#e8be5a] shadow-[0_0_8px_#e8be5a]" />
               <h2 className="text-xs sm:text-sm font-bold tracking-wide text-[#f3cf7a]">
-                6 หมวดบัญชีขั้นต้น • ACCOUNTING CRESTS
+                6 หมวดบัญชีขั้นต้น • GRIMOIRE CRESTS
               </h2>
             </div>
             <button
@@ -258,13 +305,13 @@ export function HomeTab({
                 sfx.lock();
                 onStartDailyQuiz();
               }}
-              className="px-3 py-1 rounded-full bg-white/[0.08] hover:bg-white/[0.15] border border-amber-300/30 text-[11px] text-amber-200 transition-colors"
+              className="px-3 py-1 rounded-full bg-white/[0.08] hover:bg-white/[0.15] border border-amber-300/35 text-[11px] text-amber-200 transition-colors"
             >
               กดที่หมวดเพื่อฝึกสอบ →
             </button>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
+          <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
             {TOPIC_CRESTS.map((crest) => {
               const Icon = crest.icon;
               const stat = weakMap[crest.id];

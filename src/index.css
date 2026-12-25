@@ -3,8 +3,8 @@
 @tailwind utilities;
 
 /* ============================================================================
- * FRAME // PERSONAL OS — TWILIGHT GLASSMORPHISM DESKTOP OS THEME
- * Inspired by frosted glass widgets, champagne gold borders, emerald gauges & dock
+ * FRAME // PERSONAL OS — BLACK CLOVER ANTI-MAGIC GRIMOIRE THEME
+ * Obsidian Void (#060609) • Anti-Magic Crimson (#ff2e4c) • Antique Gold (#e8be5a)
  * ============================================================================ */
 @layer base {
   *, *::before, *::after {
@@ -12,39 +12,39 @@
   }
 
   :root, [data-hud-mode="default"] {
-    --hud-bg: #070e1b;
-    --hud-glass: rgba(12, 22, 38, 0.72);
-    --hud-glass-strong: rgba(10, 18, 32, 0.86);
-    --hud-accent: #2ee59d;
-    --hud-accent-2: #38bdf8;
-    --hud-accent-rgb: 46, 229, 157;
-    --hud-accent-soft: rgba(46, 229, 157, 0.14);
+    --hud-bg: #06060a;
+    --hud-glass: rgba(14, 13, 19, 0.78);
+    --hud-glass-strong: rgba(10, 9, 14, 0.90);
+    --hud-accent: #ff2e4c;
+    --hud-accent-2: #e8be5a;
+    --hud-accent-rgb: 255, 46, 76;
+    --hud-accent-soft: rgba(255, 46, 76, 0.14);
     --hud-gold: #e8be5a;
-    --hud-gold-border: rgba(232, 190, 90, 0.36);
-    --hud-border: rgba(148, 197, 255, 0.22);
-    --hud-border-dim: rgba(255, 255, 255, 0.11);
-    --hud-glow: rgba(46, 229, 157, 0.28);
-    --hud-crimson: #fb4d6a;
-    --hud-crimson-rgb: 251, 77, 106;
+    --hud-gold-border: rgba(232, 190, 90, 0.38);
+    --hud-border: rgba(255, 46, 76, 0.34);
+    --hud-border-dim: rgba(255, 255, 255, 0.10);
+    --hud-glow: rgba(255, 46, 76, 0.34);
+    --hud-crimson: #ff2e4c;
+    --hud-crimson-rgb: 255, 46, 76;
     --hud-verified: #2ee59d;
     color-scheme: dark;
   }
 
   [data-hud-mode="exam"] {
-    --hud-bg: #0d0a06;
-    --hud-glass: rgba(24, 18, 10, 0.76);
-    --hud-glass-strong: rgba(18, 13, 7, 0.90);
+    --hud-bg: #0b0805;
+    --hud-glass: rgba(22, 16, 10, 0.80);
+    --hud-glass-strong: rgba(16, 11, 7, 0.92);
     --hud-accent: #f5b942;
-    --hud-accent-2: #fb923c;
+    --hud-accent-2: #ff4d4d;
     --hud-accent-rgb: 245, 185, 66;
-    --hud-accent-soft: rgba(245, 185, 66, 0.15);
+    --hud-accent-soft: rgba(245, 185, 66, 0.16);
     --hud-gold: #f5b942;
-    --hud-gold-border: rgba(245, 185, 66, 0.45);
-    --hud-border: rgba(245, 185, 66, 0.34);
+    --hud-gold-border: rgba(245, 185, 66, 0.48);
+    --hud-border: rgba(245, 185, 66, 0.36);
     --hud-border-dim: rgba(245, 185, 66, 0.16);
-    --hud-glow: rgba(245, 185, 66, 0.30);
-    --hud-crimson: #fb4d6a;
-    --hud-crimson-rgb: 251, 77, 106;
+    --hud-glow: rgba(245, 185, 66, 0.34);
+    --hud-crimson: #ff2e4c;
+    --hud-crimson-rgb: 255, 46, 76;
     --hud-verified: #2ee59d;
   }
 
@@ -60,29 +60,28 @@
   }
 }
 
-/* Rich Twilight Aurora Desktop Wallpaper */
+/* Black Clover Obsidian + Anti-Magic Crimson + Storm Slate Wallpaper */
 .cockpit-backdrop {
   background-color: var(--hud-bg);
   background-image:
-    radial-gradient(ellipse 55% 45% at 15% 18%, rgba(30, 64, 138, 0.42), transparent 68%),
-    radial-gradient(ellipse 50% 45% at 85% 16%, rgba(16, 128, 118, 0.34), transparent 66%),
-    radial-gradient(ellipse 60% 50% at 72% 85%, rgba(180, 120, 48, 0.22), transparent 68%),
-    radial-gradient(ellipse 50% 45% at 18% 82%, rgba(88, 28, 135, 0.28), transparent 66%),
-    linear-gradient(160deg, #060d1c 0%, #0b1629 48%, #07101f 100%);
+    radial-gradient(ellipse 52% 42% at 16% 16%, rgba(190, 18, 60, 0.30), transparent 68%),
+    radial-gradient(ellipse 48% 42% at 86% 18%, rgba(45, 65, 92, 0.32), transparent 66%),
+    radial-gradient(ellipse 56% 48% at 75% 86%, rgba(212, 165, 58, 0.18), transparent 68%),
+    radial-gradient(ellipse 46% 42% at 18% 84%, rgba(127, 29, 29, 0.24), transparent 66%),
+    linear-gradient(160deg, #050508 0%, #0d0c13 50%, #07060b 100%);
   background-attachment: fixed;
   transition: background-color 240ms ease;
 }
 
-[data-hud-mode="exam"] .cockpit-backdrop,
 .cockpit-backdrop[data-hud-mode="exam"] {
   background-image:
-    radial-gradient(ellipse 55% 45% at 18% 20%, rgba(180, 110, 28, 0.32), transparent 68%),
-    radial-gradient(ellipse 50% 45% at 82% 20%, rgba(120, 53, 15, 0.30), transparent 66%),
+    radial-gradient(ellipse 55% 45% at 18% 20%, rgba(180, 110, 28, 0.30), transparent 68%),
+    radial-gradient(ellipse 50% 45% at 82% 20%, rgba(153, 27, 27, 0.28), transparent 66%),
     radial-gradient(ellipse 60% 50% at 50% 85%, rgba(234, 179, 8, 0.16), transparent 68%),
-    linear-gradient(160deg, #0d0905 0%, #171108 50%, #0a0804 100%);
+    linear-gradient(160deg, #0b0805 0%, #161009 50%, #090604 100%);
 }
 
-/* Frosted Glass Widget Card */
+/* Obsidian Frosted Glass Card */
 .hud-panel {
   position: relative;
   border-radius: 18px;
@@ -91,31 +90,31 @@
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--hud-border-dim);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.10),
-    0 12px 32px -12px rgba(0, 0, 0, 0.65);
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 14px 34px -12px rgba(0, 0, 0, 0.78);
   transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
 
 .hud-panel:hover {
   border-color: var(--hud-border);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 16px 36px -12px rgba(0, 0, 0, 0.72),
-    0 0 24px -12px var(--hud-glow);
+    inset 0 1px 0 rgba(255, 46, 76, 0.16),
+    0 16px 38px -12px rgba(0, 0, 0, 0.82),
+    0 0 26px -14px var(--hud-glow);
 }
 
-/* Champagne Gold Rimmed Showcase Card (Vongola / Find N5 inspired) */
+/* Grimoire Antique-Gold & Crimson Showcase Card */
 .glass-card-gold {
   position: relative;
   border-radius: 20px;
-  background: linear-gradient(155deg, rgba(16, 26, 44, 0.84) 0%, rgba(9, 16, 28, 0.88) 100%);
+  background: linear-gradient(155deg, rgba(20, 14, 18, 0.86) 0%, rgba(9, 8, 13, 0.90) 100%);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
   border: 1px solid var(--hud-gold-border);
   box-shadow:
     inset 0 1px 0 rgba(232, 190, 90, 0.24),
-    0 16px 40px -14px rgba(0, 0, 0, 0.75),
-    0 0 28px -14px rgba(232, 190, 90, 0.22);
+    0 18px 44px -14px rgba(0, 0, 0, 0.85),
+    0 0 30px -16px rgba(255, 46, 76, 0.30);
 }
 
 .hud-brackets {
@@ -128,23 +127,23 @@
 .hud-soft {
   background-color: var(--hud-accent-soft);
   border-color: var(--hud-border);
-  color: var(--hud-accent);
+  color: #fda4af;
 }
 
-/* Tactile Glass Buttons */
+/* Tactile Anti-Magic Buttons */
 .hud-btn {
   position: relative;
   border-radius: 12px;
-  border: 1px solid rgba(var(--hud-accent-rgb), 0.35);
-  background: rgba(var(--hud-accent-rgb), 0.12);
-  color: var(--hud-accent);
+  border: 1px solid rgba(var(--hud-accent-rgb), 0.42);
+  background: rgba(var(--hud-accent-rgb), 0.14);
+  color: #fda4af;
   transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 120ms ease, box-shadow 160ms ease;
 }
 .hud-btn:hover:not(:disabled) {
-  background: rgba(var(--hud-accent-rgb), 0.22);
+  background: rgba(var(--hud-accent-rgb), 0.26);
   border-color: var(--hud-accent);
   color: #ffffff;
-  box-shadow: 0 0 20px -4px var(--hud-glow);
+  box-shadow: 0 0 22px -4px var(--hud-glow);
 }
 .hud-btn:active:not(:disabled) {
   transform: scale(0.97);
@@ -152,38 +151,38 @@
 
 .hud-btn-solid {
   border-radius: 12px;
-  background: linear-gradient(135deg, var(--hud-accent) 0%, var(--hud-accent-2) 100%);
-  color: #041019;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: linear-gradient(135deg, #e11d48 0%, #f59e0b 100%);
+  color: #ffffff;
+  border: 1px solid rgba(253, 224, 71, 0.38);
   font-weight: 700;
-  box-shadow: 0 6px 22px -6px var(--hud-glow);
+  box-shadow: 0 8px 24px -6px rgba(225, 29, 72, 0.55);
   transition: filter 150ms ease, transform 120ms ease, box-shadow 150ms ease;
 }
 .hud-btn-solid:hover:not(:disabled) {
-  filter: brightness(1.08);
-  box-shadow: 0 8px 26px -4px var(--hud-glow);
+  filter: brightness(1.1);
+  box-shadow: 0 10px 28px -4px rgba(225, 29, 72, 0.7);
 }
 .hud-btn-solid:active:not(:disabled) {
   transform: scale(0.97);
 }
 
-/* Floating Glass Top Bar & Bottom Dock */
+/* Floating Glass Top Bar */
 .glass-topbar {
   border-radius: 9999px;
-  background: rgba(10, 18, 32, 0.78);
+  background: rgba(12, 10, 16, 0.84);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(232, 190, 90, 0.20);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .glass-dock {
   border-radius: 22px;
-  background: rgba(11, 20, 36, 0.82);
+  background: rgba(12, 10, 16, 0.88);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(232, 190, 90, 0.22);
+  box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 /* Smooth Motion Animations */
@@ -240,26 +239,26 @@
 }
 .flip-back { transform: rotateY(180deg); }
 
-/* Heatmap Rounded Cells (Emerald/Gold Glow) */
+/* Heatmap Rounded Cells (Anti-Magic Crimson Glow) */
 .heat-0 { background: rgba(255, 255, 255, 0.06); border-radius: 4px; }
-.heat-1 { background: rgba(46, 229, 157, 0.24); border-radius: 4px; }
-.heat-2 { background: rgba(46, 229, 157, 0.48); border-radius: 4px; }
-.heat-3 { background: rgba(46, 229, 157, 0.74); border-radius: 4px; }
-.heat-4 { background: #2ee59d; border-radius: 4px; box-shadow: 0 0 8px rgba(46, 229, 157, 0.55); }
+.heat-1 { background: rgba(255, 46, 76, 0.25); border-radius: 4px; }
+.heat-2 { background: rgba(255, 46, 76, 0.48); border-radius: 4px; }
+.heat-3 { background: rgba(255, 46, 76, 0.74); border-radius: 4px; }
+.heat-4 { background: #ff2e4c; border-radius: 4px; box-shadow: 0 0 8px rgba(255, 46, 76, 0.65); }
 
 /* Smooth Scrollbar */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: rgba(7, 14, 27, 0.6); }
-::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 9999px; }
-::-webkit-scrollbar-thumb:hover { background: var(--hud-accent); }
+::-webkit-scrollbar-track { background: rgba(8, 7, 12, 0.7); }
+::-webkit-scrollbar-thumb { background: rgba(255, 46, 76, 0.32); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #ff2e4c; }
 
 /* Accessible Focus Ring */
 :focus-visible {
-  outline: 2px solid var(--hud-accent);
+  outline: 2px solid var(--hud-gold);
   outline-offset: 2px;
 }
 
-/* Holographic Foil Sweep & Futuristic Scan Beam */
+/* Anti-Magic Crimson-Gold Foil Sweep & Scan Beam */
 @keyframes holoSweep {
   0%   { transform: translateX(-140%) skewX(-22deg); }
   100% { transform: translateX(260%) skewX(-22deg); }
@@ -278,18 +277,18 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(232, 190, 90, 0.14) 38%,
-    rgba(46, 229, 157, 0.18) 55%,
+    rgba(255, 46, 76, 0.16) 40%,
+    rgba(232, 190, 90, 0.18) 58%,
     transparent 100%
   );
   pointer-events: none;
-  animation: holoSweep 6.5s ease-in-out infinite;
+  animation: holoSweep 6.2s ease-in-out infinite;
 }
 
 @keyframes scanBeam {
   0%   { transform: translateY(-100%); opacity: 0; }
-  15%  { opacity: 0.7; }
-  85%  { opacity: 0.7; }
+  15%  { opacity: 0.75; }
+  85%  { opacity: 0.75; }
   100% { transform: translateY(420%); opacity: 0; }
 }
 .holo-scanline {
@@ -297,9 +296,9 @@
   inset-x: 0;
   top: 0;
   height: 22%;
-  background: linear-gradient(180deg, transparent, rgba(46, 229, 157, 0.12), rgba(232, 190, 90, 0.16), transparent);
+  background: linear-gradient(180deg, transparent, rgba(255, 46, 76, 0.14), rgba(232, 190, 90, 0.14), transparent);
   pointer-events: none;
-  animation: scanBeam 5.5s linear infinite;
+  animation: scanBeam 5.2s linear infinite;
 }
 
 /* Live Music Equalizer Soundwave Bars */
@@ -330,4 +329,3 @@
     transition: none !important;
   }
 }
-

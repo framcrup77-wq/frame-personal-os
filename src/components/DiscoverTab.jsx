@@ -350,39 +350,39 @@ export function DiscoverTab({
       {/* ================================================================= */}
       {subTab === 'music' && (
         <div className="space-y-4 hud-wipe">
-          {/* Anime Music Lounge Atmospheric Banner + Live Equalizer */}
-          <div className="relative rounded-2xl overflow-hidden border border-amber-300/35 glass-card-gold holo-card min-h-[190px] sm:min-h-[220px] flex items-end">
+          {/* Black Bulls Night Music Lounge Banner + Crimson-Gold Live Equalizer */}
+          <div className="relative rounded-2xl overflow-hidden border border-rose-400/40 glass-card-gold holo-card min-h-[200px] sm:min-h-[235px] flex items-end">
             <img
-              src="./images/anime-music.jpg"
-              alt="Anime Music Lounge"
+              src="./images/bc-music-night.jpg"
+              alt="Black Bulls Hideout Music Lounge"
               className="absolute inset-0 w-full h-full object-cover object-center scale-[1.01]"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#060d1c] via-[#060d1c]/65 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#06060a] via-[#06060a]/60 to-transparent" />
             <div className="holo-scanline" />
 
             <div className="relative z-10 w-full p-4 sm:p-5 flex flex-wrap items-end justify-between gap-3">
               <div>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-400/45 text-[11px] text-emerald-200 font-semibold mb-1.5">
-                  <Music2 className="w-3.5 h-3.5" strokeWidth={1.8} />
-                  <span>ANIME LOUNGE • MUSIC RADAR</span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/25 border border-rose-400/50 text-[11px] text-rose-100 font-semibold mb-1.5">
+                  <Music2 className="w-3.5 h-3.5 text-[#f3cf7a]" strokeWidth={1.8} />
+                  <span>BLACK BULLS LOUNGE • MUSIC RADAR</span>
                 </span>
                 <h2 className="text-lg sm:text-xl font-bold text-white leading-tight">
                   หาเพลงใหม่ให้ตรงเทส — ฟังพรีวิวได้ทันที
                 </h2>
               </div>
 
-              {/* Animated Holographic Soundwave Visualizer */}
-              <div className="flex items-end gap-1 h-9 px-3 py-1.5 rounded-xl bg-black/55 backdrop-blur-md border border-emerald-400/35">
+              {/* Animated Anti-Magic Crimson-Gold Soundwave Visualizer */}
+              <div className="flex items-end gap-1 h-9 px-3 py-1.5 rounded-xl bg-black/65 backdrop-blur-md border border-rose-400/40">
                 {[0, 0.15, 0.3, 0.1, 0.45, 0.2, 0.35, 0.05].map((delay, i) => (
                   <span
                     key={i}
-                    className={`w-1.5 h-full rounded-full bg-gradient-to-t from-emerald-400 to-amber-300 ${
+                    className={`w-1.5 h-full rounded-full bg-gradient-to-t from-rose-500 to-amber-300 ${
                       playingId ? 'eq-bar' : 'eq-bar-paused'
                     }`}
                     style={{ animationDelay: `${delay}s` }}
                   />
                 ))}
-                <span className="ml-2 text-[11px] font-mono text-emerald-200">
+                <span className="ml-2 text-[11px] font-mono text-amber-200">
                   {playingId ? 'ON AIR' : 'READY'}
                 </span>
               </div>
@@ -704,6 +704,26 @@ export function DiscoverTab({
       {/* ================================================================= */}
       {subTab === 'skills' && (
         <div className="space-y-4 hud-wipe">
+          {/* Five-Leaf Grimoire Skill Upgrade Banner */}
+          <div className="relative rounded-2xl overflow-hidden border border-amber-300/40 glass-card-gold holo-card min-h-[180px] sm:min-h-[210px] flex items-end">
+            <img
+              src="./images/bc-grimoire-altar.jpg"
+              alt="Five-Leaf Clover Grimoire"
+              className="absolute inset-0 w-full h-full object-cover object-center scale-[1.02]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#06060a] via-[#06060a]/60 to-transparent" />
+            <div className="holo-scanline" />
+            <div className="relative z-10 w-full p-4 sm:p-5">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/25 border border-rose-400/50 text-[11px] text-rose-100 font-semibold mb-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-[#f3cf7a]" strokeWidth={1.8} />
+                <span>FIVE-LEAF GRIMOIRE • SKILL PATH</span>
+              </span>
+              <h2 className="text-lg sm:text-xl font-bold text-white leading-tight">
+                ปลดล็อกสกิลใหม่ — ต่อยอดร้านเสื้อผ้า บัญชี และ AI
+              </h2>
+            </div>
+          </div>
+
           <HudPanel
             tag="สกิลที่น่าเรียนรู้แนะนำสำหรับเฟรม"
             rightTag={`${filteredSkills.length} สกิลคัดพิเศษ`}

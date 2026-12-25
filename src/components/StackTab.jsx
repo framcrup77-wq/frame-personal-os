@@ -50,18 +50,18 @@ export function StackTab({
     [weaknessRanking]
   );
 
-  // 5-Axis Radar Chart Data
+  // 5-Axis Radar Chart Data (Black Clover Anti-Magic Crimson + Gold)
   const radarData = useMemo(() => ({
     labels: SKILL_DOMAINS.map(d => d.short),
     datasets: [
       {
         label: 'ระดับสกิล',
         data: SKILL_DOMAINS.map(d => Math.min(100, Math.max(15, Math.round(((skills[d.id] || 0) / 1000) * 100)))),
-        backgroundColor: 'rgba(46, 229, 157, 0.18)',
-        borderColor: '#2ee59d',
+        backgroundColor: 'rgba(255, 46, 76, 0.22)',
+        borderColor: '#ff2e4c',
         borderWidth: 2,
-        pointBackgroundColor: '#2ee59d',
-        pointBorderColor: '#070e1b',
+        pointBackgroundColor: '#e8be5a',
+        pointBorderColor: '#06060a',
         pointRadius: 4,
       },
     ],
@@ -75,8 +75,8 @@ export function StackTab({
       legend: { display: false },
       tooltip: {
         cornerRadius: 10,
-        backgroundColor: 'rgba(10, 18, 32, 0.95)',
-        borderColor: '#2ee59d',
+        backgroundColor: 'rgba(12, 10, 16, 0.95)',
+        borderColor: '#ff2e4c',
         borderWidth: 1,
         titleFont: { family: 'Chakra Petch', size: 11 },
         bodyFont: { family: 'JetBrains Mono', size: 11 },
@@ -87,9 +87,9 @@ export function StackTab({
         min: 0,
         max: 100,
         ticks: { display: false, stepSize: 25 },
-        grid: { color: 'rgba(148, 197, 255, 0.14)' },
-        angleLines: { color: 'rgba(148, 197, 255, 0.16)' },
-        pointLabels: { color: '#e2e8f0', font: { family: 'Chakra Petch', size: 11 } },
+        grid: { color: 'rgba(232, 190, 90, 0.16)' },
+        angleLines: { color: 'rgba(255, 46, 76, 0.18)' },
+        pointLabels: { color: '#f1f5f9', font: { family: 'Chakra Petch', size: 11 } },
       },
     },
   }), []);

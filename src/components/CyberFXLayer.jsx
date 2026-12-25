@@ -23,21 +23,21 @@ export function CyberFXLayer({ enabled = true, examMode = false }) {
     };
     window.addEventListener('resize', onResize);
 
-    // Floating stardust & constellation particles
-    const count = Math.min(58, Math.max(28, Math.floor((width * height) / 26000)));
+    // Rising Anti-Magic Crimson embers & Antique Gold Grimoire sparks
+    const count = Math.min(62, Math.max(30, Math.floor((width * height) / 24000)));
     const nodes = Array.from({ length: count }, (_, i) => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.34,
-      vy: (Math.random() - 0.5) * 0.34 - 0.08,
-      r: 1.1 + Math.random() * 1.9,
-      hue: i % 3 === 0 ? 'gold' : i % 3 === 1 ? 'emerald' : 'sky',
-      alpha: 0.25 + Math.random() * 0.5,
+      vx: (Math.random() - 0.5) * 0.36,
+      vy: -(0.18 + Math.random() * 0.42),
+      r: 1.2 + Math.random() * 2.1,
+      hue: i % 3 === 0 ? 'crimson' : i % 3 === 1 ? 'gold' : 'ember',
+      alpha: 0.28 + Math.random() * 0.55,
     }));
 
-    // Occasional twilight shooting stars (matching the anime sky observatory)
-    let meteor = null;
-    let nextMeteorAt = performance.now() + 2200;
+    // Occasional Anti-Magic crimson-gold slash / meteor streaks
+    let slash = null;
+    let nextSlashAt = performance.now() + 2000;
 
     const pointer = { x: -999, y: -999 };
     const onMove = (e) => {
@@ -52,78 +52,79 @@ export function CyberFXLayer({ enabled = true, examMode = false }) {
       animId = requestAnimationFrame(draw);
       ctx.clearRect(0, 0, width, height);
 
-      // Update & draw stardust nodes + soft cursor energy threads
       for (let i = 0; i < nodes.length; i++) {
         const n = nodes[i];
-        n.x += n.vx;
+        n.x += n.vx + Math.sin(now * 0.001 + i) * 0.12;
         n.y += n.vy;
-        if (n.x < -10) n.x = width + 10;
-        if (n.x > width + 10) n.x = -10;
-        if (n.y < -10) n.y = height + 10;
-        if (n.y > height + 10) n.y = -10;
+        if (n.x < -12) n.x = width + 12;
+        if (n.x > width + 12) n.x = -12;
+        if (n.y < -12) {
+          n.y = height + 12;
+          n.x = Math.random() * width;
+        }
 
         const color = examMode
           ? n.hue === 'gold'
             ? `rgba(245, 185, 66, ${n.alpha})`
-            : `rgba(251, 146, 60, ${n.alpha * 0.85})`
-          : n.hue === 'gold'
-            ? `rgba(232, 190, 90, ${n.alpha})`
-            : n.hue === 'emerald'
-              ? `rgba(46, 229, 157, ${n.alpha})`
-              : `rgba(56, 189, 248, ${n.alpha * 0.85})`;
+            : `rgba(255, 77, 77, ${n.alpha * 0.85})`
+          : n.hue === 'crimson'
+            ? `rgba(255, 46, 76, ${n.alpha})`
+            : n.hue === 'gold'
+              ? `rgba(232, 190, 90, ${n.alpha})`
+              : `rgba(251, 113, 133, ${n.alpha * 0.85})`;
 
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
         ctx.fillStyle = color;
         ctx.fill();
 
-        // Connect near pointer for futuristic interactive energy web
+        // Connect nearby embers toward pointer with subtle Anti-Magic mana threads
         const dx = pointer.x - n.x;
         const dy = pointer.y - n.y;
         const dist = Math.hypot(dx, dy);
-        if (dist < 140) {
-          const lineAlpha = (1 - dist / 140) * 0.28;
+        if (dist < 145) {
+          const lineAlpha = (1 - dist / 145) * 0.30;
           ctx.beginPath();
           ctx.moveTo(n.x, n.y);
           ctx.lineTo(pointer.x, pointer.y);
           ctx.strokeStyle = examMode
             ? `rgba(245, 185, 66, ${lineAlpha})`
-            : `rgba(46, 229, 157, ${lineAlpha})`;
-          ctx.lineWidth = 0.8;
+            : `rgba(255, 46, 76, ${lineAlpha})`;
+          ctx.lineWidth = 0.85;
           ctx.stroke();
         }
       }
 
-      // Shooting star trail
-      if (!meteor && now >= nextMeteorAt) {
-        meteor = {
-          x: Math.random() * width * 0.75 + width * 0.15,
-          y: Math.random() * height * 0.25,
-          vx: 8 + Math.random() * 5,
-          vy: 3.5 + Math.random() * 2.5,
+      // Crimson-Gold Anti-Magic Streak
+      if (!slash && now >= nextSlashAt) {
+        slash = {
+          x: Math.random() * width * 0.72 + width * 0.14,
+          y: Math.random() * height * 0.28,
+          vx: 9 + Math.random() * 5,
+          vy: 3.4 + Math.random() * 2.5,
           life: 1,
         };
       }
-      if (meteor) {
-        const tailX = meteor.x - meteor.vx * 11;
-        const tailY = meteor.y - meteor.vy * 11;
-        const grad = ctx.createLinearGradient(meteor.x, meteor.y, tailX, tailY);
-        grad.addColorStop(0, `rgba(255, 245, 200, ${meteor.life * 0.85})`);
-        grad.addColorStop(0.4, `rgba(46, 229, 157, ${meteor.life * 0.4})`);
-        grad.addColorStop(1, 'rgba(46, 229, 157, 0)');
+      if (slash) {
+        const tailX = slash.x - slash.vx * 12;
+        const tailY = slash.y - slash.vy * 12;
+        const grad = ctx.createLinearGradient(slash.x, slash.y, tailX, tailY);
+        grad.addColorStop(0, `rgba(255, 224, 150, ${slash.life * 0.9})`);
+        grad.addColorStop(0.35, `rgba(255, 46, 76, ${slash.life * 0.65})`);
+        grad.addColorStop(1, 'rgba(255, 46, 76, 0)');
         ctx.beginPath();
-        ctx.moveTo(meteor.x, meteor.y);
+        ctx.moveTo(slash.x, slash.y);
         ctx.lineTo(tailX, tailY);
         ctx.strokeStyle = grad;
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.9;
         ctx.stroke();
 
-        meteor.x += meteor.vx;
-        meteor.y += meteor.vy;
-        meteor.life -= 0.022;
-        if (meteor.life <= 0 || meteor.x > width + 80 || meteor.y > height + 80) {
-          meteor = null;
-          nextMeteorAt = now + 4500 + Math.random() * 5000;
+        slash.x += slash.vx;
+        slash.y += slash.vy;
+        slash.life -= 0.024;
+        if (slash.life <= 0 || slash.x > width + 80 || slash.y > height + 80) {
+          slash = null;
+          nextSlashAt = now + 4200 + Math.random() * 4800;
         }
       }
     };
@@ -143,7 +144,7 @@ export function CyberFXLayer({ enabled = true, examMode = false }) {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 opacity-85"
+      className="pointer-events-none fixed inset-0 z-0 opacity-90"
     />
   );
 }
