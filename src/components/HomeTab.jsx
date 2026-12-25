@@ -25,7 +25,7 @@ const TOPIC_THAI = {
  */
 function GrimoireRingGauge({
   percent,
-  size = 82,
+  size = 86,
   stroke = 6.5,
   variant = 'gold',
   subLabel,
@@ -37,14 +37,23 @@ function GrimoireRingGauge({
   const clamped = Math.max(0, Math.min(100, Math.round(percent)));
   const dash = (clamped / 100) * circ;
 
-  const stops =
-    variant === 'crimson'
-      ? ['#be123c', '#ff2e4c', '#fb7185']
-      : ['#d97706', '#e8be5a', '#fef08a'];
+  const isCrimson = variant === 'crimson';
+  const stops = isCrimson
+    ? ['#be123c', '#ff2e4c', '#fb7185']
+    : ['#d97706', '#e8be5a', '#fef08a'];
+  const glowColor = isCrimson ? 'rgba(255, 46, 76, 0.85)' : 'rgba(232, 190, 90, 0.85)';
 
   return (
     <div className="relative flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+      {/* Breathing Mana Aura Halo behind ring */}
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute -inset-2.5 rounded-full blur-md ${
+          isCrimson ? 'aura-halo-crimson' : 'aura-halo-gold'
+        }`}
+      />
+
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="relative z-10 overflow-visible">
         <defs>
           <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor={stops[0]} />
@@ -57,16 +66,17 @@ function GrimoireRingGauge({
           cy={size / 2}
           r={outerR}
           fill="none"
-          stroke={variant === 'crimson' ? 'rgba(255,46,76,0.34)' : 'rgba(232,190,90,0.32)'}
-          strokeWidth="1"
+          stroke={isCrimson ? 'rgba(255,46,76,0.52)' : 'rgba(232,190,90,0.48)'}
+          strokeWidth="1.2"
           strokeDasharray="3 4"
+          className="rune-orbit"
         />
         <circle
           cx={size / 2}
           cy={size / 2}
           r={r}
-          fill="none"
-          stroke="rgba(255,255,255,0.08)"
+          fill="rgba(6,6,10,0.65)"
+          stroke="rgba(255,255,255,0.09)"
           strokeWidth={stroke}
         />
         <circle
@@ -79,14 +89,18 @@ function GrimoireRingGauge({
           strokeLinecap="round"
           strokeDasharray={`${dash} ${circ}`}
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
+          style={{
+            filter: `drop-shadow(0 0 6px ${glowColor})`,
+            transition: 'stroke-dasharray 320ms ease',
+          }}
         />
       </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+      <div className="absolute inset-0 z-20 flex flex-col items-center justify-center text-center">
         <span className="font-mono text-base font-bold text-white leading-none tabular-nums">
           {clamped}%
         </span>
         {subLabel && (
-          <span className="mt-1 text-[11px] text-slate-300 leading-none">{subLabel}</span>
+          <span className="mt-1 text-[11px] text-slate-200 leading-none">{subLabel}</span>
         )}
       </div>
     </div>

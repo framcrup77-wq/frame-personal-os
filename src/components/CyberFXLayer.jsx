@@ -1,15 +1,17 @@
 import React, { useEffect, useRef } from 'react';
 
 export function CyberFXLayer({ enabled = true, examMode = false }) {
-  const canvasRef = useRef(null);
+  const bgCanvasRef = useRef(null);
+  const clickCanvasRef = useRef(null);
 
+  // 1. Ambient Background Embers & Anti-Magic Streaks (z-0)
   useEffect(() => {
     if (!enabled) return undefined;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return undefined;
     }
 
-    const canvas = canvasRef.current;
+    const canvas = bgCanvasRef.current;
     if (!canvas) return undefined;
     const ctx = canvas.getContext('2d');
     if (!ctx) return undefined;
@@ -23,7 +25,6 @@ export function CyberFXLayer({ enabled = true, examMode = false }) {
     };
     window.addEventListener('resize', onResize);
 
-    // Rising Anti-Magic Crimson embers & Antique Gold Grimoire sparks
     const count = Math.min(62, Math.max(30, Math.floor((width * height) / 24000)));
     const nodes = Array.from({ length: count }, (_, i) => ({
       x: Math.random() * width,
@@ -35,7 +36,6 @@ export function CyberFXLayer({ enabled = true, examMode = false }) {
       alpha: 0.28 + Math.random() * 0.55,
     }));
 
-    // Occasional Anti-Magic crimson-gold slash / meteor streaks
     let slash = null;
     let nextSlashAt = performance.now() + 2000;
 
@@ -78,12 +78,11 @@ export function CyberFXLayer({ enabled = true, examMode = false }) {
         ctx.fillStyle = color;
         ctx.fill();
 
-        // Connect nearby embers toward pointer with subtle Anti-Magic mana threads
         const dx = pointer.x - n.x;
         const dy = pointer.y - n.y;
         const dist = Math.hypot(dx, dy);
         if (dist < 145) {
-          const lineAlpha = (1 - dist / 145) * 0.30;
+          const lineAlpha = (1 - dist / 145) * 0.28;
           ctx.beginPath();
           ctx.moveTo(n.x, n.y);
           ctx.lineTo(pointer.x, pointer.y);
@@ -95,7 +94,6 @@ export function CyberFXLayer({ enabled = true, examMode = false }) {
         }
       }
 
-      // Crimson-Gold Anti-Magic Streak
       if (!slash && now >= nextSlashAt) {
         slash = {
           x: Math.random() * width * 0.72 + width * 0.14,
@@ -138,13 +136,184 @@ export function CyberFXLayer({ enabled = true, examMode = false }) {
     };
   }, [enabled, examMode]);
 
+  // 2. Global Foreground Click Aura, Energy Slash & Magic Sparks (z-[120], on-demand loop)
+  useEffect(() => {
+    if (!enabled) return undefined;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return undefined;
+    }
+
+    const canvas = clickCanvasRef.current;
+    if (!canvas) return undefined;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return undefined;
+
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    const bursts = [];
+    let rafId = 0;
+
+    const renderBursts = (now) => {
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const b = bursts[i];
+        const age = (now - b.start) / b.duration;
+        if (age >= 1) {
+          bursts.splice(i, 1);
+          continue;
+        }
+
+        const ease = 1 - Math.pow(1 - age, 3);
+        const fade = 1 - age;
+
+        // Soft radial magic flash at origin
+        const flashR = (10 + ease * (b.strong ? 36 : 26));
+        const flashGrad = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, flashR);
+        flashGrad.addColorStop(0, `rgba(255, 232, 163, ${fade * 0.55})`);
+        flashGrad.addColorStop(0.45, `rgba(255, 46, 76, ${fade * 0.32})`);
+        flashGrad.addColorStop(1, 'rgba(255, 46, 76, 0)');
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, flashR, 0, Math.PI * 2);
+        ctx.fillStyle = flashGrad;
+        ctx.fill();
+
+        // Outer expanding Crimson-Gold Arcane Ring
+        const ringR = 6 + ease * (b.strong ? 52 : 38);
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.rotate(age * 1.4);
+
+        ctx.beginPath();
+        ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+        ctx.strokeStyle = b.strong
+          ? `rgba(232, 190, 90, ${fade * 0.92})`
+          : `rgba(255, 46, 76, ${fade * 0.85})`;
+        ctx.lineWidth = Math.max(0.8, 2.4 * fade);
+        ctx.stroke();
+
+        // Inner dashed rune circle
+        ctx.beginPath();
+        ctx.setLineDash([4, 5]);
+        ctx.arc(0, 0, ringR * 0.68, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(255, 46, 76, ${fade * 0.72})`;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Sharp Anti-Magic Energy Slash Gleam across click point
+        const slashLen = (b.strong ? 38 : 26) * (0.4 + ease * 0.8);
+        ctx.rotate(b.slashAngle);
+        const slashGrad = ctx.createLinearGradient(-slashLen, 0, slashLen, 0);
+        slashGrad.addColorStop(0, 'rgba(255, 46, 76, 0)');
+        slashGrad.addColorStop(0.5, `rgba(255, 240, 190, ${fade * 0.95})`);
+        slashGrad.addColorStop(1, 'rgba(255, 46, 76, 0)');
+        ctx.beginPath();
+        ctx.moveTo(-slashLen, 0);
+        ctx.lineTo(slashLen, 0);
+        ctx.strokeStyle = slashGrad;
+        ctx.lineWidth = Math.max(1, 2.6 * fade);
+        ctx.stroke();
+        ctx.restore();
+
+        // Radial Crimson & Gold Energy Sparks
+        for (let s = 0; s < b.sparks.length; s++) {
+          const sp = b.sparks[s];
+          const dist = sp.speed * ease;
+          const px = b.x + Math.cos(sp.angle) * dist;
+          const py = b.y + Math.sin(sp.angle) * dist + age * age * 8;
+          const tailDist = Math.max(0, dist - sp.tail * (1 - age * 0.5));
+          const tx = b.x + Math.cos(sp.angle) * tailDist;
+          const ty = b.y + Math.sin(sp.angle) * tailDist + age * age * 8;
+
+          ctx.beginPath();
+          ctx.moveTo(tx, ty);
+          ctx.lineTo(px, py);
+          ctx.strokeStyle = sp.gold
+            ? `rgba(243, 207, 122, ${fade * 0.95})`
+            : `rgba(255, 46, 76, ${fade * 0.95})`;
+          ctx.lineWidth = sp.size * fade;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+        }
+      }
+
+      if (bursts.length > 0) {
+        rafId = requestAnimationFrame(renderBursts);
+      } else {
+        rafId = 0;
+        ctx.clearRect(0, 0, width, height);
+      }
+    };
+
+    const onPointerDown = (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      const target = e.target;
+      const isInteractive = !!(target && target.closest && target.closest('button, a, [role="button"]'));
+      const sparkCount = isInteractive ? 16 : 11;
+
+      const sparks = Array.from({ length: sparkCount }, (_, idx) => ({
+        angle: (idx / sparkCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.35,
+        speed: (isInteractive ? 38 : 26) + Math.random() * (isInteractive ? 38 : 24),
+        tail: 7 + Math.random() * 9,
+        size: 1.6 + Math.random() * 1.8,
+        gold: idx % 2 === 0,
+      }));
+
+      bursts.push({
+        x: e.clientX,
+        y: e.clientY,
+        start: performance.now(),
+        duration: isInteractive ? 440 : 360,
+        strong: isInteractive,
+        slashAngle: (Math.random() > 0.5 ? -0.58 : 0.58) + (Math.random() - 0.5) * 0.25,
+        sparks,
+      });
+
+      if (bursts.length > 10) bursts.shift();
+      if (!rafId) {
+        rafId = requestAnimationFrame(renderBursts);
+      }
+    };
+
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [enabled]);
+
   if (!enabled) return null;
 
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 opacity-90"
-    />
+    <>
+      <canvas
+        ref={bgCanvasRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 opacity-90"
+      />
+      <canvas
+        ref={clickCanvasRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-[120]"
+      />
+    </>
   );
 }

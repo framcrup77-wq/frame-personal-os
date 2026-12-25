@@ -315,6 +315,29 @@
   transition: transform 200ms ease;
 }
 
+/* Glowing Mana Aura & Arcane Rune Orbit for Percentage Rings */
+@keyframes auraBreath {
+  0%, 100% { transform: scale(0.94); opacity: 0.58; }
+  50%      { transform: scale(1.08); opacity: 0.95; }
+}
+@keyframes runeOrbit {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+.aura-halo-gold {
+  background: radial-gradient(circle, rgba(232, 190, 90, 0.36) 0%, rgba(217, 119, 6, 0.16) 48%, transparent 72%);
+  animation: auraBreath 3s ease-in-out infinite;
+}
+.aura-halo-crimson {
+  background: radial-gradient(circle, rgba(255, 46, 76, 0.44) 0%, rgba(190, 18, 60, 0.20) 48%, transparent 72%);
+  animation: auraBreath 2.3s ease-in-out infinite;
+}
+.rune-orbit {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: runeOrbit 24s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hud-wipe,
   .hud-drawer-in,
@@ -322,7 +345,10 @@
   .hud-verified-blink,
   .holo-card::after,
   .holo-scanline,
-  .eq-bar {
+  .eq-bar,
+  .aura-halo-gold,
+  .aura-halo-crimson,
+  .rune-orbit {
     animation: none !important;
   }
   .flip-card {

@@ -88,7 +88,7 @@ const STATUS_LABELS = {
 /**
  * Compact circular Grimoire ring gauge for lesson nodes
  */
-function NodeRingGauge({ percent, status, isWeak, size = 56 }) {
+function NodeRingGauge({ percent, status, isWeak, size = 58 }) {
   const gradId = useId();
   const stroke = 4.5;
   const r = (size - stroke * 2 - 4) / 2;
@@ -104,9 +104,23 @@ function NodeRingGauge({ percent, status, isWeak, size = 56 }) {
     ? ['#b45309', '#f59e0b', '#fcd34d']
     : ['#3f3f46', '#52525b', '#71717a'];
 
+  const glowColor = isWeak
+    ? 'rgba(255, 46, 76, 0.8)'
+    : status === 'DONE' || status === 'DOING'
+    ? 'rgba(232, 190, 90, 0.78)'
+    : 'transparent';
+
   return (
     <div className="relative flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+      {displayPct > 0 && (
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute -inset-1.5 rounded-full blur-sm ${
+            isWeak ? 'aura-halo-crimson' : 'aura-halo-gold'
+          }`}
+        />
+      )}
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="relative z-10 overflow-visible">
         <defs>
           <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor={stops[0]} />
@@ -119,15 +133,16 @@ function NodeRingGauge({ percent, status, isWeak, size = 56 }) {
           cy={size / 2}
           r={size / 2 - 1.5}
           fill="none"
-          stroke={isWeak ? 'rgba(255,46,76,0.32)' : 'rgba(232,190,90,0.22)'}
+          stroke={isWeak ? 'rgba(255,46,76,0.45)' : 'rgba(232,190,90,0.34)'}
           strokeWidth="1"
           strokeDasharray="2 4"
+          className={displayPct > 0 ? 'rune-orbit' : undefined}
         />
         <circle
           cx={size / 2}
           cy={size / 2}
           r={r}
-          fill="none"
+          fill="rgba(6,6,10,0.7)"
           stroke="rgba(255,255,255,0.08)"
           strokeWidth={stroke}
         />
@@ -142,10 +157,11 @@ function NodeRingGauge({ percent, status, isWeak, size = 56 }) {
             strokeLinecap="round"
             strokeDasharray={`${dash} ${circ}`}
             transform={`rotate(-90 ${size / 2} ${size / 2})`}
+            style={{ filter: `drop-shadow(0 0 5px ${glowColor})` }}
           />
         )}
       </svg>
-      <div className="absolute inset-0 flex items-center justify-center">
+      <div className="absolute inset-0 z-20 flex items-center justify-center">
         <span className="font-mono text-xs font-bold text-white tabular-nums">
           {status === 'DONE' ? `${displayPct}%` : status === 'DOING' ? '50%' : '0%'}
         </span>

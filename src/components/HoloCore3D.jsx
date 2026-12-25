@@ -1,13 +1,245 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { Flame, Sparkles, Rotate3d, Play, Image } from 'lucide-react';
+import { Flame, Sparkles, Rotate3d, Play, Image, Swords } from 'lucide-react';
 import { sfx } from '../utils/sfx';
 
 const CORE_FORMS = [
-  { id: 'antimagic', label: 'แอนตี้เมจิก' },
-  { id: 'grimoire', label: 'วงแหวนกรีมัวร์' },
-  { id: 'fiveleaf', label: 'ผลึก 5 แฉก' },
+  { id: 'sword', label: 'ดาบแอนตี้เมจิก' },
+  { id: 'magic', label: 'พลังเวทกรีมัวร์' },
+  { id: 'twinblade', label: 'ดาบคู่เดวิล' },
 ];
+
+/**
+ * Helper: Build a procedurally sculpted 3D Anti-Magic Greatsword (Demon-Slayer style)
+ */
+function buildAntiMagicSword({ scale = 1, edgeColor = 0xff2e4c, accentColor = 0xe8be5a, slim = false }) {
+  const sword = new THREE.Group();
+
+  const w = slim ? 0.16 : 0.34;
+  const bladeLen = slim ? 2.55 : 2.65;
+  const tipStart = bladeLen - (slim ? 0.42 : 0.56);
+
+  // 1. Wide beveled dark obsidian metallic blade
+  const bladeShape = new THREE.Shape();
+  bladeShape.moveTo(-w, 0);
+  bladeShape.lineTo(w, 0);
+  bladeShape.lineTo(w * 0.92, tipStart);
+  bladeShape.lineTo(0, bladeLen);
+  bladeShape.lineTo(-w * 0.92, tipStart);
+  bladeShape.closePath();
+
+  const bladeGeo = new THREE.ExtrudeGeometry(bladeShape, {
+    depth: slim ? 0.05 : 0.09,
+    bevelEnabled: true,
+    bevelThickness: slim ? 0.03 : 0.055,
+    bevelSize: slim ? 0.035 : 0.06,
+    bevelSegments: 2,
+  });
+  bladeGeo.translate(0, 0, slim ? -0.025 : -0.045);
+
+  const bladeMat = new THREE.MeshPhysicalMaterial({
+    color: 0x120d14,
+    emissive: 0x2a0710,
+    emissiveIntensity: 0.55,
+    metalness: 0.88,
+    roughness: 0.18,
+    clearcoat: 1.0,
+  });
+  const bladeMesh = new THREE.Mesh(bladeGeo, bladeMat);
+  sword.add(bladeMesh);
+
+  // 2. Luminous Anti-Magic Edge Aura tracing the blade outline
+  const auraShape = new THREE.Shape();
+  const aw = w + (slim ? 0.055 : 0.085);
+  auraShape.moveTo(-aw, -0.02);
+  auraShape.lineTo(aw, -0.02);
+  auraShape.lineTo(aw * 0.92, tipStart + 0.02);
+  auraShape.lineTo(0, bladeLen + 0.14);
+  auraShape.lineTo(-aw * 0.92, tipStart + 0.02);
+  auraShape.closePath();
+
+  const auraGeo = new THREE.ShapeGeometry(auraShape);
+  const auraMat = new THREE.MeshBasicMaterial({
+    color: edgeColor,
+    transparent: true,
+    opacity: 0.42,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const auraMesh = new THREE.Mesh(auraGeo, auraMat);
+  sword.add(auraMesh);
+
+  // 3. Blazing Central Energy Spine Vein down the blade
+  const spineGeo = new THREE.BoxGeometry(slim ? 0.03 : 0.055, bladeLen * 0.72, slim ? 0.13 : 0.21);
+  const spineMat = new THREE.MeshStandardMaterial({
+    color: edgeColor,
+    emissive: edgeColor,
+    emissiveIntensity: 1.6,
+    metalness: 0.4,
+    roughness: 0.2,
+  });
+  const spineMesh = new THREE.Mesh(spineGeo, spineMat);
+  spineMesh.position.y = bladeLen * 0.4;
+  sword.add(spineMesh);
+
+  // 4. Sculpted Winged Crossguard (Antique Gold + Dark Obsidian)
+  const guardMat = new THREE.MeshStandardMaterial({
+    color: accentColor,
+    emissive: 0x7a4e08,
+    emissiveIntensity: 0.55,
+    metalness: 0.92,
+    roughness: 0.2,
+  });
+  const guardMain = new THREE.Mesh(
+    new THREE.BoxGeometry(slim ? 0.78 : 1.24, 0.15, 0.26),
+    guardMat
+  );
+  guardMain.position.y = -0.04;
+  sword.add(guardMain);
+
+  // Guard side wings angled upward
+  [-1, 1].forEach((dir) => {
+    const wing = new THREE.Mesh(new THREE.ConeGeometry(0.11, slim ? 0.34 : 0.48, 4), guardMat);
+    wing.position.set(dir * (slim ? 0.44 : 0.68), 0.05, 0);
+    wing.rotation.z = dir * -0.95;
+    sword.add(wing);
+  });
+
+  // Glowing Arcane Crystal Core embedded at the guard center
+  const gemMat = new THREE.MeshStandardMaterial({
+    color: edgeColor,
+    emissive: edgeColor,
+    emissiveIntensity: 2.0,
+    metalness: 0.2,
+    roughness: 0.1,
+  });
+  const gem = new THREE.Mesh(new THREE.OctahedronGeometry(slim ? 0.11 : 0.16, 0), gemMat);
+  gem.position.set(0, -0.04, 0);
+  gem.scale.set(1, 1.25, 1.35);
+  sword.add(gem);
+
+  // 5. Ribbed Hilt / Grip
+  const hiltMat = new THREE.MeshStandardMaterial({
+    color: 0x1c1720,
+    metalness: 0.35,
+    roughness: 0.65,
+  });
+  const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.088, 0.92, 12), hiltMat);
+  hilt.position.y = -0.54;
+  sword.add(hilt);
+
+  // Gold grip bands
+  for (let i = 0; i < 3; i++) {
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.018, 8, 20), guardMat);
+    band.rotation.x = Math.PI / 2;
+    band.position.y = -0.28 - i * 0.24;
+    sword.add(band);
+  }
+
+  // 6. Pommel Ring
+  const pommel = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.032, 10, 24), guardMat);
+  pommel.position.y = -1.1;
+  sword.add(pommel);
+
+  // Center the sword vertically so it pivots cleanly around its balance point
+  sword.position.y = -0.78 * scale;
+  sword.scale.setScalar(scale);
+
+  return { group: sword, auraMat, spineMat, gemMat };
+}
+
+/**
+ * Helper: Build a 3D Layered Arcane Magic Circle + Rising Double-Helix Mana Vortex
+ */
+function buildArcaneMagicConstruct() {
+  const magic = new THREE.Group();
+
+  const goldMat = new THREE.MeshStandardMaterial({
+    color: 0xe8be5a,
+    emissive: 0xb47b16,
+    emissiveIntensity: 1.15,
+    metalness: 0.85,
+    roughness: 0.18,
+  });
+
+  const crimsonMat = new THREE.MeshStandardMaterial({
+    color: 0xff2e4c,
+    emissive: 0xd91636,
+    emissiveIntensity: 1.45,
+    metalness: 0.55,
+    roughness: 0.2,
+  });
+
+  // 1. Main Vertical Arcane Magic Circle Disc (facing viewer with subtle angle)
+  const sealGroup = new THREE.Group();
+  const outerRing = new THREE.Mesh(new THREE.TorusGeometry(1.72, 0.035, 16, 96), goldMat);
+  const midRing = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.022, 14, 80), crimsonMat);
+  const innerRing = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.026, 14, 64), goldMat);
+  sealGroup.add(outerRing, midRing, innerRing);
+
+  // 5-Pointed Arcane Star (Pentagram) inscribed inside the Magic Circle
+  const starPts = [];
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2 + Math.PI / 2;
+    starPts.push(new THREE.Vector3(Math.cos(a) * 1.4, Math.sin(a) * 1.4, 0));
+  }
+  const starOrder = [0, 2, 4, 1, 3, 0];
+  for (let i = 0; i < 5; i++) {
+    const pA = starPts[starOrder[i]];
+    const pB = starPts[starOrder[i + 1]];
+    const curve = new THREE.LineCurve3(pA, pB);
+    const beam = new THREE.Mesh(new THREE.TubeGeometry(curve, 2, 0.022, 8, false), goldMat);
+    sealGroup.add(beam);
+  }
+
+  // 5 Glowing Clover-Leaf Rune Nodes at the 5 star vertices
+  starPts.forEach((pt) => {
+    const node = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), crimsonMat);
+    node.position.copy(pt);
+    sealGroup.add(node);
+  });
+  magic.add(sealGroup);
+
+  // 2. Second Counter-Rotating Magic Seal Ring (horizontal mana halo)
+  const baseSeal = new THREE.Group();
+  const baseOuter = new THREE.Mesh(new THREE.TorusGeometry(1.95, 0.024, 12, 96), crimsonMat);
+  baseOuter.rotation.x = Math.PI / 2;
+  const baseInner = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.018, 12, 72), goldMat);
+  baseInner.rotation.x = Math.PI / 2;
+  baseSeal.add(baseOuter, baseInner);
+  baseSeal.position.y = -0.35;
+  magic.add(baseSeal);
+
+  // 3. Rising Double-Helix Anti-Magic Energy Ribbons
+  const helixGroup = new THREE.Group();
+  [0, Math.PI].forEach((offset, idx) => {
+    const pts = [];
+    for (let s = 0; s <= 40; s++) {
+      const u = s / 40;
+      const angle = offset + u * Math.PI * 3.5;
+      const rad = 0.42 + Math.sin(u * Math.PI) * 0.72;
+      pts.push(new THREE.Vector3(Math.cos(angle) * rad, (u - 0.5) * 2.5, Math.sin(angle) * rad));
+    }
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const tube = new THREE.Mesh(
+      new THREE.TubeGeometry(curve, 56, 0.032, 8, false),
+      idx === 0 ? crimsonMat : goldMat
+    );
+    helixGroup.add(tube);
+  });
+  magic.add(helixGroup);
+
+  // 4. Blazing Center Mana Singularity Crystal
+  const coreCrystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), crimsonMat);
+  const coreCage = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.62, 0),
+    new THREE.MeshBasicMaterial({ color: 0xe8be5a, wireframe: true, transparent: true, opacity: 0.85 })
+  );
+  magic.add(coreCrystal, coreCage);
+
+  return { group: magic, sealGroup, baseSeal, helixGroup, coreCrystal };
+}
 
 export function HoloCore3D({
   masteryPercent = 0,
@@ -27,10 +259,10 @@ export function HoloCore3D({
 }) {
   const mountRef = useRef(null);
   const overdriveRef = useRef(0);
-  const formRef = useRef('antimagic');
-  const rebuildCoreRef = useRef(null);
+  const slashBurstRef = useRef(0);
+  const formRef = useRef('sword');
+  const rebuildModelRef = useRef(null);
 
-  // Keep latest live data accessible inside requestAnimationFrame without recreating WebGL context
   const liveDataRef = useRef({
     masteryPercent,
     memoryPercent,
@@ -49,13 +281,14 @@ export function HoloCore3D({
     };
   }, [masteryPercent, memoryPercent, dailySolved, weaknessRanking, mistakeCount]);
 
-  const [coreForm, setCoreForm] = useState('antimagic');
+  const [coreForm, setCoreForm] = useState('sword');
   const [overdriveActive, setOverdriveActive] = useState(false);
   const [webglError, setWebglError] = useState(false);
 
   const triggerOverdrive = () => {
     sfx.correct();
     overdriveRef.current = 1.0;
+    slashBurstRef.current = 1.0;
     setOverdriveActive(true);
     setTimeout(() => setOverdriveActive(false), 1150);
   };
@@ -64,8 +297,9 @@ export function HoloCore3D({
     sfx.lock();
     setCoreForm(nextForm);
     formRef.current = nextForm;
-    overdriveRef.current = 0.6;
-    rebuildCoreRef.current?.(nextForm);
+    overdriveRef.current = 0.65;
+    slashBurstRef.current = 0.85;
+    rebuildModelRef.current?.(nextForm);
   };
 
   useEffect(() => {
@@ -94,155 +328,162 @@ export function HoloCore3D({
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
-    // Closer centerpiece framing so the 3D Anti-Magic Core feels large and commanding
-    camera.position.set(0, 0.08, 5.25);
+    camera.position.set(0, 0.08, width < 480 ? 6.6 : 5.4);
 
-    // Black Clover Devil Union Lighting
-    const ambient = new THREE.AmbientLight(0xf1f5f9, 0.52);
-    scene.add(ambient);
+    // Dramatic Black Clover Anti-Magic Lighting
+    scene.add(new THREE.AmbientLight(0xf1f5f9, 0.58));
 
-    const crimsonLight = new THREE.PointLight(0xff2e4c, 4.8, 26);
-    crimsonLight.position.set(-3.4, 2.6, 3.8);
+    const crimsonLight = new THREE.PointLight(0xff2e4c, 5.2, 26);
+    crimsonLight.position.set(-3.4, 2.5, 4.0);
     scene.add(crimsonLight);
 
-    const goldLight = new THREE.PointLight(0xe8be5a, 4.0, 24);
-    goldLight.position.set(3.6, -2.2, 3.8);
+    const goldLight = new THREE.PointLight(0xe8be5a, 4.4, 24);
+    goldLight.position.set(3.6, -2.0, 4.0);
     scene.add(goldLight);
 
-    const steelLight = new THREE.PointLight(0x94a3b8, 2.2, 20);
-    steelLight.position.set(0, 3.5, -3.5);
-    scene.add(steelLight);
+    const rimLight = new THREE.PointLight(0xf8fafc, 2.4, 22);
+    rimLight.position.set(0, 3.8, -3.5);
+    scene.add(rimLight);
 
     const rootGroup = new THREE.Group();
     scene.add(rootGroup);
 
-    const coreGroup = new THREE.Group();
-    rootGroup.add(coreGroup);
+    // Dynamic centerpiece model slot (Sword / Magic Vortex / Twin Blades)
+    const modelSlot = new THREE.Group();
+    rootGroup.add(modelSlot);
+    let activeRefs = {};
 
-    const coreMat = new THREE.MeshPhysicalMaterial({
-      color: 0x16090e,
-      emissive: 0x991124,
-      emissiveIntensity: 0.95,
-      metalness: 0.72,
-      roughness: 0.15,
-      clearcoat: 1.0,
-      flatShading: true,
-      transparent: true,
-      opacity: 0.96,
-    });
-
-    const wireMat = new THREE.MeshBasicMaterial({
-      color: 0xe8be5a,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.72,
-    });
-
-    const innerGlowMat = new THREE.MeshBasicMaterial({
-      color: 0xff2e4c,
-      transparent: true,
-      opacity: 0.5,
-    });
-
-    const buildCoreGeometry = (type) => {
-      while (coreGroup.children.length > 0) {
-        const child = coreGroup.children[0];
+    const disposeObject = (obj) => {
+      obj.traverse((child) => {
         if (child.geometry) child.geometry.dispose();
-        coreGroup.remove(child);
-      }
-
-      let mainGeo;
-      let outerGeo;
-      if (type === 'grimoire') {
-        mainGeo = new THREE.TorusKnotGeometry(0.84, 0.24, 96, 18, 2, 3);
-        outerGeo = new THREE.IcosahedronGeometry(1.44, 1);
-      } else if (type === 'fiveleaf') {
-        mainGeo = new THREE.OctahedronGeometry(1.18, 0);
-        outerGeo = new THREE.OctahedronGeometry(1.56, 1);
-      } else {
-        mainGeo = new THREE.IcosahedronGeometry(1.06, 0);
-        outerGeo = new THREE.IcosahedronGeometry(1.4, 1);
-      }
-
-      const solidMesh = new THREE.Mesh(mainGeo, coreMat);
-      const wireMesh = new THREE.Mesh(outerGeo, wireMat);
-      const heartMesh = new THREE.Mesh(new THREE.SphereGeometry(0.44, 16, 16), innerGlowMat);
-      coreGroup.add(solidMesh, wireMesh, heartMesh);
+        if (child.material) {
+          if (Array.isArray(child.material)) child.material.forEach((m) => m.dispose());
+          else child.material.dispose();
+        }
+      });
     };
 
-    buildCoreGeometry(formRef.current);
-    rebuildCoreRef.current = buildCoreGeometry;
+    const buildModel = (type) => {
+      while (modelSlot.children.length > 0) {
+        const c = modelSlot.children[0];
+        modelSlot.remove(c);
+        disposeObject(c);
+      }
+      activeRefs = {};
 
-    // 3 Data-Linked Grimoire Magic Circle Rings
+      if (type === 'magic') {
+        const constructed = buildArcaneMagicConstruct();
+        modelSlot.add(constructed.group);
+        activeRefs = { type: 'magic', ...constructed };
+      } else if (type === 'twinblade') {
+        const twinGroup = new THREE.Group();
+        const leftBlade = buildAntiMagicSword({ scale: 0.88, edgeColor: 0xff2e4c, accentColor: 0xe8be5a, slim: true });
+        const rightBlade = buildAntiMagicSword({ scale: 0.88, edgeColor: 0xe8be5a, accentColor: 0xff2e4c, slim: true });
+        leftBlade.group.rotation.z = 0.52;
+        leftBlade.group.position.x = 0.25;
+        rightBlade.group.rotation.z = -0.52;
+        rightBlade.group.position.x = -0.25;
+        rightBlade.group.position.z = 0.14;
+        twinGroup.add(leftBlade.group, rightBlade.group);
+        modelSlot.add(twinGroup);
+        activeRefs = {
+          type: 'twinblade',
+          group: twinGroup,
+          auraMats: [leftBlade.auraMat, rightBlade.auraMat],
+        };
+      } else {
+        // Default: Iconic Anti-Magic Demon-Slayer Greatsword at heroic diagonal levitation
+        const swordHolder = new THREE.Group();
+        const blade = buildAntiMagicSword({ scale: 0.96, edgeColor: 0xff2e4c, accentColor: 0xe8be5a, slim: false });
+        swordHolder.add(blade.group);
+        swordHolder.rotation.z = -0.24;
+        modelSlot.add(swordHolder);
+        activeRefs = {
+          type: 'sword',
+          group: swordHolder,
+          auraMats: [blade.auraMat],
+        };
+      }
+    };
+
+    buildModel(formRef.current);
+    rebuildModelRef.current = buildModel;
+
+    // 2 Orbiting Grimoire Magic Halo Rings around the Sword / Magic
     const ring1Mat = new THREE.MeshStandardMaterial({
       color: 0xe8be5a,
       emissive: 0xa16207,
-      emissiveIntensity: 0.75,
+      emissiveIntensity: 0.78,
       metalness: 0.88,
       roughness: 0.2,
     });
-    const ring1 = new THREE.Mesh(new THREE.TorusGeometry(1.88, 0.036, 16, 100), ring1Mat);
-    ring1.rotation.x = Math.PI / 2.6;
+    const ring1 = new THREE.Mesh(new THREE.TorusGeometry(2.12, 0.026, 14, 100), ring1Mat);
+    ring1.rotation.x = Math.PI / 2.25;
+    ring1.rotation.y = 0.22;
     rootGroup.add(ring1);
 
     const ring2Mat = new THREE.MeshStandardMaterial({
       color: 0xff2e4c,
       emissive: 0xb91c1c,
-      emissiveIntensity: 0.88,
+      emissiveIntensity: 0.9,
       metalness: 0.65,
       roughness: 0.22,
+      transparent: true,
+      opacity: 0.85,
     });
-    const ring2 = new THREE.Mesh(new THREE.TorusGeometry(2.24, 0.028, 16, 100), ring2Mat);
-    ring2.rotation.y = Math.PI / 3;
-    ring2.rotation.x = -Math.PI / 5;
+    const ring2 = new THREE.Mesh(new THREE.TorusGeometry(2.42, 0.02, 12, 100), ring2Mat);
+    ring2.rotation.x = -Math.PI / 2.8;
+    ring2.rotation.y = -0.45;
     rootGroup.add(ring2);
 
-    const ring3Mat = new THREE.MeshStandardMaterial({
-      color: 0xe2e8f0,
-      emissive: 0x64748b,
-      emissiveIntensity: 0.48,
-      metalness: 0.88,
-      roughness: 0.22,
-      transparent: true,
-      opacity: 0.82,
-    });
-    const ring3 = new THREE.Mesh(new THREE.TorusGeometry(2.58, 0.018, 12, 100), ring3Mat);
-    ring3.rotation.x = Math.PI / 1.9;
-    ring3.rotation.z = Math.PI / 4;
-    rootGroup.add(ring3);
-
-    // 6 Orbiting Topic Shards synced directly to the 6 Accounting Topics
+    // 6 Data-Synced Orbiting Accounting Magic Shards
     const shardsGroup = new THREE.Group();
     rootGroup.add(shardsGroup);
-    const shardGeo = new THREE.OctahedronGeometry(0.17, 0);
+    const shardGeo = new THREE.OctahedronGeometry(0.15, 0);
     const shardMeshes = Array.from({ length: 6 }, (_, i) => {
       const mat = new THREE.MeshStandardMaterial({
         color: 0xe8be5a,
         emissive: 0xe8be5a,
-        emissiveIntensity: 0.85,
+        emissiveIntensity: 0.88,
         metalness: 0.5,
         roughness: 0.2,
       });
       const mesh = new THREE.Mesh(shardGeo, mat);
       const angle = (i / 6) * Math.PI * 2;
-      mesh.userData = { angle, radius: 2.4, yOffset: (i % 2 === 0 ? 1 : -1) * 0.32 };
-      mesh.position.set(Math.cos(angle) * 2.4, mesh.userData.yOffset, Math.sin(angle) * 2.4);
+      mesh.userData = { angle, radius: 2.38, yOffset: (i % 2 === 0 ? 1 : -1) * 0.42 };
+      mesh.position.set(Math.cos(angle) * 2.38, mesh.userData.yOffset, Math.sin(angle) * 2.38);
       shardsGroup.add(mesh);
       return mesh;
     });
 
-    // Expanding Devil Union Shockwave Ring
-    const shockMat = new THREE.MeshBasicMaterial({
+    // 3D Click/Tap Crescent Anti-Magic Slash Arc + Expanding Shockwave Ring
+    const slashArcMat = new THREE.MeshBasicMaterial({
       color: 0xff2e4c,
       transparent: true,
       opacity: 0,
       side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
     });
-    const shockRing = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.32, 64), shockMat);
+    const slashArc = new THREE.Mesh(
+      new THREE.RingGeometry(1.45, 2.05, 48, 1, -0.8, 2.2),
+      slashArcMat
+    );
+    scene.add(slashArc);
+
+    const shockMat = new THREE.MeshBasicMaterial({
+      color: 0xe8be5a,
+      transparent: true,
+      opacity: 0,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const shockRing = new THREE.Mesh(new THREE.RingGeometry(1.15, 1.34, 64), shockMat);
     scene.add(shockRing);
 
-    // 3D Swirling Anti-Magic Ember Field (420 particles)
-    const particleCount = 420;
+    // 3D Swirling Anti-Magic Ember Field (460 particles)
+    const particleCount = 460;
     const basePositions = new Float32Array(particleCount * 3);
     const positions = new Float32Array(particleCount * 3);
     const colors = new Float32Array(particleCount * 3);
@@ -251,11 +492,11 @@ export function HoloCore3D({
     const cEmber = new THREE.Color(0xfb7185);
 
     for (let i = 0; i < particleCount; i++) {
-      const radius = 1.65 + Math.random() * 3.4;
+      const radius = 1.65 + Math.random() * 3.45;
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
       const x = radius * Math.sin(phi) * Math.cos(theta);
-      const y = radius * Math.sin(phi) * Math.sin(theta) * 0.66;
+      const y = radius * Math.sin(phi) * Math.sin(theta) * 0.72;
       const z = radius * Math.cos(phi);
       basePositions[i * 3] = x;
       basePositions[i * 3 + 1] = y;
@@ -277,43 +518,57 @@ export function HoloCore3D({
       size: 0.056,
       vertexColors: true,
       transparent: true,
-      opacity: 0.86,
+      opacity: 0.88,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
     const particles = new THREE.Points(pGeo, pMat);
     rootGroup.add(particles);
 
-    // Drag-to-Orbit (Mouse & Touch)
+    // Drag-to-Orbit + Tap-to-Slash 3D Interaction
     let dragging = false;
+    let startX = 0;
+    let startY = 0;
     let prevX = 0;
     let prevY = 0;
     let velX = 0;
     let velY = 0;
+    let slashDir = 1;
 
     const onPointerDown = (e) => {
       dragging = true;
-      prevX = e.clientX;
-      prevY = e.clientY;
+      startX = prevX = e.clientX;
+      startY = prevY = e.clientY;
     };
     const onPointerMove = (e) => {
       if (!dragging) return;
       const dx = e.clientX - prevX;
       const dy = e.clientY - prevY;
-      velY = dx * 0.0085;
-      velX = dy * 0.0085;
+      velY = dx * 0.009;
+      velX = dy * 0.009;
       rootGroup.rotation.y += velY;
-      rootGroup.rotation.x = Math.max(-1.1, Math.min(1.1, rootGroup.rotation.x + velX));
+      rootGroup.rotation.x = Math.max(-1.05, Math.min(1.05, rootGroup.rotation.x + velX));
       prevX = e.clientX;
       prevY = e.clientY;
     };
-    const onPointerUp = () => {
+    const onPointerUp = (e) => {
+      if (!dragging) return;
       dragging = false;
+      const moved = Math.hypot(e.clientX - startX, e.clientY - startY);
+      // Short click/tap on the 3D Sword/Magic unleashes a 3D Slash & Mana Shockwave!
+      if (moved < 9) {
+        sfx.lock();
+        slashDir *= -1;
+        slashArc.rotation.z = slashDir > 0 ? -0.45 : 2.55;
+        slashBurstRef.current = 1.0;
+        overdriveRef.current = Math.max(overdriveRef.current, 0.72);
+        velY += slashDir * 0.14;
+      }
     };
 
     const domEl = renderer.domElement;
     domEl.style.touchAction = 'none';
-    domEl.style.cursor = 'grab';
+    domEl.style.cursor = 'pointer';
     domEl.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
@@ -323,8 +578,7 @@ export function HoloCore3D({
       const w = container.clientWidth || 640;
       const h = container.clientHeight || 400;
       camera.aspect = w / h;
-      // Keep model generously framed on narrow portrait screens too
-      camera.position.z = w < 480 ? 6.4 : 5.25;
+      camera.position.z = w < 480 ? 6.6 : 5.4;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     });
@@ -333,8 +587,6 @@ export function HoloCore3D({
     const colGold = new THREE.Color(0xe8be5a);
     const colAmber = new THREE.Color(0xf59e0b);
     const colCrimson = new THREE.Color(0xff2e4c);
-    const colEmissiveHigh = new THREE.Color(0x9a6b16);
-    const colEmissiveLow = new THREE.Color(0xa61228);
 
     let animId = 0;
     const clock = new THREE.Clock();
@@ -347,39 +599,48 @@ export function HoloCore3D({
 
       const boost = overdriveRef.current;
       if (overdriveRef.current > 0.001) {
-        overdriveRef.current = Math.max(0, overdriveRef.current - dt * 0.88);
+        overdriveRef.current = Math.max(0, overdriveRef.current - dt * 0.92);
+      }
+
+      const slash = slashBurstRef.current;
+      if (slashBurstRef.current > 0.001) {
+        slashBurstRef.current = Math.max(0, slashBurstRef.current - dt * 2.1);
       }
 
       const masteryFactor = Math.max(0.25, (live.masteryPercent || 0) / 100);
       const dailyFactor = Math.max(0.2, (live.dailySolved || 0) / 10);
-      const speedMult = 0.85 + masteryFactor * 0.45 + boost * 5.2;
+      const speedMult = 0.85 + masteryFactor * 0.4 + boost * 4.5;
 
       if (!dragging) {
-        rootGroup.rotation.y += 0.0038 * speedMult + velY;
+        rootGroup.rotation.y += 0.0042 * speedMult + velY;
         rootGroup.rotation.x += velX;
-        velX *= 0.92;
-        velY *= 0.92;
+        velX *= 0.91;
+        velY *= 0.91;
       }
 
-      coreMat.emissive.copy(colEmissiveLow).lerp(colEmissiveHigh, Math.max(0, (masteryFactor - 0.5) * 1.4));
-      coreMat.emissiveIntensity = 0.85 + Math.sin(t * 3.1) * 0.18 + boost * 2.1;
+      // Levitation & mode-specific animation
+      modelSlot.position.y = Math.sin(t * 2.1) * 0.14;
+      if (activeRefs.type === 'magic') {
+        activeRefs.sealGroup.rotation.z -= dt * (0.45 + boost * 3.0);
+        activeRefs.baseSeal.rotation.y += dt * (0.7 + boost * 3.5);
+        activeRefs.helixGroup.rotation.y -= dt * (1.25 + boost * 4.0);
+        activeRefs.coreCrystal.rotation.y += dt * 1.8;
+        activeRefs.coreCrystal.rotation.x += dt * 1.1;
+        activeRefs.coreCrystal.scale.setScalar(1 + Math.sin(t * 4) * 0.1 + boost * 0.28);
+      } else if (activeRefs.auraMats) {
+        const auraPulse = 0.36 + Math.sin(t * 4.2) * 0.14 + boost * 0.45;
+        activeRefs.auraMats.forEach((m) => {
+          m.opacity = Math.min(0.95, auraPulse);
+        });
+      }
 
-      coreGroup.rotation.y += dt * 0.65 * speedMult;
-      coreGroup.rotation.x += dt * 0.34 * speedMult;
-      const pulse = 1 + Math.sin(t * 2.8) * 0.045 + boost * 0.18;
-      coreGroup.scale.setScalar(pulse);
+      // Orbiting magic halo rings
+      ring1Mat.emissiveIntensity = 0.4 + masteryFactor * 0.85 + boost * 1.2;
+      ring2Mat.emissiveIntensity = 0.45 + dailyFactor * 0.95 + boost * 1.3;
+      ring1.rotation.z += dt * 0.52 * speedMult;
+      ring2.rotation.z -= dt * 0.65 * speedMult;
 
-      ring1Mat.emissiveIntensity = 0.35 + masteryFactor * 0.8 + boost * 1.1;
-      ring2Mat.emissiveIntensity = 0.4 + dailyFactor * 0.9 + boost * 1.2;
-      ring3Mat.opacity = 0.45 + ((live.memoryPercent || 0) / 100) * 0.5;
-
-      ring1.rotation.z += dt * 0.48 * speedMult;
-      ring1.rotation.x = Math.PI / 2.6 + Math.sin(t * 0.95) * 0.16;
-      ring2.rotation.y -= dt * (0.45 + dailyFactor * 0.4) * speedMult;
-      ring2.rotation.z += dt * 0.25 * speedMult;
-      ring3.rotation.y += dt * 0.3 * speedMult;
-      ring3.rotation.x = Math.PI / 1.9 + Math.cos(t * 0.72) * 0.18;
-
+      // Sync the 6 orbiting shards directly to the 6 Accounting Topics
       const ranking = live.weaknessRanking || [];
       shardMeshes.forEach((m, idx) => {
         const topicStat = ranking[idx];
@@ -389,43 +650,54 @@ export function HoloCore3D({
 
         m.material.color.lerp(targetColor, 0.1);
         m.material.emissive.lerp(targetColor, 0.1);
-        m.material.emissiveIntensity = isWeak ? 1.25 + Math.sin(t * 6 + idx) * 0.45 : 0.75;
+        m.material.emissiveIntensity = isWeak ? 1.3 + Math.sin(t * 6 + idx) * 0.45 : 0.78;
+        m.scale.setScalar(isWeak ? 1.28 + Math.sin(t * 5 + idx) * 0.15 : 0.94);
 
-        const shardScale = isWeak ? 1.25 + Math.sin(t * 5 + idx) * 0.15 : 0.92;
-        m.scale.setScalar(shardScale);
-
-        const a = m.userData.angle + t * (0.42 + idx * 0.03) * (1 + boost * 2.0);
-        const rad = m.userData.radius + boost * 0.48;
+        const a = m.userData.angle + t * (0.45 + idx * 0.03) * (1 + boost * 2.0);
+        const rad = m.userData.radius + boost * 0.5;
         m.position.set(
           Math.cos(a) * rad,
-          m.userData.yOffset + Math.sin(t * 2.2 + idx) * 0.16,
+          m.userData.yOffset + Math.sin(t * 2.4 + idx) * 0.18,
           Math.sin(a) * rad
         );
         m.rotation.y += dt * (isWeak ? 3.2 : 1.6);
         m.rotation.x += dt * 1.1;
       });
 
+      // Ember expansion on slash/overdrive
       const posAttr = pGeo.attributes.position;
-      const expand = 1 + boost * 0.46;
+      const expand = 1 + boost * 0.48;
       for (let i = 0; i < particleCount; i++) {
         posAttr.array[i * 3] = basePositions[i * 3] * expand;
         posAttr.array[i * 3 + 1] = basePositions[i * 3 + 1] * expand;
         posAttr.array[i * 3 + 2] = basePositions[i * 3 + 2] * expand;
       }
       posAttr.needsUpdate = true;
-      particles.rotation.y -= dt * 0.15 * speedMult;
+      particles.rotation.y -= dt * 0.18 * speedMult;
 
+      // 3D Crescent Slash Arc sweep on tap/click
+      if (slash > 0.02) {
+        const p = 1 - slash;
+        slashArc.scale.setScalar(0.85 + p * 1.35);
+        slashArc.rotation.z += dt * 9.5 * slashDir;
+        slashArcMat.opacity = slash * 0.92;
+        slashArc.lookAt(camera.position);
+      } else {
+        slashArcMat.opacity = 0;
+      }
+
+      // Expanding Shockwave Ring
       if (boost > 0.02) {
         const progress = 1 - boost;
-        shockRing.scale.setScalar(1 + progress * 3.4);
-        shockMat.opacity = boost * 0.9;
+        shockRing.scale.setScalar(1 + progress * 3.2);
+        shockMat.opacity = boost * 0.85;
         shockRing.lookAt(camera.position);
       } else {
         shockMat.opacity = 0;
       }
 
-      crimsonLight.intensity = 4.0 + (live.mistakeCount > 0 ? 0.9 : 0) + boost * 6.0;
-      goldLight.intensity = 3.0 + masteryFactor * 1.6 + boost * 4.5;
+      crimsonLight.intensity = 4.4 + (live.mistakeCount > 0 ? 0.9 : 0) + boost * 6.5;
+      goldLight.intensity = 3.4 + masteryFactor * 1.6 + boost * 4.8;
 
       renderer.render(scene, camera);
     };
@@ -438,19 +710,17 @@ export function HoloCore3D({
       domEl.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
+      disposeObject(modelSlot);
       shardGeo.dispose();
       shardMeshes.forEach((m) => m.material.dispose());
       ring1.geometry.dispose();
       ring2.geometry.dispose();
-      ring3.geometry.dispose();
+      slashArc.geometry.dispose();
       shockRing.geometry.dispose();
       pGeo.dispose();
-      coreMat.dispose();
-      wireMat.dispose();
-      innerGlowMat.dispose();
       ring1Mat.dispose();
       ring2Mat.dispose();
-      ring3Mat.dispose();
+      slashArcMat.dispose();
       shockMat.dispose();
       pMat.dispose();
       renderer.dispose();
@@ -472,7 +742,7 @@ export function HoloCore3D({
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(circle at 50% 48%, rgba(255, 46, 76, 0.18) 0%, rgba(10, 8, 15, 0.72) 52%, rgba(6, 6, 10, 0.94) 100%)',
+            'radial-gradient(circle at 50% 48%, rgba(255, 46, 76, 0.20) 0%, rgba(10, 8, 15, 0.72) 52%, rgba(6, 6, 10, 0.94) 100%)',
         }}
       />
 
@@ -503,12 +773,12 @@ export function HoloCore3D({
           )}
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/60 border border-white/15 text-[11px] text-slate-200">
             <Rotate3d className="w-3.5 h-3.5 text-rose-400" strokeWidth={1.8} />
-            <span>ลากหมุน 360°</span>
+            <span>แตะเพื่อฟัน · หมุน 360°</span>
           </span>
         </div>
       </div>
 
-      {/* HUGE CENTERED 3D THREE.JS STAGE */}
+      {/* HUGE CENTERED 3D ANTI-MAGIC SWORD / MAGIC POWER STAGE */}
       <div className="relative flex-1 min-h-[290px] sm:min-h-[340px] lg:min-h-[385px] w-full my-1">
         {webglError ? (
           <div className="h-full flex items-center justify-center text-xs text-slate-400">
@@ -528,8 +798,9 @@ export function HoloCore3D({
               ความจำ {memoryPercent}%
             </span>
           </div>
-          <span className="hidden sm:inline-flex px-3 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/15 font-mono text-xs text-slate-200">
-            6 ผลึก = 6 หมวดบัญชีขั้นต้น
+          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/15 font-mono text-xs text-slate-200">
+            <Swords className="w-3.5 h-3.5 text-amber-300" strokeWidth={1.8} />
+            <span>6 ผลึก = 6 หมวดบัญชีขั้นต้น</span>
           </span>
         </div>
       </div>
