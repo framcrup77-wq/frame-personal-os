@@ -7,7 +7,8 @@ import {
   BookOpen,
   Wallet,
   Layers,
-  Shield,
+  Music2,
+  Compass,
   Sparkles,
   Brain,
   AlertTriangle,
@@ -27,7 +28,7 @@ const TOPIC_CRESTS = [
     th: 'พื้นฐานบัญชี',
     en: 'Fundamentals',
     icon: Scale,
-    ring: 'from-rose-500/35 to-pink-500/10 border-rose-400/55 text-rose-300 shadow-rose-500/20',
+    ring: 'bg-rose-500/15 border-rose-400/45 text-rose-300',
     dot: 'bg-rose-400',
   },
   {
@@ -35,15 +36,15 @@ const TOPIC_CRESTS = [
     th: 'เดบิต-เครดิต',
     en: 'Debit & Credit',
     icon: ArrowLeftRight,
-    ring: 'from-sky-400/35 to-cyan-500/10 border-sky-400/55 text-sky-300 shadow-sky-400/20',
+    ring: 'bg-sky-400/15 border-sky-400/45 text-sky-300',
     dot: 'bg-sky-400',
   },
   {
     id: 'general_journal',
     th: 'สมุดรายวัน',
-    en: 'General Journal',
+    en: 'Journal',
     icon: FileText,
-    ring: 'from-amber-400/35 to-yellow-500/10 border-amber-400/55 text-amber-300 shadow-amber-400/20',
+    ring: 'bg-amber-400/15 border-amber-400/45 text-amber-300',
     dot: 'bg-amber-400',
   },
   {
@@ -51,15 +52,15 @@ const TOPIC_CRESTS = [
     th: 'ปรับปรุงบัญชี',
     en: 'Adjusting',
     icon: SlidersHorizontal,
-    ring: 'from-violet-400/35 to-purple-500/10 border-violet-400/55 text-violet-300 shadow-violet-400/20',
-    dot: 'bg-violet-400',
+    ring: 'bg-orange-400/15 border-orange-400/45 text-orange-300',
+    dot: 'bg-orange-400',
   },
   {
     id: 'financial_statements',
     th: 'งบการเงิน',
     en: 'Statements',
     icon: BarChart3,
-    ring: 'from-emerald-400/35 to-teal-500/10 border-emerald-400/55 text-emerald-300 shadow-emerald-400/20',
+    ring: 'bg-emerald-400/15 border-emerald-400/45 text-emerald-300',
     dot: 'bg-emerald-400',
   },
   {
@@ -67,8 +68,8 @@ const TOPIC_CRESTS = [
     th: 'ปิดบัญชี',
     en: 'Closing',
     icon: Lock,
-    ring: 'from-indigo-400/35 to-blue-500/10 border-indigo-400/55 text-indigo-300 shadow-indigo-400/20',
-    dot: 'bg-indigo-400',
+    ring: 'bg-teal-400/15 border-teal-400/45 text-teal-300',
+    dot: 'bg-teal-400',
   },
 ];
 
@@ -127,6 +128,8 @@ export function HomeTab({
   onGoStack,
   onGoFinance,
   onGoVault,
+  onGoDiscoverMusic,
+  onGoDiscoverSkills,
   onOpenCheatSheet,
 }) {
   const dailySolved = profile.dailyQuizCountToday || 0;
@@ -184,13 +187,13 @@ export function HomeTab({
                 >
                   {/* Jewel Crest Emblem */}
                   <div
-                    className={`relative w-12 h-12 rounded-2xl border bg-gradient-to-br flex items-center justify-center shadow-lg transition-transform duration-150 group-hover:scale-105 ${crest.ring}`}
+                    className={`relative w-12 h-12 rounded-2xl border flex items-center justify-center transition-transform duration-150 group-hover:scale-105 ${crest.ring}`}
                   >
                     <Icon className="w-5 h-5" strokeWidth={1.8} />
                     <span
-                      className={`absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full font-mono text-[9px] font-bold border ${
+                      className={`absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full font-mono text-[10px] font-bold border ${
                         isWeak
-                          ? 'bg-[#fb4d6a] border-rose-300 text-white'
+                          ? 'bg-[#be123c] border-rose-300 text-white'
                           : 'bg-[#0b1526] border-white/20 text-slate-100'
                       }`}
                     >
@@ -475,15 +478,15 @@ export function HomeTab({
               </div>
             </div>
 
-            {/* 6 Quick-Launch Square Tiles (matching photo-1.jpg Find N5 bottom row) */}
+            {/* 6 Quick-Launch Square Tiles */}
             <div className="grid grid-cols-3 gap-2">
               {[
-                { label: 'ควิซ 10 ข้อ', icon: Play, color: 'text-emerald-300', onClick: onStartDailyQuiz },
-                { label: 'ซ่อมข้อผิด', icon: Wrench, color: 'text-rose-300', onClick: onRetryMistakes },
-                { label: 'แฟลชการ์ด', icon: Brain, color: 'text-amber-300', onClick: onStartFlashcards },
-                { label: 'คลังบทเรียน', icon: Layers, color: 'text-sky-300', onClick: onGoStack },
                 { label: 'สลิปการเงิน', icon: Wallet, color: 'text-teal-300', onClick: onGoFinance },
-                { label: 'โปรไฟล์', icon: Shield, color: 'text-violet-300', onClick: onGoVault },
+                { label: 'หาเพลงใหม่', icon: Music2, color: 'text-emerald-300', onClick: onGoDiscoverMusic },
+                { label: 'สกิลแนะนำ', icon: Compass, color: 'text-amber-300', onClick: onGoDiscoverSkills },
+                { label: 'คลังบทเรียน', icon: Layers, color: 'text-sky-300', onClick: onGoStack },
+                { label: 'แฟลชการ์ด', icon: Brain, color: 'text-amber-200', onClick: onStartFlashcards },
+                { label: 'ควิซ 10 ข้อ', icon: Play, color: 'text-emerald-200', onClick: onStartDailyQuiz },
               ].map((tile) => {
                 const Icon = tile.icon;
                 return (
@@ -495,57 +498,56 @@ export function HomeTab({
                       sfx.lock();
                       tile.onClick?.();
                     }}
-                    className="p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.10] border border-white/[0.08] hover:border-amber-300/35 flex flex-col items-center justify-center gap-1.5 transition-all active:scale-[0.96]"
+                    className="min-h-[64px] p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.10] border border-white/[0.08] hover:border-amber-300/35 flex flex-col items-center justify-center gap-1.5 transition-all active:scale-[0.96]"
                   >
                     <Icon className={`w-4 h-4 ${tile.color}`} strokeWidth={1.8} />
-                    <span className="text-[11px] font-medium text-slate-200">{tile.label}</span>
+                    <span className="text-xs font-medium text-slate-200">{tile.label}</span>
                   </button>
                 );
               })}
             </div>
           </section>
 
-          {/* 4-Tile Colorful Action Dock (POWER DOCK Inspired) */}
+          {/* 4-Tile Action Dock */}
           <section className="hud-panel p-3.5">
             <div className="flex items-center justify-between mb-2.5 px-1">
-              <span className="text-[11px] font-bold tracking-wide text-slate-300">ทางลัดด่วน • ACTION DOCK</span>
-              <span className="font-mono text-[10px] text-slate-400">1-TAP</span>
+              <span className="text-xs font-bold tracking-wide text-slate-200">ทางลัดด่วน</span>
             </div>
             <div className="grid grid-cols-4 gap-2">
               <button
                 type="button"
-                onClick={() => { sfx.lock(); onRetryMistakes(); }}
-                className="py-3.5 px-1 rounded-2xl bg-gradient-to-b from-rose-500/35 to-rose-900/35 hover:from-rose-500/50 hover:to-rose-800/45 border border-rose-400/35 flex flex-col items-center justify-center gap-1.5 transition-all active:scale-[0.96]"
+                onClick={() => { sfx.lock(); onGoDiscoverMusic?.(); }}
+                className="min-h-[68px] py-3 px-1 rounded-2xl bg-gradient-to-b from-emerald-500/30 to-teal-900/35 hover:from-emerald-500/45 hover:to-teal-800/45 border border-emerald-400/35 flex flex-col items-center justify-center gap-1.5 transition-all active:scale-[0.96]"
               >
-                <Wrench className="w-5 h-5 text-rose-200" strokeWidth={1.8} />
-                <span className="text-[10px] font-semibold text-white">ซ่อมข้อผิด</span>
+                <Music2 className="w-5 h-5 text-emerald-200" strokeWidth={1.8} />
+                <span className="text-[11px] font-semibold text-white">หาเพลง</span>
               </button>
 
               <button
                 type="button"
-                onClick={() => { sfx.lock(); onStartFlashcards?.(); }}
-                className="py-3.5 px-1 rounded-2xl bg-gradient-to-b from-amber-500/35 to-amber-900/35 hover:from-amber-500/50 hover:to-amber-800/45 border border-amber-400/35 flex flex-col items-center justify-center gap-1.5 transition-all active:scale-[0.96]"
+                onClick={() => { sfx.lock(); onGoDiscoverSkills?.(); }}
+                className="min-h-[68px] py-3 px-1 rounded-2xl bg-gradient-to-b from-amber-500/30 to-amber-900/35 hover:from-amber-500/45 hover:to-amber-800/45 border border-amber-400/35 flex flex-col items-center justify-center gap-1.5 transition-all active:scale-[0.96]"
               >
-                <Brain className="w-5 h-5 text-amber-200" strokeWidth={1.8} />
-                <span className="text-[10px] font-semibold text-white">แฟลชการ์ด</span>
+                <Compass className="w-5 h-5 text-amber-200" strokeWidth={1.8} />
+                <span className="text-[11px] font-semibold text-white">สกิลแนะนำ</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => { sfx.lock(); onGoFinance?.(); }}
-                className="py-3.5 px-1 rounded-2xl bg-gradient-to-b from-teal-500/35 to-emerald-900/35 hover:from-teal-500/50 hover:to-emerald-800/45 border border-teal-400/35 flex flex-col items-center justify-center gap-1.5 transition-all active:scale-[0.96]"
+                className="min-h-[68px] py-3 px-1 rounded-2xl bg-gradient-to-b from-teal-500/30 to-slate-900/45 hover:from-teal-500/45 hover:to-teal-900/45 border border-teal-400/35 flex flex-col items-center justify-center gap-1.5 transition-all active:scale-[0.96]"
               >
                 <Wallet className="w-5 h-5 text-teal-200" strokeWidth={1.8} />
-                <span className="text-[10px] font-semibold text-white">การเงิน</span>
+                <span className="text-[11px] font-semibold text-white">การเงิน</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => { sfx.lock(); onOpenCheatSheet?.(); }}
-                className="py-3.5 px-1 rounded-2xl bg-gradient-to-b from-indigo-500/35 to-slate-900/45 hover:from-indigo-500/50 hover:to-indigo-900/45 border border-indigo-400/35 flex flex-col items-center justify-center gap-1.5 transition-all active:scale-[0.96]"
+                className="min-h-[68px] py-3 px-1 rounded-2xl bg-gradient-to-b from-sky-500/30 to-slate-900/45 hover:from-sky-500/45 hover:to-sky-900/45 border border-sky-400/35 flex flex-col items-center justify-center gap-1.5 transition-all active:scale-[0.96]"
               >
-                <BookOpen className="w-5 h-5 text-indigo-200" strokeWidth={1.8} />
-                <span className="text-[10px] font-semibold text-white">สูตรบัญชี</span>
+                <BookOpen className="w-5 h-5 text-sky-200" strokeWidth={1.8} />
+                <span className="text-[11px] font-semibold text-white">สูตรบัญชี</span>
               </button>
             </div>
           </section>

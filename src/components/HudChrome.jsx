@@ -5,6 +5,7 @@ import {
   Layers,
   Shield,
   Wallet,
+  Compass,
   Volume2,
   VolumeX,
   BookOpen,
@@ -18,72 +19,58 @@ const DOCK_TABS = [
     id: 'home',
     label: 'หน้าหลัก',
     icon: Home,
-    glow: 'from-emerald-400/25 to-cyan-400/25 border-emerald-400/50 text-emerald-300',
-  },
-  {
-    id: 'exam',
-    label: 'ฝึกสอบ',
-    icon: FileCheck2,
-    glow: 'from-amber-400/25 to-orange-400/25 border-amber-400/50 text-amber-300',
-  },
-  {
-    id: 'stack',
-    label: 'บทเรียน',
-    icon: Layers,
-    glow: 'from-sky-400/25 to-indigo-400/25 border-sky-400/50 text-sky-300',
+    glow: 'from-emerald-400/25 to-teal-400/20 border-emerald-400/50 text-emerald-300',
   },
   {
     id: 'finance',
     label: 'การเงิน',
     icon: Wallet,
-    glow: 'from-teal-400/25 to-emerald-400/25 border-teal-400/50 text-teal-300',
+    glow: 'from-teal-400/25 to-emerald-400/20 border-teal-400/50 text-teal-300',
   },
   {
-    id: 'vault',
-    label: 'โปรไฟล์',
-    icon: Shield,
-    glow: 'from-violet-400/25 to-fuchsia-400/25 border-violet-400/50 text-violet-300',
+    id: 'stack',
+    label: 'บทเรียน',
+    icon: Layers,
+    glow: 'from-sky-400/25 to-teal-400/20 border-sky-400/50 text-sky-300',
+  },
+  {
+    id: 'exam',
+    label: 'ฝึกสอบ',
+    icon: FileCheck2,
+    glow: 'from-amber-400/25 to-orange-400/20 border-amber-400/50 text-amber-300',
+  },
+  {
+    id: 'discover',
+    label: 'ค้นพบ',
+    icon: Compass,
+    glow: 'from-amber-300/25 to-emerald-400/20 border-amber-300/55 text-amber-200',
   },
 ];
 
-function DockItem({ tab, active, badgeCount, onSelect }) {
+function MobileTabItem({ tab, active, badgeCount, onSelect }) {
   const Icon = tab.icon;
 
   return (
     <button
       type="button"
-      onMouseEnter={() => sfx.hover()}
+      aria-current={active ? 'page' : undefined}
       onClick={() => {
         sfx.lock();
         onSelect(tab.id);
       }}
-      className={`group relative flex flex-col items-center justify-center px-3 sm:px-4 py-1.5 rounded-2xl transition-all duration-150 ${
-        active
-          ? 'bg-white/[0.1] -translate-y-0.5'
-          : 'hover:bg-white/[0.06] hover:-translate-y-0.5'
+      className={`relative flex-1 min-h-[54px] flex flex-col items-center justify-center py-1.5 rounded-xl transition-colors ${
+        active ? 'bg-white/[0.1] text-white' : 'text-slate-400 hover:text-slate-200'
       }`}
     >
-      <div
-        className={`w-10 h-10 rounded-xl border flex items-center justify-center bg-gradient-to-br transition-all duration-150 ${
-          active
-            ? `${tab.glow} shadow-lg`
-            : 'from-white/[0.06] to-white/[0.02] border-white/10 text-slate-300 group-hover:text-white group-hover:border-white/25'
-        }`}
-      >
-        <Icon className="w-5 h-5" strokeWidth={1.7} />
-      </div>
-      <span
-        className={`mt-1 text-[11px] font-medium whitespace-nowrap ${
-          active ? 'text-white font-semibold' : 'text-slate-400 group-hover:text-slate-200'
-        }`}
-      >
+      <Icon
+        className={`w-5 h-5 ${active ? 'hud-text' : ''}`}
+        strokeWidth={active ? 2 : 1.7}
+      />
+      <span className={`mt-1 text-[11px] leading-none ${active ? 'font-bold text-white' : 'font-medium'}`}>
         {tab.label}
       </span>
-      {active && (
-        <span className="absolute -bottom-0.5 w-5 h-1 rounded-full hud-bg" />
-      )}
       {badgeCount > 0 && (
-        <span className="absolute top-0.5 right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#fb4d6a] text-white font-mono text-[10px] font-bold flex items-center justify-center shadow">
+        <span className="absolute top-1 right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#be123c] text-white font-mono text-[10px] font-bold flex items-center justify-center">
           {badgeCount}
         </span>
       )}
@@ -125,47 +112,57 @@ export function HudChrome({
       data-hud-mode={activeTab === 'exam' ? 'exam' : 'default'}
       className="cockpit-backdrop min-h-screen flex flex-col relative"
     >
-      {/* Floating Top Glass Desktop Pill Bar (inspired by KDE Glass OS bar) */}
+      {/* Floating Top Glass Bar */}
       <div className="sticky top-0 z-30 px-3 sm:px-6 pt-3 pb-1">
-        <header className="max-w-7xl mx-auto glass-topbar px-3 sm:px-4 h-12 flex items-center justify-between gap-2">
-          {/* Left: Brand Pill + Desktop Quick Links */}
-          <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+        <header className="max-w-7xl mx-auto glass-topbar px-3 sm:px-4 min-h-[52px] py-1.5 flex items-center justify-between gap-2">
+          {/* Left: Brand Pill + Desktop/iPad Nav */}
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => {
                 sfx.click();
                 onTabChange('home');
               }}
-              className="flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-400/15 border border-emerald-400/35 text-emerald-300 text-xs font-bold shrink-0"
+              className="min-h-[38px] flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-400/15 border border-emerald-400/35 text-emerald-200 text-xs font-bold shrink-0"
             >
               <Sparkles className="w-3.5 h-3.5" strokeWidth={1.8} />
               <span>FRAME OS</span>
             </button>
 
-            <nav className="hidden md:flex items-center gap-1 text-xs">
-              {DOCK_TABS.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => {
-                    sfx.click();
-                    onTabChange(t.id);
-                  }}
-                  className={`px-3 py-1 rounded-full transition-colors duration-150 ${
-                    activeTab === t.id
-                      ? 'bg-white/12 text-white font-semibold'
-                      : 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
-                  }`}
-                >
-                  {t.label}
-                </button>
-              ))}
+            <nav aria-label="เมนูหลัก" className="hidden md:flex items-center gap-1 text-xs">
+              {DOCK_TABS.map((t) => {
+                const active = activeTab === t.id;
+                const badge = t.id === 'exam' ? mistakeCount : t.id === 'stack' ? dueCount : 0;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    aria-current={active ? 'page' : undefined}
+                    onClick={() => {
+                      sfx.click();
+                      onTabChange(t.id);
+                    }}
+                    className={`min-h-[38px] px-3.5 py-1.5 rounded-full inline-flex items-center gap-1.5 transition-all ${
+                      active
+                        ? 'bg-emerald-400/18 border border-emerald-400/40 text-white font-semibold'
+                        : 'border border-transparent text-slate-300 hover:text-white hover:bg-white/[0.06]'
+                    }`}
+                  >
+                    <span>{t.label}</span>
+                    {badge > 0 && (
+                      <span className="px-1.5 py-0.5 rounded-full bg-[#be123c] text-white font-mono text-[10px] font-bold leading-none">
+                        {badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </nav>
           </div>
 
-          {/* Right: Status Pills (Streak + Sound + สูตรบัญชี + Thai Clock) */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-400/12 border border-amber-400/30 text-amber-300 text-[11px] font-semibold">
+          {/* Right: Streak + Sound + สูตรบัญชี + โปรไฟล์ + Clock */}
+          <div className="flex items-center gap-1.5 shrink-0">
+            <div className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-amber-400/12 border border-amber-400/30 text-amber-200 text-xs font-semibold">
               <Flame className="w-3.5 h-3.5" strokeWidth={1.8} />
               <span>{streak} วัน</span>
             </div>
@@ -173,15 +170,16 @@ export function HudChrome({
             <button
               type="button"
               onClick={onToggleSfx}
-              className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 hover:border-white/25 text-[11px] text-slate-300 hover:text-white transition-colors"
+              aria-pressed={sfxEnabled}
+              aria-label={sfxEnabled ? 'ปิดเสียงปุ่มกด' : 'เปิดเสียงปุ่มกด'}
+              className="min-h-[38px] min-w-[38px] flex items-center justify-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 hover:border-white/25 text-xs text-slate-200 hover:text-white transition-colors"
               title="เปิด/ปิดเสียงปุ่มกด"
             >
               {sfxEnabled ? (
-                <Volume2 className="w-3.5 h-3.5 hud-text" strokeWidth={1.8} />
+                <Volume2 className="w-4 h-4 hud-text" strokeWidth={1.8} />
               ) : (
-                <VolumeX className="w-3.5 h-3.5 text-slate-500" strokeWidth={1.8} />
+                <VolumeX className="w-4 h-4 text-slate-400" strokeWidth={1.8} />
               )}
-              <span className="hidden sm:inline">{sfxEnabled ? 'เสียงเปิด' : 'ปิดเสียง'}</span>
             </button>
 
             <button
@@ -191,13 +189,30 @@ export function HudChrome({
                 sfx.lock();
                 onOpenCheatSheet();
               }}
-              className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-400/20 to-yellow-300/15 border border-amber-300/40 text-amber-200 hover:text-white text-[11px] font-semibold transition-all"
+              className="min-h-[38px] flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/18 border border-amber-300/40 text-amber-200 hover:text-white text-xs font-semibold transition-all"
             >
               <BookOpen className="w-3.5 h-3.5" strokeWidth={1.8} />
               <span>สูตรบัญชี</span>
             </button>
 
-            <div className="hidden lg:flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 font-mono text-[11px] text-slate-200 tabular-nums">
+            <button
+              type="button"
+              aria-current={activeTab === 'vault' ? 'page' : undefined}
+              onClick={() => {
+                sfx.click();
+                onTabChange('vault');
+              }}
+              className={`min-h-[38px] flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold transition-all ${
+                activeTab === 'vault'
+                  ? 'bg-emerald-400/20 border-emerald-400/50 text-white'
+                  : 'bg-white/[0.06] border-white/12 text-slate-200 hover:text-white hover:border-white/25'
+              }`}
+            >
+              <Shield className="w-3.5 h-3.5" strokeWidth={1.8} />
+              <span className="hidden sm:inline">โปรไฟล์</span>
+            </button>
+
+            <div className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/10 font-mono text-[11px] text-slate-200 tabular-nums">
               <span className="font-sans text-slate-300">{thaiDate}</span>
               <span className="text-slate-500">•</span>
               <span className="font-bold text-white">{timeStr}</span>
@@ -206,28 +221,26 @@ export function HudChrome({
         </header>
       </div>
 
-      {/* Main Desktop Viewport */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 pt-4 pb-28">
+      {/* Main Content */}
+      <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 pt-4 pb-24 md:pb-10">
         {children}
       </main>
 
-      {/* Floating Bottom Glass Dock */}
-      <div className="fixed bottom-3 inset-x-0 z-30 flex justify-center px-3 pointer-events-none">
-        <nav
-          aria-label="แถบเมนูหลัก"
-          className="pointer-events-auto glass-dock px-2 sm:px-3 py-1.5 flex items-center gap-1 sm:gap-2"
-        >
-          {DOCK_TABS.map((tab) => (
-            <DockItem
-              key={tab.id}
-              tab={tab}
-              active={activeTab === tab.id}
-              badgeCount={tab.id === 'exam' ? mistakeCount : tab.id === 'stack' ? dueCount : 0}
-              onSelect={onTabChange}
-            />
-          ))}
-        </nav>
-      </div>
+      {/* Mobile-only Solid Non-Occluding Bottom Tab Bar (hidden on md+ where top bar navigates) */}
+      <nav
+        aria-label="แถบเมนูมือถือ"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#070e1b]/95 backdrop-blur-xl border-t border-white/12 px-2 py-1.5 flex items-center gap-1"
+      >
+        {DOCK_TABS.map((tab) => (
+          <MobileTabItem
+            key={tab.id}
+            tab={tab}
+            active={activeTab === tab.id}
+            badgeCount={tab.id === 'exam' ? mistakeCount : tab.id === 'stack' ? dueCount : 0}
+            onSelect={onTabChange}
+          />
+        ))}
+      </nav>
     </div>
   );
 }

@@ -35,6 +35,7 @@ export function StackTab({
   onMarkVideoWatched,
   onAddTopic,
   onDeleteTopic,
+  onOpenRecommendedSkills,
 }) {
   const [showTelemetry, setShowTelemetry] = useState(true);
   const [statusFilter, setStatusFilter] = useState('ALL');
@@ -159,12 +160,17 @@ export function StackTab({
           </h2>
           <p className="text-[11px] text-zinc-400">แตะที่หัวข้อเรียนเพื่อเปิดดูโน้ตส่วนตัวและคลิป YouTube</p>
         </div>
-        <div className="flex items-center gap-2">
-          <HudButton variant="subtle" onClick={() => setShowTelemetry(v => !v)} className="px-3 py-1.5 text-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <HudButton variant="subtle" onClick={() => setShowTelemetry(v => !v)} className="px-3 py-2 text-xs min-h-[40px]">
             {showTelemetry ? <ChevronUp className="w-3.5 h-3.5" strokeWidth={1.5} /> : <ChevronDown className="w-3.5 h-3.5" strokeWidth={1.5} />}
             <span>{showTelemetry ? 'ซ่อนกราฟ' : 'แสดงกราฟ'}</span>
           </HudButton>
-          <HudButton variant="solid" onClick={() => setShowAdd(true)} className="px-3.5 py-1.5 text-xs">
+          {onOpenRecommendedSkills && (
+            <HudButton variant="ghost" onClick={onOpenRecommendedSkills} className="px-3 py-2 text-xs min-h-[40px]">
+              <span>สกิลแนะนำ</span>
+            </HudButton>
+          )}
+          <HudButton variant="solid" onClick={() => setShowAdd(true)} className="px-3.5 py-2 text-xs min-h-[40px]">
             <Plus className="w-3.5 h-3.5" strokeWidth={1.5} />
             <span>เพิ่มหัวข้อเรียน</span>
           </HudButton>

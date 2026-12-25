@@ -6,12 +6,14 @@ import { ExamTab } from './components/ExamTab';
 import { StackTab } from './components/StackTab';
 import { VaultTab } from './components/VaultTab';
 import { FinanceTab } from './components/FinanceTab';
+import { DiscoverTab } from './components/DiscoverTab';
 import { CheatSheetModal } from './components/CheatSheetModal';
 
 export default function App() {
   const os = useFrameOS();
   const [activeTab, setActiveTab] = useState('home');
   const [examAutoStart, setExamAutoStart] = useState(null);
+  const [discoverSubTab, setDiscoverSubTab] = useState('music');
   const [cheatOpen, setCheatOpen] = useState(false);
 
   const handleStartDailyQuiz = () => {
@@ -27,6 +29,11 @@ export default function App() {
   const handleStartFlashcards = () => {
     setExamAutoStart('flashcards');
     setActiveTab('exam');
+  };
+
+  const handleOpenDiscover = (sub = 'music') => {
+    setDiscoverSubTab(sub);
+    setActiveTab('discover');
   };
 
   return (
@@ -56,6 +63,8 @@ export default function App() {
             onGoStack={() => setActiveTab('stack')}
             onGoFinance={() => setActiveTab('finance')}
             onGoVault={() => setActiveTab('vault')}
+            onGoDiscoverMusic={() => handleOpenDiscover('music')}
+            onGoDiscoverSkills={() => handleOpenDiscover('skills')}
             onOpenCheatSheet={() => setCheatOpen(true)}
           />
         )}
@@ -88,6 +97,18 @@ export default function App() {
             onMarkVideoWatched={os.markTopicVideoWatched}
             onAddTopic={os.addLearningTopic}
             onDeleteTopic={os.deleteLearningTopic}
+            onOpenRecommendedSkills={() => handleOpenDiscover('skills')}
+          />
+        )}
+
+        {activeTab === 'finance' && <FinanceTab />}
+
+        {activeTab === 'discover' && (
+          <DiscoverTab
+            initialSubTab={discoverSubTab}
+            learningTopics={os.state.learningTopics}
+            onAddRecommendedSkill={os.addLearningTopic}
+            onGoStack={() => setActiveTab('stack')}
           />
         )}
 
@@ -103,8 +124,6 @@ export default function App() {
             onResetSystem={os.resetSystem}
           />
         )}
-
-        {activeTab === 'finance' && <FinanceTab />}
       </HudChrome>
 
       <CheatSheetModal open={cheatOpen} onClose={() => setCheatOpen(false)} />
