@@ -1,0 +1,245 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+ * FRAME // PERSONAL OS — GLASS COCKPIT ROBOTIC HUD DESIGN SYSTEM
+ * ZERO BORDER-RADIUS GLOBALLY • CYAN DEFAULT / AMBER DEEP FOCUS / CRIMSON ALERT
+ * ============================================================================ */
+@layer base {
+  *, *::before, *::after {
+    border-radius: 0px !important;
+    box-sizing: border-box;
+  }
+
+  :root, [data-hud-mode="default"] {
+    --hud-bg: #040812;
+    --hud-glass: rgba(8, 18, 32, 0.72);
+    --hud-glass-solid: #081220;
+    --hud-accent: #00d8ff;
+    --hud-accent-rgb: 0, 216, 255;
+    --hud-accent-soft: rgba(0, 216, 255, 0.12);
+    --hud-border: rgba(0, 216, 255, 0.34);
+    --hud-border-dim: rgba(0, 216, 255, 0.16);
+    --hud-glow: rgba(0, 216, 255, 0.32);
+    --hud-crimson: #ff3b5c;
+    --hud-crimson-rgb: 255, 59, 92;
+    --hud-verified: #00f0ff;
+    color-scheme: dark;
+  }
+
+  [data-hud-mode="exam"] {
+    --hud-bg: #080603;
+    --hud-glass: rgba(20, 15, 7, 0.78);
+    --hud-glass-solid: #120d06;
+    --hud-accent: #f5a623;
+    --hud-accent-rgb: 245, 166, 35;
+    --hud-accent-soft: rgba(245, 166, 35, 0.13);
+    --hud-border: rgba(245, 166, 35, 0.38);
+    --hud-border-dim: rgba(245, 166, 35, 0.18);
+    --hud-glow: rgba(245, 166, 35, 0.34);
+    --hud-crimson: #ff3b5c;
+    --hud-crimson-rgb: 255, 59, 92;
+    --hud-verified: #00f0ff;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background-color: var(--hud-bg);
+    color: #e4e4e7;
+    font-family: 'Chakra Petch', system-ui, sans-serif;
+    transition: background-color 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    overflow-x: hidden;
+  }
+}
+
+/* Technical blueprint grid + subtle cockpit ambient glow */
+.cockpit-backdrop {
+  background-color: var(--hud-bg);
+  background-image:
+    radial-gradient(ellipse 60% 42% at 50% 48%, rgba(var(--hud-accent-rgb), 0.11), transparent 65%),
+    linear-gradient(rgba(var(--hud-accent-rgb), 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--hud-accent-rgb), 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 44px 44px, 44px 44px;
+  background-attachment: fixed;
+  transition: background-color 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Chamfered Glass HUD Panel */
+.hud-panel {
+  position: relative;
+  background: var(--hud-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--hud-border-dim);
+  box-shadow: inset 0 1px 0 rgba(var(--hud-accent-rgb), 0.18), 0 0 28px -16px var(--hud-glow);
+  transition: border-color 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hud-panel:hover {
+  border-color: var(--hud-border);
+  box-shadow: inset 0 1px 0 rgba(var(--hud-accent-rgb), 0.32), 0 0 24px -10px var(--hud-glow);
+}
+
+.hud-chamfer {
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+}
+
+.hud-chamfer-sm {
+  clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px);
+}
+
+.hud-notch {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 14px 100%);
+}
+
+.hud-dock {
+  clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%, 0 16px);
+}
+
+/* L-Shaped Corner Target Brackets */
+.hud-brackets {
+  position: relative;
+}
+.hud-brackets::before,
+.hud-brackets::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  transition: border-color 140ms cubic-bezier(0.16, 1, 0.3, 1), opacity 140ms ease;
+  opacity: 0.55;
+}
+.hud-brackets::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid var(--hud-accent);
+  border-left: 2px solid var(--hud-accent);
+}
+.hud-brackets::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 2px solid var(--hud-accent);
+  border-right: 2px solid var(--hud-accent);
+}
+.hud-brackets:hover::before,
+.hud-brackets:hover::after {
+  opacity: 1;
+}
+
+/* Accent utilities */
+.hud-text { color: var(--hud-accent); }
+.hud-bg { background-color: var(--hud-accent); }
+.hud-soft {
+  background-color: var(--hud-accent-soft);
+  border-color: var(--hud-border);
+  color: var(--hud-accent);
+}
+
+/* Mechanical Action Button */
+.hud-btn {
+  position: relative;
+  border: 1px solid var(--hud-border);
+  background: rgba(var(--hud-accent-rgb), 0.08);
+  color: var(--hud-accent);
+  transition: background-color 140ms cubic-bezier(0.16, 1, 0.3, 1), border-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+.hud-btn:hover:not(:disabled) {
+  background: rgba(var(--hud-accent-rgb), 0.2);
+  border-color: var(--hud-accent);
+  color: #ffffff;
+  box-shadow: 0 0 18px -4px var(--hud-glow);
+}
+.hud-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.hud-btn-solid {
+  background: var(--hud-accent);
+  color: #040812;
+  border: 1px solid var(--hud-accent);
+  font-weight: 700;
+  box-shadow: 0 0 22px -4px var(--hud-glow);
+  transition: filter 140ms ease, transform 120ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hud-btn-solid:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+.hud-btn-solid:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* Mechanical Motion UI Animations (120ms - 220ms) */
+@keyframes scanWipe {
+  from { clip-path: inset(0 0 100% 0); opacity: 0.4; }
+  to   { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+.hud-wipe {
+  animation: scanWipe 190ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes drawerWipe {
+  from { transform: translateX(100%); opacity: 0.6; }
+  to   { transform: translateX(0); opacity: 1; }
+}
+.hud-drawer-in {
+  animation: drawerWipe 180ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes glitchFlicker {
+  0%   { transform: translateX(0); opacity: 1; }
+  25%  { transform: translateX(-5px); opacity: 0.7; }
+  55%  { transform: translateX(5px); opacity: 0.9; }
+  80%  { transform: translateX(-2px); opacity: 0.85; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+.hud-glitch {
+  animation: glitchFlicker 180ms steps(2, end) both;
+}
+
+@keyframes verifiedBlink {
+  0%, 100% { opacity: 1; }
+  45%      { opacity: 0.35; }
+}
+.hud-verified-blink {
+  animation: verifiedBlink 160ms linear 2;
+}
+
+@keyframes coreSpinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes coreSpinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+.core-spin-cw  { animation: coreSpinCW 42s linear infinite; transform-origin: 150px 150px; }
+.core-spin-ccw { animation: coreSpinCCW 26s linear infinite; transform-origin: 150px 150px; }
+
+/* 3D Mechanical Flip Card */
+.flip-scene { perspective: 1200px; }
+.flip-card {
+  position: relative;
+  width: 100%;
+  min-height: 250px;
+  transform-style: preserve-3d;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.flip-card.is-flipped { transform: rotateY(180deg); }
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flip-back { transform: rotateY(180deg); }
+
+/* Heatmap Square Levels (0px) */
+.heat-0 { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.06); }
+.heat-1 { background: rgba(255, 59, 92, 0.25); border: 1px solid rgba(255, 59, 92, 0.35); }
+.heat-2 { background: rgba(255, 59, 92, 0.50); border: 1px solid rgba(255, 59, 92, 0.55); }
+.heat-3 { background: rgba(255, 59, 92, 0.78); border: 1px solid rgba(255, 59, 92, 0.8); }
+.heat-4 { background: #ff3b5c; border: 1px solid #ff99ab; box-shadow: 0 0 8px rgba(255, 59, 92, 0.55); }
+
+/* Sharp Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: rgba(4, 8, 18, 0.7); }
+::-webkit-scrollbar-thumb { background: rgba(var(--hud-accent-rgb), 0.32); }
+::-webkit-scrollbar-thumb:hover { background: var(--hud-accent); }
