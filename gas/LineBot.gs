@@ -190,6 +190,7 @@ function doPost(e) {
  * เรียกใช้: GET <WEB_APP_URL>?scope=ALL|PERSONAL|CLOTHING&limit=100
  */
 function doGet(e) {
+  const cb = (e && e.parameter && e.parameter.callback) || '';
   try {
     const ss = getSpreadsheet_();
     const { txSheet } = ensureSheetsExist_(ss);
@@ -203,7 +204,7 @@ function doGet(e) {
           pendingCount: 0,
         },
         transactions: [],
-      });
+      }, cb);
     }
 
     const headers = values[0];
@@ -243,9 +244,9 @@ function doGet(e) {
     summary.PERSONAL.net = summary.PERSONAL.income - summary.PERSONAL.expense;
     summary.CLOTHING.net = summary.CLOTHING.income - summary.CLOTHING.expense;
 
-    return jsonResponse_({ ok: true, summary: summary, transactions: transactions });
+    return jsonResponse_({ ok: true, summary: summary, transactions: transactions }, cb);
   } catch (err) {
-    return jsonResponse_({ ok: false, error: String(err) });
+    return jsonResponse_({ ok: false, error: String(err) }, cb);
   }
 }
 
@@ -810,6 +811,10 @@ function parseQueryString_(qs) {
   return out;
 }
 
-function jsonResponse_(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+function jsonResponse_(obj, callback) {
+  const json = JSON.stringify(obj);
+  if (callback && /^[a-zA-Z0-9_]+$/.test(callback)) {
+    return ContentService.createTextOutput(callback + '(' + json + ');').setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
 }

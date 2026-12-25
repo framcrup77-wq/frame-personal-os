@@ -89,13 +89,49 @@ export function FinanceTab() {
     setError('');
     try {
       const sep = cleanUrl.includes('?') ? '&' : '?';
-      const res = await fetch(`${cleanUrl}${sep}scope=ALL&limit=120`, {
-        method: 'GET',
-        redirect: 'follow',
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
-      if (!json.ok) throw new Error(json.error || 'API returned error');
+      const reqUrl = `${cleanUrl}${sep}scope=ALL&limit=120`;
+      let json = null;
+
+      try {
+        const res = await fetch(reqUrl, {
+          method: 'GET',
+          mode: 'cors',
+          credentials: 'omit',
+          redirect: 'follow',
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        json = await res.json();
+      } catch (fetchErr) {
+        // Fallback: JSONP for Safari / ITP cross-origin redirect quirks
+        json = await new Promise((resolve, reject) => {
+          const cbName = `__frameGasCb_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+          const script = document.createElement('script');
+          const timer = setTimeout(() => {
+            cleanup();
+            reject(fetchErr);
+          }, 10000);
+
+          const cleanup = () => {
+            clearTimeout(timer);
+            delete window[cbName];
+            if (script.parentNode) script.parentNode.removeChild(script);
+          };
+
+          window[cbName] = (data) => {
+            cleanup();
+            resolve(data);
+          };
+
+          script.onerror = () => {
+            cleanup();
+            reject(fetchErr);
+          };
+          script.src = `${reqUrl}&callback=${cbName}`;
+          document.body.appendChild(script);
+        });
+      }
+
+      if (!json || !json.ok) throw new Error((json && json.error) || 'API returned error');
 
       setSummary(
         json.summary || {
