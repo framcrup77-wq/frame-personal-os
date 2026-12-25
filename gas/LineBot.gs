@@ -17,14 +17,14 @@
  */
 
 // ===================== CONFIGURATION =====================
-const MY_NAME_KEYWORDS = ['ศุภกร', 'กองสมบูรณ์', 'Supakorn'];
+const MY_NAME_KEYWORDS = ['ศุภกร', 'Supakorn'];
 
 const SHEET_NAMES = {
   TRANSACTIONS: 'Transactions',
   RULES: 'Rules',
 };
 
-const GEMINI_MODEL = 'gemini-2.5-flash';
+const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
 // Map สำหรับปุ่ม Quick Reply (ใช้ code สั้นใน postback data เพื่อป้องกันปัญหาความยาว/ภาษาไทย)
 const QUICK_REPLY_PRESETS = {
