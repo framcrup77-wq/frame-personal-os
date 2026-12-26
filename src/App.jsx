@@ -6,6 +6,7 @@ import { ExamTab } from './components/ExamTab';
 import { StackTab } from './components/StackTab';
 import { VaultTab } from './components/VaultTab';
 import { FinanceTab } from './components/FinanceTab';
+import { DataStackTab } from './components/DataStackTab';
 import { DiscoverTab } from './components/DiscoverTab';
 import { CheatSheetModal } from './components/CheatSheetModal';
 
@@ -71,6 +72,7 @@ export default function App() {
             onReviewTopic={os.reviewTopic}
             onGoStack={() => setActiveTab('stack')}
             onGoFinance={() => setActiveTab('finance')}
+            onGoDataStack={() => setActiveTab('datastack')}
             onGoVault={() => setActiveTab('vault')}
             onGoDiscoverMusic={() => handleOpenDiscover('music')}
             onGoDiscoverSkills={() => handleOpenDiscover('skills')}
@@ -112,6 +114,8 @@ export default function App() {
         )}
 
         {activeTab === 'finance' && <FinanceTab />}
+
+        {activeTab === 'datastack' && <DataStackTab />}
 
         {activeTab === 'discover' && (
           <DiscoverTab

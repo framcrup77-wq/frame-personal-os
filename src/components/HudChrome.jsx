@@ -5,6 +5,7 @@ import {
   Layers,
   Shield,
   Wallet,
+  Database,
   Compass,
   Volume2,
   VolumeX,
@@ -19,6 +20,7 @@ const FX_STORAGE_KEY = 'frame_personal_os_fx_v1';
 
 const NAV_TABS = [
   { id: 'home', label: 'หน้าหลัก', sub: 'ศูนย์กลาง 3D', icon: Home },
+  { id: 'datastack', label: 'คลังข้อมูล', sub: 'โน้ต & คลิปวิจัย', icon: Database },
   { id: 'finance', label: 'การเงิน', sub: 'สลิป & กราฟ', icon: Wallet },
   { id: 'stack', label: 'บทเรียน', sub: 'แผนผัง 6 ขั้น', icon: Layers },
   { id: 'exam', label: 'ฝึกสอบ', sub: 'บัญชีอังกฤษ', icon: FileCheck2 },

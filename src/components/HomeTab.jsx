@@ -4,6 +4,7 @@ import {
   ArrowRight,
   AlertTriangle,
   Wallet,
+  Database,
   Layers,
   FileCheck2,
   Compass,
@@ -140,6 +141,7 @@ export function HomeTab({
   onReviewTopic,
   onGoStack,
   onGoFinance,
+  onGoDataStack,
   onGoVault,
   onGoDiscoverMusic,
   onOpenCheatSheet,
@@ -198,6 +200,7 @@ export function HomeTab({
   const weakTopicTh = topWeakness ? TOPIC_THAI[topWeakness.id] || topWeakness.name : '';
 
   const sideMenuItems = [
+    { id: 'datastack', label: 'คลังข้อมูล', sub: 'โน้ตวิจัย & คลิปวิดีโอ', icon: Database, action: onGoDataStack, badge: 0 },
     { id: 'finance', label: 'การเงิน', sub: 'สลิป LINE & กราฟรับ-จ่าย', icon: Wallet, action: onGoFinance, badge: 0 },
     { id: 'stack', label: 'บทเรียน', sub: 'แผนผังบัญชี 6 ขั้น', icon: Layers, action: onGoStack, badge: dueQueue.length },
     { id: 'exam', label: 'ฝึกสอบบัญชี', sub: 'ควิซอังกฤษ + คลังข้อผิด', icon: FileCheck2, action: onStartDailyQuiz, badge: mistakeCount },

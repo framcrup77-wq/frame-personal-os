@@ -22,7 +22,10 @@ const MY_NAME_KEYWORDS = ['ศุภกร', 'ศุกกร', 'Supakorn'];
 const SHEET_NAMES = {
   TRANSACTIONS: 'Transactions',
   RULES: 'Rules',
+  DATA_STACK: 'DataStack',
 };
+
+const DATA_STACK_DRIVE_FOLDER = 'FRAME_DataStack_Videos';
 
 const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
@@ -168,6 +171,12 @@ function doPost(e) {
     }
 
     const body = JSON.parse(e.postData.contents);
+
+    // Personal OS Data Stack API (Notes, Links & Google Drive Video Clips)
+    if (body && body.source === 'web_datastack') {
+      return jsonResponse_(handleWebDataStackPost_(body));
+    }
+
     const events = body.events || [];
 
     events.forEach(function (event) {
@@ -186,12 +195,18 @@ function doPost(e) {
 }
 
 /**
- * Optional JSON API สำหรับเชื่อมต่อเว็บ Personal OS (ดึงรายการ & สรุปแยกกระเป๋า PERSONAL / CLOTHING)
- * เรียกใช้: GET <WEB_APP_URL>?scope=ALL|PERSONAL|CLOTHING&limit=100
+ * Optional JSON API สำหรับเชื่อมต่อเว็บ Personal OS
+ *  - GET <WEB_APP_URL>?scope=ALL|PERSONAL|CLOTHING&limit=100  (สลิปการเงิน)
+ *  - GET <WEB_APP_URL>?resource=datastack                     (คลังข้อมูล Data Stack + คลิปวิดีโอ)
  */
 function doGet(e) {
   const cb = (e && e.parameter && e.parameter.callback) || '';
   try {
+    const resource = String((e && e.parameter && e.parameter.resource) || '').toLowerCase();
+    if (resource === 'datastack') {
+      return jsonResponse_(getDataStackList_(), cb);
+    }
+
     const ss = getSpreadsheet_();
     const { txSheet } = ensureSheetsExist_(ss);
     const values = txSheet.getDataRange().getValues();
@@ -818,3 +833,179 @@ function jsonResponse_(obj, callback) {
   }
   return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
 }
+
+// ===================== PERSONAL DATA STACK + DRIVE VIDEO BACKEND =====================
+
+function ensureDataStackSheet_(ss) {
+  let sheet = ss.getSheetByName(SHEET_NAMES.DATA_STACK);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_NAMES.DATA_STACK);
+    sheet.appendRow([
+      'id',
+      'title',
+      'category',
+      'kind',
+      'content',
+      'tags',
+      'linkUrl',
+      'videoUrl',
+      'driveFileId',
+      'pinned',
+      'createdAt',
+      'updatedAt',
+    ]);
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function getOrCreateVideoFolder_() {
+  const folders = DriveApp.getFoldersByName(DATA_STACK_DRIVE_FOLDER);
+  if (folders.hasNext()) return folders.next();
+  return DriveApp.createFolder(DATA_STACK_DRIVE_FOLDER);
+}
+
+function uploadDataStackVideo_(base64Data, fileName, mimeType) {
+  const cleanBase64 = String(base64Data || '').replace(/^data:[^;]+;base64,/, '');
+  const bytes = Utilities.base64Decode(cleanBase64);
+  const safeName = String(fileName || 'clip_' + Date.now() + '.mp4').replace(/[^\w.\-ก-๙ ]+/g, '_');
+  const blob = Utilities.newBlob(bytes, mimeType || 'video/mp4', safeName);
+  const folder = getOrCreateVideoFolder_();
+  const file = folder.createFile(blob);
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  const fileId = file.getId();
+  return {
+    driveFileId: fileId,
+    videoUrl: 'https://drive.google.com/file/d/' + fileId + '/preview',
+    viewUrl: 'https://drive.google.com/file/d/' + fileId + '/view',
+  };
+}
+
+function getDataStackList_() {
+  const ss = getSpreadsheet_();
+  const sheet = ensureDataStackSheet_(ss);
+  const values = sheet.getDataRange().getValues();
+  if (values.length <= 1) {
+    return { ok: true, items: [] };
+  }
+
+  const headers = values[0];
+  const items = [];
+  for (let i = values.length - 1; i >= 1; i--) {
+    const row = values[i];
+    const obj = {};
+    headers.forEach(function (h, idx) {
+      obj[h] = row[idx];
+    });
+    if (!obj.id) continue;
+    obj.tags = String(obj.tags || '')
+      .split(',')
+      .map(function (t) { return t.trim(); })
+      .filter(Boolean);
+    obj.pinned = obj.pinned === true || String(obj.pinned).toUpperCase() === 'TRUE';
+    items.push(obj);
+  }
+  return { ok: true, items: items };
+}
+
+function handleWebDataStackPost_(body) {
+  const ss = getSpreadsheet_();
+  const sheet = ensureDataStackSheet_(ss);
+  const action = String(body.action || 'save').toLowerCase();
+  const nowIso = new Date().toISOString();
+
+  if (action === 'delete') {
+    const targetId = String(body.id || '').trim();
+    if (!targetId) return { ok: false, error: 'Missing id' };
+    const values = sheet.getDataRange().getValues();
+    for (let i = 1; i < values.length; i++) {
+      if (String(values[i][0]) === targetId) {
+        const driveId = String(values[i][8] || '').trim();
+        if (driveId) {
+          try {
+            DriveApp.getFileById(driveId).setTrashed(true);
+          } catch (e) {
+            // ignore if already deleted
+          }
+        }
+        sheet.deleteRow(i + 1);
+        return { ok: true, deletedId: targetId };
+      }
+    }
+    return { ok: true, deletedId: targetId };
+  }
+
+  // Upsert (save / update)
+  const item = body.item || {};
+  const id = String(item.id || ('ds_' + Date.now())).trim();
+  let videoUrl = String(item.videoUrl || '').trim();
+  let linkUrl = String(item.linkUrl || '').trim();
+  let driveFileId = String(item.driveFileId || '').trim();
+
+  if (body.videoBase64) {
+    const uploaded = uploadDataStackVideo_(body.videoBase64, body.videoFileName, body.videoMimeType);
+    driveFileId = uploaded.driveFileId;
+    videoUrl = uploaded.videoUrl;
+    if (!linkUrl) linkUrl = uploaded.viewUrl;
+  }
+
+  const tagsStr = Array.isArray(item.tags) ? item.tags.join(', ') : String(item.tags || '');
+  const rowData = [
+    id,
+    String(item.title || 'ไม่มีชื่อเรื่อง').trim(),
+    String(item.category || 'งานวิจัย').trim(),
+    String(item.kind || (videoUrl ? 'video' : 'note')).trim(),
+    String(item.content || '').trim(),
+    tagsStr,
+    linkUrl,
+    videoUrl,
+    driveFileId,
+    Boolean(item.pinned),
+    String(item.createdAt || nowIso),
+    nowIso,
+  ];
+
+  const values = sheet.getDataRange().getValues();
+  for (let i = 1; i < values.length; i++) {
+    if (String(values[i][0]) === id) {
+      sheet.getRange(i + 1, 1, 1, rowData.length).setValues([rowData]);
+      return {
+        ok: true,
+        item: {
+          id: id,
+          title: rowData[1],
+          category: rowData[2],
+          kind: rowData[3],
+          content: rowData[4],
+          tags: tagsStr ? tagsStr.split(',').map(function (t) { return t.trim(); }).filter(Boolean) : [],
+          linkUrl: linkUrl,
+          videoUrl: videoUrl,
+          driveFileId: driveFileId,
+          pinned: Boolean(item.pinned),
+          createdAt: rowData[10],
+          updatedAt: rowData[11],
+        },
+      };
+    }
+  }
+
+  sheet.appendRow(rowData);
+  return {
+    ok: true,
+    item: {
+      id: id,
+      title: rowData[1],
+      category: rowData[2],
+      kind: rowData[3],
+      content: rowData[4],
+      tags: tagsStr ? tagsStr.split(',').map(function (t) { return t.trim(); }).filter(Boolean) : [],
+      linkUrl: linkUrl,
+      videoUrl: videoUrl,
+      driveFileId: driveFileId,
+      pinned: Boolean(item.pinned),
+      createdAt: rowData[10],
+      updatedAt: rowData[11],
+    },
+  };
+}
+
