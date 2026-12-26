@@ -22,8 +22,7 @@ const NAV_TABS = [
   { id: 'home', label: 'หน้าหลัก', sub: 'ศูนย์กลาง 3D', icon: Home },
   { id: 'datastack', label: 'คลังข้อมูล', sub: 'โน้ต & คลิปวิจัย', icon: Database },
   { id: 'finance', label: 'การเงิน', sub: 'สลิป & กราฟ', icon: Wallet },
-  { id: 'stack', label: 'บทเรียน', sub: 'แผนผัง 6 ขั้น', icon: Layers },
-  { id: 'exam', label: 'ฝึกสอบ', sub: 'บัญชีอังกฤษ', icon: FileCheck2 },
+  { id: 'accounting', label: 'บัญชี', sub: 'บทเรียน · ฝึกสอบ · สูตร', icon: Layers },
   { id: 'discover', label: 'ค้นพบ', sub: 'เพลง & สกิล', icon: Compass },
 ];
 
@@ -60,6 +59,7 @@ function MobileTabItem({ tab, active, badgeCount, onSelect }) {
 
 export function HudChrome({
   activeTab,
+  isExamMode = false,
   onTabChange,
   streak,
   sfxEnabled,
@@ -108,13 +108,15 @@ export function HudChrome({
     hour12: false,
   });
 
+  const accountingBadge = (dueCount || 0) + (mistakeCount || 0);
+
   return (
     <div
-      data-hud-mode={activeTab === 'exam' ? 'exam' : 'default'}
+      data-hud-mode={isExamMode ? 'exam' : 'default'}
       className="cockpit-backdrop min-h-screen flex flex-col relative"
     >
       {/* Subtle Black Clover Anti-Magic Ember & Constellation Layer */}
-      <CyberFXLayer enabled={fxEnabled} examMode={activeTab === 'exam'} />
+      <CyberFXLayer enabled={fxEnabled} examMode={isExamMode} />
 
       {/* Mobile & iPad Portrait Slim Top Bar (borderless on Home, glass pill on inner tabs) */}
       <div className="lg:hidden sticky top-0 z-30 px-3 sm:px-5 pt-3 pb-1">
@@ -157,18 +159,6 @@ export function HudChrome({
               ) : (
                 <VolumeX className="w-4 h-4 text-slate-400" strokeWidth={1.8} />
               )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                sfx.lock();
-                onOpenCheatSheet();
-              }}
-              className="min-h-[36px] flex items-center gap-1.5 px-2.5 py-1 text-amber-200 text-xs font-semibold whitespace-nowrap"
-            >
-              <BookOpen className="w-3.5 h-3.5" strokeWidth={1.8} />
-              <span>สูตรบัญชี</span>
             </button>
 
             <button
@@ -280,7 +270,7 @@ export function HudChrome({
                 {NAV_TABS.map((t) => {
                   const Icon = t.icon;
                   const active = activeTab === t.id;
-                  const badge = t.id === 'exam' ? mistakeCount : t.id === 'stack' ? dueCount : 0;
+                  const badge = t.id === 'accounting' ? accountingBadge : 0;
 
                   return (
                     <button
@@ -348,19 +338,6 @@ export function HudChrome({
 
             {/* Sidebar Utility Footer */}
             <div className="space-y-2.5 pt-3 border-t border-white/10">
-              <button
-                type="button"
-                onMouseEnter={() => sfx.hover()}
-                onClick={() => {
-                  sfx.lock();
-                  onOpenCheatSheet();
-                }}
-                className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-amber-400/15 hover:bg-amber-400/22 border border-amber-300/40 text-amber-200 hover:text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
-              >
-                <BookOpen className="w-4 h-4" strokeWidth={1.8} />
-                <span>เปิดสูตรบัญชี</span>
-              </button>
-
               <div className="flex items-center justify-between gap-1.5">
                 <div className="flex-1 min-h-[36px] flex items-center justify-center gap-1 px-2 py-1 rounded-xl bg-amber-400/10 border border-amber-400/25 text-amber-200 text-xs font-semibold">
                   <Flame className="w-3.5 h-3.5 text-rose-400" strokeWidth={1.8} />
@@ -422,7 +399,7 @@ export function HudChrome({
             key={tab.id}
             tab={tab}
             active={activeTab === tab.id}
-            badgeCount={tab.id === 'exam' ? mistakeCount : tab.id === 'stack' ? dueCount : 0}
+            badgeCount={tab.id === 'accounting' ? accountingBadge : 0}
             onSelect={onTabChange}
           />
         ))}

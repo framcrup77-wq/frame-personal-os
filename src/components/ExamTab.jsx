@@ -23,6 +23,9 @@ const SUB_MODES = [
 
 export function ExamTab({
   initialSubMode = 'daily',
+  controlledSubMode = null,
+  onSubModeChange,
+  hideSubModeTabs = false,
   autoStartMode = null,
   onClearAutoStart,
   quizBank,
@@ -36,7 +39,12 @@ export function ExamTab({
   onImportQuestionsJSON,
   onMarkFlashcard,
 }) {
-  const [subMode, setSubMode] = useState(initialSubMode);
+  const [internalSubMode, setInternalSubMode] = useState(initialSubMode);
+  const subMode = controlledSubMode || internalSubMode;
+  const setSubMode = (next) => {
+    setInternalSubMode(next);
+    onSubModeChange?.(next);
+  };
   const [session, setSession] = useState(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [addTab, setAddTab] = useState('single');
@@ -248,33 +256,47 @@ export function ExamTab({
 
   return (
     <div className="space-y-4 hud-wipe">
-      {/* Top Sub-Mode Mechanical Switcher */}
-      <div className="hud-panel hud-brackets px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5">
-          <span className="hidden sm:inline font-mono text-[10px] tracking-widest hud-text mr-2">SYS_02 // EXAM</span>
-          {SUB_MODES.map(m => (
-            <button
-              key={m.id}
-              type="button"
-              onMouseEnter={() => sfx.hover()}
-              onClick={() => {
-                sfx.lock();
-                setSubMode(m.id);
-              }}
-              className={`px-3 py-1.5 font-mono text-[11px] tracking-widest uppercase border transition-colors duration-150 ${
-                subMode === m.id ? 'hud-btn-solid' : 'border-white/10 bg-white/[0.03] text-zinc-400 hover:text-white'
-              }`}
-            >
-              [{m.label}]
-            </button>
-          ))}
-        </div>
+      {/* Top Sub-Mode Mechanical Switcher (or slim Add/Import bar when hosted inside AccountingHubTab) */}
+      {!hideSubModeTabs ? (
+        <div className="hud-panel hud-brackets px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-1.5">
+            <span className="hidden sm:inline font-mono text-[10px] tracking-widest hud-text mr-2">SYS_02 // EXAM</span>
+            {SUB_MODES.map(m => (
+              <button
+                key={m.id}
+                type="button"
+                onMouseEnter={() => sfx.hover()}
+                onClick={() => {
+                  sfx.lock();
+                  setSubMode(m.id);
+                }}
+                className={`px-3 py-1.5 font-mono text-[11px] tracking-widest uppercase border transition-colors duration-150 ${
+                  subMode === m.id ? 'hud-btn-solid' : 'border-white/10 bg-white/[0.03] text-zinc-400 hover:text-white'
+                }`}
+              >
+                [{m.label}]
+              </button>
+            ))}
+          </div>
 
-        <HudButton variant="ghost" onClick={() => setShowAddModal(true)} className="px-3 py-1.5">
-          <Plus className="w-3.5 h-3.5" strokeWidth={1.5} />
-          <span>ADD / IMPORT JSON</span>
-        </HudButton>
-      </div>
+          <HudButton variant="ghost" onClick={() => setShowAddModal(true)} className="px-3 py-1.5">
+            <Plus className="w-3.5 h-3.5" strokeWidth={1.5} />
+            <span>ADD / IMPORT JSON</span>
+          </HudButton>
+        </div>
+      ) : (
+        subMode === 'daily' && !session && (
+          <div className="flex items-center justify-between gap-2 px-1">
+            <span className="text-xs text-slate-400">
+              คลังข้อสอบบัญชีภาษาอังกฤษ <span className="font-mono text-amber-200 font-semibold">{quizBank.length} ข้อ</span> · สุ่มเน้นจุดอ่อนอัตโนมัติ
+            </span>
+            <HudButton variant="ghost" onClick={() => setShowAddModal(true)} className="px-3 py-1.5">
+              <Plus className="w-3.5 h-3.5" strokeWidth={1.5} />
+              <span>เพิ่มข้อสอบ / JSON</span>
+            </HudButton>
+          </div>
+        )
+      )}
 
       {/* ================= SUB-MODE 1: DAILY 10 ================= */}
       {subMode === 'daily' && (

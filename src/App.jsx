@@ -2,8 +2,7 @@ import React, { useState } from 'react';
 import { useFrameOS } from './hooks/useFrameOS';
 import { HudChrome } from './components/HudChrome';
 import { HomeTab } from './components/HomeTab';
-import { ExamTab } from './components/ExamTab';
-import { StackTab } from './components/StackTab';
+import { AccountingHubTab } from './components/AccountingHubTab';
 import { VaultTab } from './components/VaultTab';
 import { FinanceTab } from './components/FinanceTab';
 import { DataStackTab } from './components/DataStackTab';
@@ -13,28 +12,38 @@ import { CheatSheetModal } from './components/CheatSheetModal';
 export default function App() {
   const os = useFrameOS();
   const [activeTab, setActiveTab] = useState('home');
+  const [accountingSection, setAccountingSection] = useState('lessons');
   const [examAutoStart, setExamAutoStart] = useState(null);
   const [discoverSubTab, setDiscoverSubTab] = useState('music');
   const [cheatOpen, setCheatOpen] = useState(false);
 
+  const handleOpenAccounting = (section = 'lessons') => {
+    setAccountingSection(section);
+    setActiveTab('accounting');
+  };
+
   const handleStartDailyQuiz = () => {
+    setAccountingSection('daily');
     setExamAutoStart('daily');
-    setActiveTab('exam');
+    setActiveTab('accounting');
   };
 
   const handleRetryMistakes = () => {
+    setAccountingSection('daily');
     setExamAutoStart('retry');
-    setActiveTab('exam');
+    setActiveTab('accounting');
   };
 
   const handleStartFlashcards = () => {
+    setAccountingSection('flashcards');
     setExamAutoStart('flashcards');
-    setActiveTab('exam');
+    setActiveTab('accounting');
   };
 
   const handleStartTopicQuiz = (topicId) => {
+    setAccountingSection('daily');
     setExamAutoStart(`topic:${topicId}`);
-    setActiveTab('exam');
+    setActiveTab('accounting');
   };
 
   const handleOpenDiscover = (sub = 'music') => {
@@ -42,10 +51,13 @@ export default function App() {
     setActiveTab('discover');
   };
 
+  const isExamMode = activeTab === 'accounting' && accountingSection !== 'lessons';
+
   return (
     <>
       <HudChrome
         activeTab={activeTab}
+        isExamMode={isExamMode}
         onTabChange={setActiveTab}
         streak={os.state.profile.streak}
         sfxEnabled={os.state.sfxEnabled}
@@ -70,7 +82,8 @@ export default function App() {
             onRetryMistakes={handleRetryMistakes}
             onStartFlashcards={handleStartFlashcards}
             onReviewTopic={os.reviewTopic}
-            onGoStack={() => setActiveTab('stack')}
+            onGoAccounting={() => handleOpenAccounting('lessons')}
+            onGoStack={() => handleOpenAccounting('lessons')}
             onGoFinance={() => setActiveTab('finance')}
             onGoDataStack={() => setActiveTab('datastack')}
             onGoVault={() => setActiveTab('vault')}
@@ -80,12 +93,26 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'exam' && (
-          <ExamTab
+        {activeTab === 'accounting' && (
+          <AccountingHubTab
+            section={accountingSection}
+            onSectionChange={setAccountingSection}
             autoStartMode={examAutoStart}
             onClearAutoStart={() => setExamAutoStart(null)}
-            quizBank={os.state.quizBank}
+            onOpenCheatSheet={() => setCheatOpen(true)}
+            skills={os.state.skills}
+            activityLog={os.state.activityLog}
+            learningTopics={os.state.learningTopics}
             weaknessRanking={os.weaknessRanking}
+            dueCount={os.dueQueue.length}
+            onReviewTopic={os.reviewTopic}
+            onUpdateTopic={os.updateTopic}
+            onMarkVideoWatched={os.markTopicVideoWatched}
+            onAddTopic={os.addLearningTopic}
+            onDeleteTopic={os.deleteLearningTopic}
+            onOpenRecommendedSkills={() => handleOpenDiscover('skills')}
+            onStartTopicQuiz={handleStartTopicQuiz}
+            quizBank={os.state.quizBank}
             mistakeBank={os.state.mistakeBank}
             flashcards={os.state.flashcards}
             flashcardProgress={os.state.flashcardProgress}
@@ -94,22 +121,6 @@ export default function App() {
             onAddCustomQuestion={os.addCustomQuestion}
             onImportQuestionsJSON={os.importQuestionsJSON}
             onMarkFlashcard={os.markFlashcard}
-          />
-        )}
-
-        {activeTab === 'stack' && (
-          <StackTab
-            skills={os.state.skills}
-            activityLog={os.state.activityLog}
-            learningTopics={os.state.learningTopics}
-            weaknessRanking={os.weaknessRanking}
-            onReviewTopic={os.reviewTopic}
-            onUpdateTopic={os.updateTopic}
-            onMarkVideoWatched={os.markTopicVideoWatched}
-            onAddTopic={os.addLearningTopic}
-            onDeleteTopic={os.deleteLearningTopic}
-            onOpenRecommendedSkills={() => handleOpenDiscover('skills')}
-            onStartTopicQuiz={handleStartTopicQuiz}
           />
         )}
 
@@ -122,7 +133,7 @@ export default function App() {
             initialSubTab={discoverSubTab}
             learningTopics={os.state.learningTopics}
             onAddRecommendedSkill={os.addLearningTopic}
-            onGoStack={() => setActiveTab('stack')}
+            onGoStack={() => handleOpenAccounting('lessons')}
           />
         )}
 
