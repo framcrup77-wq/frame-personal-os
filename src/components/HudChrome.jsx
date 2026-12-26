@@ -114,23 +114,31 @@ export function HudChrome({
       {/* Subtle Black Clover Anti-Magic Ember & Constellation Layer */}
       <CyberFXLayer enabled={fxEnabled} examMode={activeTab === 'exam'} />
 
-      {/* Mobile & iPad Portrait Slim Top Bar (hidden on lg+ where Left Sidebar handles navigation) */}
+      {/* Mobile & iPad Portrait Slim Top Bar (borderless on Home, glass pill on inner tabs) */}
       <div className="lg:hidden sticky top-0 z-30 px-3 sm:px-5 pt-3 pb-1">
-        <header className="max-w-5xl mx-auto glass-topbar px-3 sm:px-4 min-h-[50px] py-1.5 flex items-center justify-between gap-2">
+        <header
+          className={`max-w-5xl mx-auto px-2 sm:px-3 min-h-[48px] py-1.5 flex items-center justify-between gap-2 ${
+            activeTab === 'home' ? '' : 'glass-topbar'
+          }`}
+        >
           <button
             type="button"
             onClick={() => {
               sfx.click();
               onTabChange('home');
             }}
-            className="min-h-[36px] flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/45 text-rose-100 text-xs font-bold shrink-0 whitespace-nowrap"
+            className={`min-h-[36px] flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-bold shrink-0 whitespace-nowrap ${
+              activeTab === 'home'
+                ? 'text-rose-100'
+                : 'bg-rose-500/20 border border-rose-400/45 text-rose-100'
+            }`}
           >
             <Sparkles className="w-3.5 h-3.5 text-[#f3cf7a]" strokeWidth={1.8} />
             <span>FRAME // CLOVER</span>
           </button>
 
-          <div className="flex items-center gap-1.5 shrink-0">
-            <div className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-amber-400/12 border border-amber-400/30 text-amber-200 text-xs font-semibold whitespace-nowrap">
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="hidden sm:flex items-center gap-1 text-amber-200 text-xs font-semibold whitespace-nowrap">
               <Flame className="w-3.5 h-3.5 text-rose-400" strokeWidth={1.8} />
               <span>{streak} วัน</span>
             </div>
@@ -140,7 +148,7 @@ export function HudChrome({
               onClick={onToggleSfx}
               aria-pressed={sfxEnabled}
               aria-label={sfxEnabled ? 'ปิดเสียงปุ่มกด' : 'เปิดเสียงปุ่มกด'}
-              className="min-h-[36px] min-w-[36px] flex items-center justify-center px-2 py-1 rounded-full bg-white/[0.06] border border-white/10 text-slate-200"
+              className="min-h-[36px] min-w-[36px] flex items-center justify-center px-2 py-1 text-slate-200"
             >
               {sfxEnabled ? (
                 <Volume2 className="w-4 h-4 hud-text" strokeWidth={1.8} />
@@ -155,7 +163,7 @@ export function HudChrome({
                 sfx.lock();
                 onOpenCheatSheet();
               }}
-              className="min-h-[36px] flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/18 border border-amber-300/40 text-amber-200 text-xs font-semibold whitespace-nowrap"
+              className="min-h-[36px] flex items-center gap-1.5 px-2.5 py-1 text-amber-200 text-xs font-semibold whitespace-nowrap"
             >
               <BookOpen className="w-3.5 h-3.5" strokeWidth={1.8} />
               <span>สูตรบัญชี</span>
@@ -169,10 +177,8 @@ export function HudChrome({
                 sfx.click();
                 onTabChange('vault');
               }}
-              className={`min-h-[36px] flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-semibold whitespace-nowrap ${
-                activeTab === 'vault'
-                  ? 'bg-rose-500/22 border-rose-400/50 text-white'
-                  : 'bg-white/[0.06] border-white/12 text-slate-200'
+              className={`min-h-[36px] flex items-center gap-1.5 px-2 py-1 text-xs font-semibold whitespace-nowrap ${
+                activeTab === 'vault' ? 'text-white' : 'text-slate-200'
               }`}
             >
               <Shield className="w-3.5 h-3.5" strokeWidth={1.8} />
