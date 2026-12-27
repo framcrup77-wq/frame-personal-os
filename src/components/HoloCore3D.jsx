@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { buildAnimeAstaCharacter } from './AnimeAstaModel';
 
 /**
  * Helper: Build a procedurally sculpted 3D Anti-Magic Greatsword (Demon-Slayer style)
@@ -341,11 +340,8 @@ export function HoloCore3D({
       obj.traverse((child) => {
         if (child.geometry) child.geometry.dispose();
         if (child.material) {
-          const mats = Array.isArray(child.material) ? child.material : [child.material];
-          mats.forEach((m) => {
-            if (m.uniforms?.uMap?.value?.dispose) m.uniforms.uMap.value.dispose();
-            m.dispose();
-          });
+          if (Array.isArray(child.material)) child.material.forEach((m) => m.dispose());
+          else child.material.dispose();
         }
       });
     };
@@ -358,12 +354,7 @@ export function HoloCore3D({
       }
       activeRefs = {};
 
-      if (type === 'asta') {
-        const constructed = buildAnimeAstaCharacter();
-        modelSlot.add(constructed.group);
-        rootGroup.rotation.set(0.02, -0.08, 0);
-        activeRefs = { type: 'asta', ...constructed };
-      } else if (type === 'magic') {
+      if (type === 'magic') {
         const constructed = buildArcaneMagicConstruct();
         modelSlot.add(constructed.group);
         activeRefs = { type: 'magic', ...constructed };
@@ -641,30 +632,14 @@ export function HoloCore3D({
       const speedMult = 0.85 + masteryFactor * 0.4 + boost * 4.5;
 
       if (!dragging) {
-        if (activeRefs.type === 'asta') {
-          // Keep Asta heroically facing the user with gentle breathing sway (while preserving 360° drag inertia!)
-          if (Math.abs(velY) > 0.001 || Math.abs(velX) > 0.001) {
-            rootGroup.rotation.y += velY;
-            rootGroup.rotation.x = Math.max(-0.75, Math.min(0.75, rootGroup.rotation.x + velX));
-          } else {
-            rootGroup.rotation.y += Math.sin(t * 0.65) * 0.0009;
-          }
-        } else {
-          rootGroup.rotation.y += 0.0044 * speedMult + velY;
-          rootGroup.rotation.x += velX;
-        }
+        rootGroup.rotation.y += 0.0044 * speedMult + velY;
+        rootGroup.rotation.x += velX;
         velX *= 0.91;
         velY *= 0.91;
       }
 
-      if (activeRefs.type === 'asta') {
-        modelSlot.position.y = Math.sin(t * 1.8) * 0.07;
-        modelSlot.position.z = Math.sin(t * 1.2) * 0.08 + boost * 0.32;
-        activeRefs.update?.(t, dt, boost);
-      } else {
-        modelSlot.position.y = Math.sin(t * 2.0) * 0.16;
-        modelSlot.position.z = Math.sin(t * 1.4) * 0.24 + boost * 0.48;
-      }
+      modelSlot.position.y = Math.sin(t * 2.0) * 0.16;
+      modelSlot.position.z = Math.sin(t * 1.4) * 0.24 + boost * 0.48;
 
       if (activeRefs.type === 'magic') {
         activeRefs.sealGroup.rotation.z -= dt * (0.45 + boost * 3.0);
@@ -680,13 +655,6 @@ export function HoloCore3D({
         });
       }
 
-      const isAsta = activeRefs.type === 'asta';
-      const targetRingY = isAsta ? -0.58 : 0;
-      const targetRingScale = isAsta ? 1.16 : 1.0;
-      ring1.position.y += (targetRingY - ring1.position.y) * 0.1;
-      ring2.position.y += (targetRingY - ring2.position.y) * 0.1;
-      ring1.scale.setScalar(ring1.scale.x + (targetRingScale - ring1.scale.x) * 0.1);
-      ring2.scale.setScalar(ring2.scale.x + (targetRingScale - ring2.scale.x) * 0.1);
       ring1Mat.emissiveIntensity = 0.45 + masteryFactor * 0.85 + boost * 1.25;
       ring2Mat.emissiveIntensity = 0.5 + dailyFactor * 0.95 + boost * 1.35;
       ring1.rotation.z += dt * 0.52 * speedMult;

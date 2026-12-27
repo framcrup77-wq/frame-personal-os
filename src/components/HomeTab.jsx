@@ -28,10 +28,9 @@ const BC_WALLPAPERS = [
 ];
 
 const CORE_FORMS = [
-  { id: 'asta', label: 'แอสต้า 3D', short: 'แอสต้า' },
-  { id: 'sword', label: 'ดาบแอนตี้เมจิก', short: 'ดาบ' },
-  { id: 'magic', label: 'พลังเวทกรีมัวร์', short: 'พลังเวท' },
-  { id: 'twinblade', label: 'ดาบคู่เดวิล', short: 'ดาบคู่' },
+  { id: 'sword', label: 'ดาบแอนตี้เมจิก' },
+  { id: 'magic', label: 'พลังเวทกรีมัวร์' },
+  { id: 'twinblade', label: 'ดาบคู่เดวิล' },
 ];
 
 const TOPIC_THAI = {
@@ -152,7 +151,7 @@ export function HomeTab({
   const dailySolved = profile.dailyQuizCountToday || 0;
   const masteryPct = overallAccuracy.attempted > 0 ? overallAccuracy.percent : 0;
 
-  const [coreForm, setCoreForm] = useState('asta');
+  const [coreForm, setCoreForm] = useState('sword');
   const [overdriveSignal, setOverdriveSignal] = useState(0);
   const [overdriveActive, setOverdriveActive] = useState(false);
 
@@ -207,7 +206,7 @@ export function HomeTab({
     {
       id: 'accounting',
       label: 'บัญชี',
-      sub: 'บทเรียน · ฝึกสอบ · สูตรบัญชี',
+      sub: 'บทเรียน 6 ขั้น · ฝึกสอบ · สูตรบัญชี',
       icon: Layers,
       action: onGoAccounting || onGoStack,
       badge: dueQueue.length + mistakeCount,
@@ -441,9 +440,9 @@ export function HomeTab({
         </div>
 
         {/* BOTTOM CENTER CONTROLS: Borderless Floating 3D Mode Tabs + Primary Daily Quiz CTA */}
-        <div className="pointer-events-auto pt-2 pb-2 flex flex-col items-center gap-2.5 sm:gap-3">
+        <div className="pointer-events-auto pt-3 pb-2 flex flex-col items-center gap-3">
           {/* Clean Borderless Text Mode Switcher (Glowing Underline Only — Zero Box!) */}
-          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6">
+          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
             {CORE_FORMS.map((f) => {
               const active = coreForm === f.id;
               return (
@@ -454,12 +453,11 @@ export function HomeTab({
                     sfx.lock();
                     setCoreForm(f.id);
                   }}
-                  className={`cursor-pointer relative pb-1.5 text-xs sm:text-sm font-semibold transition-colors ${
+                  className={`relative pb-1.5 text-xs sm:text-sm font-semibold transition-colors ${
                     active ? 'text-white' : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >
-                  <span className="sm:hidden">{f.short}</span>
-                  <span className="hidden sm:inline">{f.label}</span>
+                  <span>{f.label}</span>
                   {active && (
                     <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-gradient-to-r from-[#ff2e4c] to-[#e8be5a]" />
                   )}
@@ -470,7 +468,7 @@ export function HomeTab({
             <button
               type="button"
               onClick={triggerDevilUnion}
-              className={`cursor-pointer pb-1.5 text-xs sm:text-sm font-bold inline-flex items-center gap-1 transition-colors ${
+              className={`pb-1.5 text-xs sm:text-sm font-bold inline-flex items-center gap-1 transition-colors ${
                 overdriveActive ? 'text-amber-300' : 'text-rose-400 hover:text-rose-200'
               }`}
             >
