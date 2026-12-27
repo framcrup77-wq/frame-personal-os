@@ -4,11 +4,14 @@ import {
   CategoryScale,
   LinearScale,
   BarElement,
+  PointElement,
+  LineElement,
+  Filler,
   ArcElement,
   Tooltip,
   Legend,
 } from 'chart.js';
-import { Bar, Doughnut } from 'react-chartjs-2';
+import { Bar, Line, Doughnut } from 'react-chartjs-2';
 import {
   RefreshCw,
   Link2,
@@ -21,13 +24,30 @@ import {
   ShoppingBag,
   PieChart,
   BarChart3,
+  Activity,
   Eye,
+  Search,
+  Download,
+  ArrowUpRight,
+  ArrowDownLeft,
+  Sparkles,
+  X,
 } from 'lucide-react';
 import { HudButton, SegmentedMeter } from './HudPrimitives';
 import { toISODate, addDays } from '../utils/accounting';
 import { sfx } from '../utils/sfx';
 
-ChartJS.register(CategoryScale, LinearScale, BarElement, ArcElement, Tooltip, Legend);
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  PointElement,
+  LineElement,
+  Filler,
+  ArcElement,
+  Tooltip,
+  Legend
+);
 
 const GAS_URL_STORAGE_KEY = 'frame_personal_os_gas_url';
 
@@ -35,9 +55,9 @@ const CHART_PALETTE = [
   '#ff2e4c', // Anti-Magic Crimson
   '#e8be5a', // Antique Gold
   '#f59e0b', // Amber Flame
-  '#94a3b8', // Steel Silver
+  '#2ee59d', // Emerald Verified
   '#fb7185', // Rose Ember
-  '#b45309', // Burnished Bronze
+  '#94a3b8', // Steel Silver
 ];
 
 function formatBaht(n) {
@@ -60,6 +80,12 @@ function shortDateLabel(dateStr) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return s || '-';
   const [, m, d] = s.split('-');
   return `${Number(d)}/${Number(m)}`;
+}
+
+function handleSpotlightMove(e) {
+  const rect = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+  e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
 }
 
 /**
@@ -100,31 +126,65 @@ function buildSampleFinanceData() {
   return { summary, transactions: txs };
 }
 
-function WalletCard({ icon: Icon, badge, title, data }) {
+function WalletCard({
+  icon: Icon,
+  badge,
+  title,
+  ratioLabel,
+  data,
+  active,
+  onSelect,
+  staggerIdx = 0,
+}) {
   const income = Number(data?.income || 0);
   const expense = Number(data?.expense || 0);
   const net = income - expense;
   const totalFlow = income + expense;
   const incomeRatio = totalFlow > 0 ? Math.round((income / totalFlow) * 100) : 0;
+  const marginPct = income > 0 ? Math.round((net / income) * 100) : 0;
 
   return (
-    <section className="hud-panel p-4 sm:p-5 space-y-3.5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-amber-400/12 border border-amber-300/35 flex items-center justify-center text-amber-200 shrink-0">
-            <Icon className="w-5 h-5" strokeWidth={1.7} />
+    <button
+      type="button"
+      style={{ '--stagger-idx': staggerIdx }}
+      onMouseMove={handleSpotlightMove}
+      onClick={() => {
+        sfx.lock();
+        onSelect?.();
+      }}
+      className={`stagger-card cyber-spotlight arcane-corners cursor-pointer w-full text-left hud-panel p-4 sm:p-5 space-y-3.5 transition-all duration-200 hover:-translate-y-0.5 ${
+        active ? 'border-amber-300/70 bg-amber-950/15' : ''
+      }`}
+    >
+      <div className="relative z-10 flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div
+            className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 transition-colors ${
+              active
+                ? 'bg-gradient-to-br from-[#be123c] to-[#d97706] border-amber-300/60 text-white'
+                : 'bg-amber-400/12 border-amber-300/35 text-amber-200'
+            }`}
+          >
+            <Icon className="w-5 h-5" strokeWidth={1.8} />
           </div>
           <div className="min-w-0">
-            <div className="text-[11px] font-mono text-slate-400 truncate">{badge}</div>
-            <h3 className="text-sm font-bold text-white truncate">{title}</h3>
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] font-mono text-slate-400 truncate">{badge}</span>
+              {active && (
+                <span className="px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-300/45 font-mono text-[10px] text-amber-200 font-bold">
+                  กำลังกรอง
+                </span>
+              )}
+            </div>
+            <h3 className="text-sm sm:text-base font-bold text-white truncate mt-0.5">{title}</h3>
           </div>
         </div>
 
         <div className="text-right shrink-0">
           <div className="text-[11px] text-slate-400 whitespace-nowrap">คงเหลือสุทธิ</div>
           <div
-            className={`font-mono text-base sm:text-xl font-bold tabular-nums whitespace-nowrap ${
-              net >= 0 ? 'text-amber-300' : 'text-rose-400'
+            className={`font-mono text-lg sm:text-xl font-bold tabular-nums whitespace-nowrap ${
+              net >= 0 ? 'text-[#e8be5a]' : 'text-[#ff2e4c]'
             }`}
           >
             {net >= 0 ? '+' : '-'}฿{formatBaht(Math.abs(net))}
@@ -132,29 +192,35 @@ function WalletCard({ icon: Icon, badge, title, data }) {
         </div>
       </div>
 
-      <SegmentedMeter
-        percent={incomeRatio}
-        segments={16}
-        tone={net >= 0 ? 'gold' : 'crimson'}
-      />
+      {/* Ratio Bar + Margin Pill */}
+      <div className="relative z-10 space-y-1.5">
+        <div className="flex items-center justify-between text-[11px] font-mono">
+          <span className="text-slate-400">สัดส่วนรายรับต่อยอดหมุนเวียน</span>
+          <span className={marginPct >= 0 ? 'text-emerald-300 font-bold' : 'text-rose-300 font-bold'}>
+            {ratioLabel} {marginPct >= 0 ? '+' : ''}
+            {marginPct}%
+          </span>
+        </div>
+        <SegmentedMeter percent={incomeRatio} segments={18} tone={net >= 0 ? 'gold' : 'crimson'} />
+      </div>
 
-      <div className="grid grid-cols-2 gap-2.5 pt-0.5 font-mono text-xs">
-        <div className="px-3 py-2 rounded-xl border border-amber-300/20 bg-amber-400/[0.06] flex flex-col xl:flex-row xl:items-center xl:justify-between gap-0.5">
+      <div className="relative z-10 grid grid-cols-2 gap-2.5 pt-0.5 font-mono text-xs">
+        <div className="px-3 py-2.5 rounded-xl border border-amber-300/25 bg-black/40 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-0.5">
           <span className="font-sans text-slate-300 inline-flex items-center gap-1 whitespace-nowrap">
-            <TrendingUp className="w-3.5 h-3.5 text-amber-300 shrink-0" strokeWidth={1.8} />
+            <TrendingUp className="w-3.5 h-3.5 text-[#e8be5a] shrink-0" strokeWidth={1.8} />
             <span>รายรับ</span>
           </span>
           <span className="text-amber-200 font-bold tabular-nums whitespace-nowrap">+฿{formatBaht(income)}</span>
         </div>
-        <div className="px-3 py-2 rounded-xl border border-rose-500/25 bg-rose-500/[0.07] flex flex-col xl:flex-row xl:items-center xl:justify-between gap-0.5">
+        <div className="px-3 py-2.5 rounded-xl border border-rose-500/30 bg-rose-950/20 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-0.5">
           <span className="font-sans text-slate-300 inline-flex items-center gap-1 whitespace-nowrap">
-            <TrendingDown className="w-3.5 h-3.5 text-rose-400 shrink-0" strokeWidth={1.8} />
+            <TrendingDown className="w-3.5 h-3.5 text-[#ff2e4c] shrink-0" strokeWidth={1.8} />
             <span>รายจ่าย</span>
           </span>
           <span className="text-rose-300 font-bold tabular-nums whitespace-nowrap">-฿{formatBaht(expense)}</span>
         </div>
       </div>
-    </section>
+    </button>
   );
 }
 
@@ -173,6 +239,9 @@ export function FinanceTab() {
   const [error, setError] = useState('');
   const [lastSync, setLastSync] = useState('');
   const [scopeFilter, setScopeFilter] = useState('ALL');
+  const [typeFilter, setTypeFilter] = useState('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [cashflowView, setCashflowView] = useState('bar'); // 'bar' | 'trend'
   const [breakdownType, setBreakdownType] = useState('EXPENSE');
   const [summary, setSummary] = useState({
     PERSONAL: { income: 0, expense: 0, net: 0 },
@@ -283,7 +352,27 @@ export function FinanceTab() {
   const activeSummary = isUsingSample ? sampleData.summary : summary;
   const activeTransactions = isUsingSample ? sampleData.transactions : transactions;
 
-  const filteredTx = useMemo(() => {
+  // Combined KPI Telemetry across both wallets
+  const combinedKPI = useMemo(() => {
+    const pInc = Number(activeSummary.PERSONAL?.income || 0);
+    const pExp = Number(activeSummary.PERSONAL?.expense || 0);
+    const cInc = Number(activeSummary.CLOTHING?.income || 0);
+    const cExp = Number(activeSummary.CLOTHING?.expense || 0);
+    const totalIncome = pInc + cInc;
+    const totalExpense = pExp + cExp;
+    const totalNet = totalIncome - totalExpense;
+    const saveRate = totalIncome > 0 ? Math.round((totalNet / totalIncome) * 100) : 0;
+    return {
+      totalIncome,
+      totalExpense,
+      totalNet,
+      saveRate,
+      pendingCount: Number(activeSummary.pendingCount || 0),
+    };
+  }, [activeSummary]);
+
+  // Scope-filtered transactions (drives charts)
+  const scopeFilteredTx = useMemo(() => {
     return activeTransactions.filter((tx) => {
       if (scopeFilter === 'ALL') return true;
       if (scopeFilter === 'PENDING') return String(tx.status || '').toUpperCase() === 'PENDING';
@@ -291,10 +380,21 @@ export function FinanceTab() {
     });
   }, [activeTransactions, scopeFilter]);
 
-  // Chart 1: Daily Cashflow Bar Chart (Income vs Expense)
+  // Full-filtered transactions (drives ledger table + search + type)
+  const filteredTx = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return scopeFilteredTx.filter((tx) => {
+      if (typeFilter !== 'ALL' && String(tx.type || '').toUpperCase() !== typeFilter) return false;
+      if (!q) return true;
+      const hay = `${tx.counterparty || ''} ${tx.category || ''} ${tx.memo || ''} ${tx.date || ''}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }, [scopeFilteredTx, typeFilter, searchQuery]);
+
+  // Chart 1: Daily Cashflow Series (Bar + Cumulative Net Line)
   const cashflowSeries = useMemo(() => {
     const byDate = {};
-    filteredTx.forEach((tx) => {
+    scopeFilteredTx.forEach((tx) => {
       const d = String(tx.date || '').slice(0, 10) || 'ไม่ระบุ';
       if (!byDate[d]) byDate[d] = { income: 0, expense: 0 };
       const amt = Number(tx.amount || 0);
@@ -303,16 +403,25 @@ export function FinanceTab() {
     });
 
     const sortedDates = Object.keys(byDate).sort().slice(-10);
-    const totalIncome = sortedDates.reduce((s, d) => s + byDate[d].income, 0);
-    const totalExpense = sortedDates.reduce((s, d) => s + byDate[d].expense, 0);
+    const incomes = sortedDates.map((d) => byDate[d].income);
+    const expenses = sortedDates.map((d) => byDate[d].expense);
+    let running = 0;
+    const cumulative = sortedDates.map((d) => {
+      running += byDate[d].income - byDate[d].expense;
+      return running;
+    });
+
+    const totalIncome = incomes.reduce((a, b) => a + b, 0);
+    const totalExpense = expenses.reduce((a, b) => a + b, 0);
 
     return {
       labels: sortedDates.map(shortDateLabel),
-      incomes: sortedDates.map((d) => byDate[d].income),
-      expenses: sortedDates.map((d) => byDate[d].expense),
+      incomes,
+      expenses,
+      cumulative,
       netFlow: totalIncome - totalExpense,
     };
-  }, [filteredTx]);
+  }, [scopeFilteredTx]);
 
   const barData = useMemo(
     () => ({
@@ -321,37 +430,60 @@ export function FinanceTab() {
         {
           label: 'รายรับ (฿)',
           data: cashflowSeries.incomes,
-          backgroundColor: 'rgba(232, 190, 90, 0.85)',
-          borderColor: '#e8be5a',
+          backgroundColor: 'rgba(232, 190, 90, 0.86)',
+          borderColor: '#fef08a',
           borderWidth: 1,
           borderRadius: 6,
-          maxBarThickness: 28,
+          maxBarThickness: 26,
         },
         {
           label: 'รายจ่าย (฿)',
           data: cashflowSeries.expenses,
-          backgroundColor: 'rgba(255, 46, 76, 0.85)',
-          borderColor: '#ff2e4c',
+          backgroundColor: 'rgba(255, 46, 76, 0.86)',
+          borderColor: '#fb7185',
           borderWidth: 1,
           borderRadius: 6,
-          maxBarThickness: 28,
+          maxBarThickness: 26,
         },
       ],
     }),
     [cashflowSeries]
   );
 
-  const barOptions = useMemo(
+  const trendData = useMemo(
+    () => ({
+      labels: cashflowSeries.labels,
+      datasets: [
+        {
+          label: 'ยอดสุทธิสะสม (฿)',
+          data: cashflowSeries.cumulative,
+          borderColor: '#e8be5a',
+          backgroundColor: 'rgba(232, 190, 90, 0.16)',
+          borderWidth: 2.5,
+          pointBackgroundColor: cashflowSeries.cumulative.map((v) => (v >= 0 ? '#e8be5a' : '#ff2e4c')),
+          pointBorderColor: '#06060a',
+          pointBorderWidth: 2,
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          fill: true,
+          tension: 0.34,
+        },
+      ],
+    }),
+    [cashflowSeries]
+  );
+
+  const chartOptions = useMemo(
     () => ({
       responsive: true,
       maintainAspectRatio: false,
-      animation: { duration: 240 },
+      animation: { duration: 280 },
       plugins: {
         legend: { display: false },
         tooltip: {
           cornerRadius: 10,
           backgroundColor: 'rgba(10, 9, 14, 0.96)',
-          borderColor: 'rgba(232, 190, 90, 0.45)',
+          borderColor: 'rgba(232, 190, 90, 0.5)',
           borderWidth: 1,
           padding: 10,
           titleFont: { family: 'Chakra Petch', size: 12, weight: 'bold' },
@@ -367,7 +499,6 @@ export function FinanceTab() {
           ticks: { color: '#e2e8f0', font: { family: 'JetBrains Mono', size: 11 } },
         },
         y: {
-          beginAtZero: true,
           grid: { color: 'rgba(255, 255, 255, 0.06)' },
           ticks: {
             color: '#94a3b8',
@@ -384,7 +515,7 @@ export function FinanceTab() {
   const categoryBreakdown = useMemo(() => {
     const map = {};
     let total = 0;
-    filteredTx.forEach((tx) => {
+    scopeFilteredTx.forEach((tx) => {
       const txType = String(tx.type || '').toUpperCase();
       if (txType !== breakdownType) return;
       const cat = String(tx.category || 'อื่นๆ').trim() || 'อื่นๆ';
@@ -403,7 +534,7 @@ export function FinanceTab() {
       .slice(0, 6);
 
     return { items, total };
-  }, [filteredTx, breakdownType]);
+  }, [scopeFilteredTx, breakdownType]);
 
   const doughnutData = useMemo(
     () => ({
@@ -414,7 +545,7 @@ export function FinanceTab() {
           backgroundColor: categoryBreakdown.items.map((_, idx) => CHART_PALETTE[idx % CHART_PALETTE.length]),
           borderColor: '#0a0910',
           borderWidth: 2,
-          hoverOffset: 4,
+          hoverOffset: 6,
         },
       ],
     }),
@@ -425,8 +556,8 @@ export function FinanceTab() {
     () => ({
       responsive: true,
       maintainAspectRatio: false,
-      cutout: '66%',
-      animation: { duration: 240 },
+      cutout: '68%',
+      animation: { duration: 280 },
       plugins: {
         legend: { display: false },
         tooltip: {
@@ -446,51 +577,172 @@ export function FinanceTab() {
     []
   );
 
+  // Export filtered ledger to UTF-8 BOM CSV (Excel 365 Thai-safe)
+  const handleExportCSV = () => {
+    if (filteredTx.length === 0) return;
+    sfx.correct();
+    const header = ['Date', 'Time', 'Type', 'Scope', 'Category', 'Counterparty', 'Amount', 'Status', 'Memo'];
+    const escapeCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = filteredTx.map((tx) =>
+      [
+        String(tx.date || '').slice(0, 10),
+        String(tx.time || '').slice(0, 5),
+        tx.type || '',
+        tx.scope || '',
+        tx.category || '',
+        tx.counterparty || '',
+        Number(tx.amount || 0).toFixed(2),
+        tx.status || '',
+        tx.memo || '',
+      ]
+        .map(escapeCell)
+        .join(',')
+    );
+    const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `frame-finance-${toISODate()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-4 hud-wipe">
-      {/* ==================== 1. HEADER & SYNC CONTROLS ==================== */}
-      <section className="glass-card-gold px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <span className={`w-2.5 h-2.5 rounded-full ${gasUrl && !error ? 'bg-[#e8be5a]' : 'bg-[#ff2e4c]'}`} />
-          <div>
-            <h2 className="text-sm sm:text-base font-bold text-white">สรุปรายรับ-รายจ่าย & กราฟการเงิน</h2>
-            {lastSync && (
-              <div className="font-mono text-[11px] text-slate-400">อัปเดตล่าสุด: {lastSync}</div>
+      {/* ==================== 1. ARCANE-HUD FINANCE COMMAND DECK ==================== */}
+      <section
+        onMouseMove={handleSpotlightMove}
+        className="glass-card-gold arcane-corners arcane-grid-surface holo-card cyber-spotlight p-4 sm:p-5 space-y-4"
+      >
+        <div className="holo-scanline" aria-hidden="true" />
+
+        {/* Top Telemetry & Sync Controls */}
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-white/[0.08]">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-2 font-mono text-[11px] font-bold tracking-[0.16em] text-amber-200 uppercase">
+              <span
+                className={`relative w-2 h-2 rounded-full arcane-beacon ${
+                  gasUrl && !error ? 'bg-emerald-400 text-emerald-400' : 'bg-[#ff2e4c] text-[#ff2e4c]'
+                }`}
+              />
+              <Sparkles className="w-3.5 h-3.5 text-[#e8be5a]" strokeWidth={1.8} />
+              <span>GRIMOIRE // FINANCE OS</span>
+            </span>
+
+            {isUsingSample ? (
+              <span className="px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-300/40 font-mono text-[10px] font-bold text-amber-200">
+                โหมดตัวอย่างกราฟ
+              </span>
+            ) : gasUrl && !error ? (
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 font-mono text-[10px] font-bold text-emerald-300">
+                LINE OA SYNCED {lastSync ? `· ${lastSync}` : ''}
+              </span>
+            ) : null}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {!gasUrl && (
+              <button
+                type="button"
+                onClick={() => {
+                  sfx.click();
+                  setShowSample((v) => !v);
+                }}
+                className="cursor-pointer min-h-[38px] px-3 py-1.5 rounded-xl border border-amber-300/40 bg-amber-400/12 hover:bg-amber-400/20 text-amber-100 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors active:scale-95"
+              >
+                <Eye className="w-3.5 h-3.5" strokeWidth={1.8} />
+                <span>{showSample ? 'ซ่อนตัวอย่าง' : 'ดูตัวอย่างกราฟ'}</span>
+              </button>
             )}
+            <HudButton
+              variant="subtle"
+              onClick={() => setShowConfig((v) => !v)}
+              className="px-3 py-1.5 text-xs min-h-[38px]"
+            >
+              <Settings2 className="w-3.5 h-3.5" strokeWidth={1.6} />
+              <span>ตั้งค่าลิงก์</span>
+            </HudButton>
+            <HudButton
+              variant="solid"
+              disabled={!gasUrl || loading}
+              onClick={() => fetchLedger(gasUrl)}
+              className="px-3.5 py-1.5 text-xs min-h-[38px]"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} strokeWidth={1.7} />
+              <span>{loading ? 'กำลังโหลด...' : 'อัปเดตสลิป'}</span>
+            </HudButton>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {!gasUrl && (
-            <button
-              type="button"
-              onClick={() => {
-                sfx.click();
-                setShowSample((v) => !v);
-              }}
-              className="min-h-[38px] px-3 py-1.5 rounded-xl border border-amber-300/35 bg-amber-400/12 text-amber-200 text-xs font-semibold inline-flex items-center gap-1.5"
+        {/* Combined Net Worth + 3 Tactical KPI Metrics */}
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-center">
+          <div className="lg:col-span-5 space-y-1">
+            <div className="text-xs text-slate-300 flex items-center gap-2">
+              <span>ยอดคงเหลือสุทธิรวม (ส่วนตัว + ร้านเสื้อผ้า)</span>
+            </div>
+            <div
+              className={`font-mono text-3xl sm:text-4xl font-bold tracking-tight tabular-nums ${
+                combinedKPI.totalNet >= 0 ? 'text-white' : 'text-[#ff2e4c]'
+              }`}
             >
-              <Eye className="w-3.5 h-3.5" strokeWidth={1.8} />
-              <span>{showSample ? 'ซ่อนข้อมูลตัวอย่าง' : 'ดูตัวอย่างกราฟ'}</span>
-            </button>
-          )}
-          <HudButton
-            variant="subtle"
-            onClick={() => setShowConfig((v) => !v)}
-            className="px-3 py-1.5 text-xs min-h-[38px]"
-          >
-            <Settings2 className="w-3.5 h-3.5" strokeWidth={1.6} />
-            <span>ตั้งค่าลิงก์</span>
-          </HudButton>
-          <HudButton
-            variant="solid"
-            disabled={!gasUrl || loading}
-            onClick={() => fetchLedger(gasUrl)}
-            className="px-3.5 py-1.5 text-xs min-h-[38px]"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} strokeWidth={1.7} />
-            <span>{loading ? 'กำลังโหลด...' : 'อัปเดตข้อมูล'}</span>
-          </HudButton>
+              {combinedKPI.totalNet >= 0 ? '+' : '-'}฿{formatBaht(Math.abs(combinedKPI.totalNet))}
+            </div>
+            <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs font-mono">
+              <span
+                className={`px-2 py-0.5 rounded-full border font-bold ${
+                  combinedKPI.saveRate >= 0
+                    ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300'
+                    : 'bg-rose-500/15 border-rose-400/40 text-rose-300'
+                }`}
+              >
+                คงเหลือ {combinedKPI.saveRate >= 0 ? '+' : ''}
+                {combinedKPI.saveRate}% ของรายรับ
+              </span>
+              {combinedKPI.pendingCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sfx.click();
+                    setScopeFilter('PENDING');
+                  }}
+                  className="cursor-pointer px-2 py-0.5 rounded-full bg-[#be123c] text-white font-bold hover:brightness-110 transition-all"
+                >
+                  รอจัดหมวด {combinedKPI.pendingCount} สลิป →
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-2.5 font-mono">
+            <div className="p-3 rounded-2xl border border-amber-300/25 bg-black/45">
+              <div className="font-sans text-[11px] text-slate-400 flex items-center gap-1">
+                <ArrowUpRight className="w-3.5 h-3.5 text-[#e8be5a]" strokeWidth={2} />
+                <span>รายรับรวม</span>
+              </div>
+              <div className="text-base sm:text-lg font-bold text-[#e8be5a] tabular-nums mt-1 truncate">
+                +฿{formatBaht(combinedKPI.totalIncome)}
+              </div>
+            </div>
+
+            <div className="p-3 rounded-2xl border border-rose-500/30 bg-rose-950/20">
+              <div className="font-sans text-[11px] text-rose-200/80 flex items-center gap-1">
+                <ArrowDownLeft className="w-3.5 h-3.5 text-[#ff2e4c]" strokeWidth={2} />
+                <span>รายจ่ายรวม</span>
+              </div>
+              <div className="text-base sm:text-lg font-bold text-[#ff2e4c] tabular-nums mt-1 truncate">
+                -฿{formatBaht(combinedKPI.totalExpense)}
+              </div>
+            </div>
+
+            <div className="col-span-2 sm:col-span-1 p-3 rounded-2xl border border-white/12 bg-black/45">
+              <div className="font-sans text-[11px] text-slate-400">จำนวนรายการทั้งหมด</div>
+              <div className="text-base sm:text-lg font-bold text-white tabular-nums mt-1">
+                {activeTransactions.length}{' '}
+                <span className="font-sans text-xs font-normal text-slate-400">สลิป</span>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -498,21 +750,21 @@ export function FinanceTab() {
       {isUsingSample && (
         <div className="px-4 py-2.5 rounded-2xl border border-amber-300/35 bg-amber-400/10 text-xs text-amber-100 flex flex-wrap items-center justify-between gap-2">
           <span>
-            กำลังแสดง <strong>ข้อมูลตัวอย่าง</strong> เพื่อให้ดูหน้าตากราฟได้ทันที — วางลิงก์ Apps Script ด้านล่างเพื่อดึงสลิปจริงจาก LINE OA
+            กำลังแสดง <strong>ข้อมูลตัวอย่าง</strong> — วางลิงก์ Google Apps Script ด้านล่างเพื่อดึงสลิปจริงจาก LINE OA อัตโนมัติ
           </span>
         </div>
       )}
 
       {/* GAS Web App URL Connection Bar */}
       {showConfig && (
-        <section className="hud-panel p-4 space-y-2.5">
+        <section className="hud-panel arcane-corners p-4 space-y-2.5">
           <div className="flex items-center justify-between text-xs">
             <span className="font-bold text-amber-200">เชื่อมต่อ Google Sheets (Apps Script)</span>
-            <span className="font-mono text-[11px] text-slate-400">บันทึกอัตโนมัติ</span>
+            <span className="font-mono text-[11px] text-slate-400">บันทึกอัตโนมัติ · ใช้ร่วมกับคลังข้อมูล</span>
           </div>
           <form onSubmit={handleSaveUrl} className="flex flex-col sm:flex-row gap-2">
             <div className="flex-1 flex items-center gap-2 px-3 py-2.5 rounded-xl bg-black/60 border border-white/15 focus-within:border-amber-300/60">
-              <Link2 className="w-4 h-4 text-amber-300 shrink-0" strokeWidth={1.6} />
+              <Link2 className="w-4 h-4 text-[#e8be5a] shrink-0" strokeWidth={1.7} />
               <input
                 type="url"
                 required
@@ -531,64 +783,124 @@ export function FinanceTab() {
       )}
 
       {error && (
-        <div className="px-4 py-3 rounded-2xl border border-rose-500/50 bg-rose-500/12 font-mono text-xs text-rose-200 flex items-center gap-2">
+        <div
+          role="alert"
+          className="px-4 py-3 rounded-2xl border border-rose-500/50 bg-rose-500/12 font-mono text-xs text-rose-200 flex items-center gap-2"
+        >
           <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" strokeWidth={1.8} />
           <span>{error}</span>
         </div>
       )}
 
-      {/* ==================== 2. TWO WALLETS: PERSONAL VS CLOTHING ==================== */}
+      {/* ==================== 2. TWO CLICKABLE WALLETS: PERSONAL VS CLOTHING ==================== */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <WalletCard
+          staggerIdx={0}
           icon={Wallet}
           badge="กระเป๋าที่ 1 · ส่วนตัว"
           title="การเงินส่วนตัว (PERSONAL)"
+          ratioLabel="อัตราเก็บออม"
           data={activeSummary.PERSONAL}
+          active={scopeFilter === 'PERSONAL'}
+          onSelect={() => setScopeFilter((prev) => (prev === 'PERSONAL' ? 'ALL' : 'PERSONAL'))}
         />
         <WalletCard
+          staggerIdx={1}
           icon={ShoppingBag}
           badge="กระเป๋าที่ 2 · ร้านค้า"
           title="ร้านขายเสื้อผ้า (CLOTHING)"
+          ratioLabel="อัตรากำไรสุทธิ"
           data={activeSummary.CLOTHING}
+          active={scopeFilter === 'CLOTHING'}
+          onSelect={() => setScopeFilter((prev) => (prev === 'CLOTHING' ? 'ALL' : 'CLOTHING'))}
         />
       </div>
 
-      {/* ==================== 3. FINANCE VISUAL CHARTS (CASHFLOW BAR + CATEGORY DOUGHNUT) ==================== */}
+      {/* ==================== 3. FINANCE VISUAL CHARTS (CASHFLOW BAR/TREND + CATEGORY DOUGHNUT) ==================== */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* LEFT (7 cols): Daily Cashflow Bar Chart */}
-        <section className="lg:col-span-7 hud-panel p-4 sm:p-5 flex flex-col justify-between gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        {/* LEFT (7 cols): Daily Cashflow Bar / Cumulative Trend Switcher */}
+        <section className="lg:col-span-7 hud-panel arcane-corners p-4 sm:p-5 flex flex-col justify-between gap-3">
+          <div className="flex flex-wrap items-start justify-between gap-2.5">
             <div>
               <h3 className="text-sm sm:text-base font-bold text-white inline-flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-amber-300" strokeWidth={1.8} />
-                <span>กราฟกระแสเงินสดรายวัน (รับ vs จ่าย)</span>
-              </h3>
-              <div className="flex items-center gap-3 mt-1 text-xs text-slate-300">
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-[#e8be5a]" />
-                  <span>รายรับ</span>
+                {cashflowView === 'bar' ? (
+                  <BarChart3 className="w-4 h-4 text-[#e8be5a]" strokeWidth={1.8} />
+                ) : (
+                  <Activity className="w-4 h-4 text-[#e8be5a]" strokeWidth={1.8} />
+                )}
+                <span>
+                  {cashflowView === 'bar'
+                    ? 'กราฟกระแสเงินสดรายวัน (รับ vs จ่าย)'
+                    : 'กราฟเส้นกระแสเงินสุทธิสะสม'}
                 </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-[#ff2e4c]" />
-                  <span>รายจ่าย</span>
+              </h3>
+              <div className="flex flex-wrap items-center gap-3 mt-1 text-xs text-slate-300">
+                {cashflowView === 'bar' ? (
+                  <>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="w-2.5 h-2.5 rounded-sm bg-[#e8be5a]" />
+                      <span>รายรับ</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="w-2.5 h-2.5 rounded-sm bg-[#ff2e4c]" />
+                      <span>รายจ่าย</span>
+                    </span>
+                  </>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#e8be5a]" />
+                    <span>แนวโน้มยอดคงเหลือสะสมรายวัน</span>
+                  </span>
+                )}
+                <span
+                  className={`font-mono font-bold tabular-nums ${
+                    cashflowSeries.netFlow >= 0 ? 'text-amber-200' : 'text-rose-300'
+                  }`}
+                >
+                  (สุทธิ {cashflowSeries.netFlow >= 0 ? '+' : ''}฿{formatBaht(cashflowSeries.netFlow)})
                 </span>
               </div>
             </div>
 
-            <span
-              className={`px-3 py-1 rounded-full font-mono text-xs font-bold tabular-nums border ${
-                cashflowSeries.netFlow >= 0
-                  ? 'bg-amber-400/12 border-amber-300/35 text-amber-200'
-                  : 'bg-rose-500/15 border-rose-400/40 text-rose-200'
-              }`}
-            >
-              สุทธิ {cashflowSeries.netFlow >= 0 ? '+' : ''}฿{formatBaht(cashflowSeries.netFlow)}
-            </span>
+            <div className="flex items-center gap-1 bg-black/50 p-1 rounded-xl border border-white/10 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  sfx.click();
+                  setCashflowView('bar');
+                }}
+                className={`cursor-pointer px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  cashflowView === 'bar'
+                    ? 'bg-gradient-to-r from-[#be123c] to-[#d97706] text-white'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                แท่งรับ-จ่าย
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  sfx.click();
+                  setCashflowView('trend');
+                }}
+                className={`cursor-pointer px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  cashflowView === 'trend'
+                    ? 'bg-gradient-to-r from-[#be123c] to-[#d97706] text-white'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                เส้นสะสม
+              </button>
+            </div>
           </div>
 
           <div className="h-56 sm:h-60 w-full">
             {cashflowSeries.labels.length > 0 ? (
-              <Bar data={barData} options={barOptions} />
+              cashflowView === 'bar' ? (
+                <Bar data={barData} options={chartOptions} />
+              ) : (
+                <Line data={trendData} options={chartOptions} />
+              )
             ) : (
               <div className="h-full rounded-xl border border-dashed border-white/12 flex items-center justify-center text-xs text-slate-400">
                 ยังไม่มีรายการสำหรับแสดงกราฟในช่วงนี้
@@ -597,22 +909,22 @@ export function FinanceTab() {
           </div>
         </section>
 
-        {/* RIGHT (5 cols): Category Breakdown Doughnut Chart */}
-        <section className="lg:col-span-5 hud-panel p-4 sm:p-5 flex flex-col justify-between gap-3">
+        {/* RIGHT (5 cols): Category Breakdown Doughnut + Visual Ratio Bars */}
+        <section className="lg:col-span-5 hud-panel arcane-corners p-4 sm:p-5 flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm sm:text-base font-bold text-white inline-flex items-center gap-2">
-              <PieChart className="w-4 h-4 text-rose-400" strokeWidth={1.8} />
+              <PieChart className="w-4 h-4 text-[#ff2e4c]" strokeWidth={1.8} />
               <span>สัดส่วนตามหมวด</span>
             </h3>
 
-            <div className="flex items-center gap-1 bg-black/45 p-1 rounded-xl border border-white/10">
+            <div className="flex items-center gap-1 bg-black/50 p-1 rounded-xl border border-white/10">
               <button
                 type="button"
                 onClick={() => {
                   sfx.click();
                   setBreakdownType('EXPENSE');
                 }}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                className={`cursor-pointer px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                   breakdownType === 'EXPENSE'
                     ? 'bg-[#be123c] text-white'
                     : 'text-slate-300 hover:text-white'
@@ -626,7 +938,7 @@ export function FinanceTab() {
                   sfx.click();
                   setBreakdownType('INCOME');
                 }}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                className={`cursor-pointer px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                   breakdownType === 'INCOME'
                     ? 'bg-amber-500/25 text-amber-200 border border-amber-300/40'
                     : 'text-slate-300 hover:text-white'
@@ -651,22 +963,32 @@ export function FinanceTab() {
                 </div>
               </div>
 
-              <div className="sm:col-span-7 space-y-2">
-                {categoryBreakdown.items.map((item, idx) => (
-                  <div key={item.name} className="flex items-center justify-between gap-2 text-xs">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span
-                        className="w-2.5 h-2.5 rounded-sm shrink-0"
-                        style={{ backgroundColor: CHART_PALETTE[idx % CHART_PALETTE.length] }}
-                      />
-                      <span className="text-slate-200 truncate">{item.name}</span>
+              <div className="sm:col-span-7 space-y-2.5">
+                {categoryBreakdown.items.map((item, idx) => {
+                  const color = CHART_PALETTE[idx % CHART_PALETTE.length];
+                  return (
+                    <div key={item.name} className="space-y-1 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: color }} />
+                          <span className="text-slate-200 font-medium truncate">{item.name}</span>
+                        </div>
+                        <div className="font-mono text-right shrink-0 tabular-nums">
+                          <span className="text-white font-bold">
+                            ฿{Math.round(item.amount).toLocaleString('th-TH')}
+                          </span>
+                          <span className="text-slate-400 ml-1">({item.percent}%)</span>
+                        </div>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all duration-300"
+                          style={{ width: `${Math.max(4, item.percent)}%`, backgroundColor: color }}
+                        />
+                      </div>
                     </div>
-                    <div className="font-mono text-right shrink-0 tabular-nums">
-                      <span className="text-white font-bold">฿{Math.round(item.amount).toLocaleString('th-TH')}</span>
-                      <span className="text-slate-400 ml-1.5">({item.percent}%)</span>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           ) : (
@@ -677,8 +999,68 @@ export function FinanceTab() {
         </section>
       </div>
 
-      {/* ==================== 4. FILTER & TRANSACTION LEDGER ==================== */}
-      <section className="hud-panel p-4 sm:p-5 space-y-3">
+      {/* ==================== 4. SMART SEARCH, FILTERS & TRANSACTION LEDGER ==================== */}
+      <section className="hud-panel arcane-corners p-4 sm:p-5 space-y-3.5">
+        {/* Search + Export CSV Row */}
+        <div className="flex flex-col sm:flex-row gap-2.5">
+          <div className="flex-1 flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/12 focus-within:border-amber-300/55">
+            <Search className="w-4 h-4 text-slate-400 shrink-0" strokeWidth={1.8} />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="ค้นหาชื่อผู้โอน, หมวดหมู่, หรือโน้ตในสลิป..."
+              className="w-full bg-transparent text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="ล้างคำค้นหา"
+                className="cursor-pointer text-slate-400 hover:text-white"
+              >
+                <X className="w-4 h-4" strokeWidth={1.8} />
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            {[
+              { id: 'ALL', label: 'ทุกประเภท' },
+              { id: 'INCOME', label: 'รายรับ' },
+              { id: 'EXPENSE', label: 'รายจ่าย' },
+            ].map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => {
+                  sfx.click();
+                  setTypeFilter(t.id);
+                }}
+                className={`cursor-pointer px-3 py-2 rounded-xl text-xs font-semibold border transition-all min-h-[40px] ${
+                  typeFilter === t.id
+                    ? 'bg-amber-400/20 border-amber-300/55 text-amber-100'
+                    : 'border-white/12 bg-white/[0.04] text-slate-300 hover:text-white'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+
+            <button
+              type="button"
+              disabled={filteredTx.length === 0}
+              onClick={handleExportCSV}
+              title="ส่งออกไฟล์ CSV เปิดใน Excel 365"
+              className="cursor-pointer disabled:opacity-40 px-3 py-2 rounded-xl border border-white/15 bg-white/[0.05] hover:border-amber-300/50 text-slate-200 hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 min-h-[40px] transition-colors"
+            >
+              <Download className="w-3.5 h-3.5 text-[#e8be5a]" strokeWidth={1.8} />
+              <span className="hidden sm:inline">CSV</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Scope Chips + Count */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             {[
@@ -694,10 +1076,10 @@ export function FinanceTab() {
                   sfx.click();
                   setScopeFilter(f.id);
                 }}
-                className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors min-h-[38px] ${
+                className={`cursor-pointer px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all active:scale-95 min-h-[38px] ${
                   scopeFilter === f.id
                     ? 'hud-btn-solid'
-                    : 'border-white/12 bg-white/[0.04] text-slate-200 hover:text-white'
+                    : 'border-white/12 bg-white/[0.04] text-slate-200 hover:text-white hover:border-amber-300/35'
                 }`}
               >
                 {f.label}
@@ -706,18 +1088,20 @@ export function FinanceTab() {
           </div>
 
           <span className="font-mono text-xs text-slate-300">
-            {filteredTx.length} รายการ
+            แสดง <strong className="text-white">{filteredTx.length}</strong> รายการ
           </span>
         </div>
 
         {filteredTx.length === 0 ? (
           <div className="py-10 text-center text-xs text-slate-400 rounded-xl border border-dashed border-white/12 bg-black/25">
-            {gasUrl
-              ? 'ยังไม่มีรายการโอน — ส่งรูปสลิปใน LINE OA แล้วกดอัปเดตข้อมูล'
+            {searchQuery || typeFilter !== 'ALL'
+              ? 'ไม่พบรายการที่ตรงกับคำค้นหาหรือตัวกรอง'
+              : gasUrl
+              ? 'ยังไม่มีรายการโอน — ส่งรูปสลิปใน LINE OA แล้วกดอัปเดตสลิป'
               : 'วางลิงก์ Apps Script (.../exec) ด้านบนเพื่อเชื่อมต่อ Google Sheets'}
           </div>
         ) : (
-          <div className="divide-y divide-white/[0.06] rounded-xl overflow-hidden border border-white/10">
+          <div className="divide-y divide-white/[0.06] rounded-2xl overflow-hidden border border-white/10">
             {filteredTx.map((tx, idx) => {
               const isIncome = String(tx.type || '').toUpperCase() === 'INCOME';
               const isPending = String(tx.status || '').toUpperCase() === 'PENDING';
@@ -726,26 +1110,50 @@ export function FinanceTab() {
               return (
                 <div
                   key={tx.id || idx}
-                  className="px-3.5 py-3 grid grid-cols-1 md:grid-cols-12 gap-1.5 md:gap-2 items-center bg-black/25 hover:bg-white/[0.04] transition-colors"
+                  style={{ '--stagger-idx': Math.min(idx, 10) }}
+                  className="stagger-card px-3.5 py-3 grid grid-cols-1 md:grid-cols-12 gap-2 items-center bg-black/30 hover:bg-white/[0.05] transition-colors"
                 >
-                  <div className="md:col-span-2 font-mono text-xs text-slate-400 tabular-nums">
-                    {String(tx.date || '-').slice(0, 10)} {String(tx.time || '').slice(0, 5)}
-                  </div>
-
-                  <div className="md:col-span-4 min-w-0">
-                    <div className="text-xs sm:text-sm font-medium text-white truncate">
-                      {tx.counterparty || 'ไม่ระบุ'}
-                    </div>
-                    {tx.memo && (
-                      <div className="text-[11px] text-slate-400 truncate">
-                        โน้ต: {tx.memo}
+                  {/* Direction Icon + Counterparty (Primary scan row on mobile) */}
+                  <div className="md:col-span-5 flex items-center justify-between md:justify-start gap-3 min-w-0">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span
+                        className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 ${
+                          isIncome
+                            ? 'bg-amber-400/12 border-amber-300/35 text-[#e8be5a]'
+                            : 'bg-rose-500/12 border-rose-500/35 text-[#ff2e4c]'
+                        }`}
+                      >
+                        {isIncome ? (
+                          <ArrowUpRight className="w-4 h-4" strokeWidth={2} />
+                        ) : (
+                          <ArrowDownLeft className="w-4 h-4" strokeWidth={2} />
+                        )}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-xs sm:text-sm font-semibold text-white truncate">
+                          {tx.counterparty || 'ไม่ระบุ'}
+                        </div>
+                        <div className="text-[11px] text-slate-400 truncate font-mono">
+                          {String(tx.date || '-').slice(0, 10)} {String(tx.time || '').slice(0, 5)}
+                          {tx.memo ? ` · ${tx.memo}` : ''}
+                        </div>
                       </div>
-                    )}
+                    </div>
+
+                    {/* Amount visible inline on mobile right */}
+                    <div
+                      className={`md:hidden text-right font-mono text-sm font-bold tabular-nums shrink-0 ${
+                        isIncome ? 'text-[#e8be5a]' : 'text-[#ff2e4c]'
+                      }`}
+                    >
+                      {isIncome ? '+' : '-'}฿{formatBaht(tx.amount)}
+                    </div>
                   </div>
 
-                  <div className="md:col-span-3 flex items-center gap-1.5 min-w-0 text-xs">
+                  {/* Scope + Category */}
+                  <div className="md:col-span-4 flex flex-wrap items-center gap-1.5 min-w-0 text-xs pl-10 md:pl-0">
                     <span
-                      className={`px-2 py-0.5 rounded-md border shrink-0 font-mono text-[11px] ${
+                      className={`px-2 py-0.5 rounded-md border shrink-0 font-mono text-[11px] font-semibold ${
                         scope === 'CLOTHING'
                           ? 'border-amber-300/40 bg-amber-400/10 text-amber-200'
                           : scope === 'PERSONAL'
@@ -753,26 +1161,28 @@ export function FinanceTab() {
                           : 'border-zinc-600 text-zinc-400'
                       }`}
                     >
-                      {scope === 'CLOTHING' ? 'เสื้อผ้า' : scope === 'PERSONAL' ? 'ส่วนตัว' : scope}
+                      {scope === 'CLOTHING' ? 'ร้านเสื้อผ้า' : scope === 'PERSONAL' ? 'ส่วนตัว' : scope}
                     </span>
                     <span className="text-slate-300 truncate">{tx.category || '-'}</span>
                   </div>
 
-                  <div className="md:col-span-1 text-xs">
+                  {/* Status Pill */}
+                  <div className="md:col-span-1 text-xs pl-10 md:pl-0">
                     <span
-                      className={`px-2 py-0.5 rounded-md font-mono text-[11px] font-bold ${
+                      className={`inline-block px-2 py-0.5 rounded-md font-mono text-[10px] font-bold ${
                         isPending
-                          ? 'bg-amber-400/18 text-amber-200'
-                          : 'bg-white/[0.07] text-slate-200'
+                          ? 'bg-[#be123c] text-white'
+                          : 'bg-emerald-500/15 border border-emerald-400/30 text-emerald-300'
                       }`}
                     >
                       {isPending ? 'รอจัดหมวด' : 'ยืนยัน'}
                     </span>
                   </div>
 
+                  {/* Desktop Amount */}
                   <div
-                    className={`md:col-span-2 text-right font-mono text-sm font-bold tabular-nums ${
-                      isIncome ? 'text-amber-300' : 'text-rose-400'
+                    className={`hidden md:block md:col-span-2 text-right font-mono text-sm font-bold tabular-nums ${
+                      isIncome ? 'text-[#e8be5a]' : 'text-[#ff2e4c]'
                     }`}
                   >
                     {isIncome ? '+' : '-'}฿{formatBaht(tx.amount)}
