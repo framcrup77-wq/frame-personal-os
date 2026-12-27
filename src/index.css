@@ -338,6 +338,142 @@
   animation: runeOrbit 24s linear infinite;
 }
 
+/* ==================== FUTURISTIC ARCANE-HUD FX (ACCOUNTING HUB) ==================== */
+/* Subtle Arcane Prism Depth Surface */
+.arcane-grid-surface {
+  background-image:
+    radial-gradient(ellipse 65% 45% at 12% 0%, rgba(232, 190, 90, 0.09), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 90% 100%, rgba(255, 46, 76, 0.09), transparent 68%);
+}
+
+/* Pointer-Tracking Crimson-Gold Spotlight Card */
+.cyber-spotlight {
+  position: relative;
+  overflow: hidden;
+  --mx: 50%;
+  --my: 50%;
+}
+.cyber-spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    260px circle at var(--mx) var(--my),
+    rgba(232, 190, 90, 0.16),
+    rgba(255, 46, 76, 0.10) 45%,
+    transparent 74%
+  );
+  z-index: 1;
+}
+.cyber-spotlight:hover::before {
+  opacity: 1;
+}
+
+/* Precision HUD Corner Reticles (Gold-Crimson micro-brackets) */
+.arcane-corners {
+  position: relative;
+}
+.arcane-corners::before,
+.arcane-corners::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  z-index: 20;
+  transition: border-color 180ms ease, transform 200ms ease;
+}
+.arcane-corners::before {
+  top: 7px;
+  left: 7px;
+  border-top: 2px solid rgba(232, 190, 90, 0.65);
+  border-left: 2px solid rgba(232, 190, 90, 0.65);
+  border-top-left-radius: 5px;
+}
+.arcane-corners::after {
+  bottom: 7px;
+  right: 7px;
+  border-bottom: 2px solid rgba(255, 46, 76, 0.68);
+  border-right: 2px solid rgba(255, 46, 76, 0.68);
+  border-bottom-right-radius: 5px;
+}
+
+/* Travelling Mana-Data Conduit Stream on 6-Step Pathway SVG */
+@keyframes energyFlow {
+  from { stroke-dashoffset: 36; }
+  to   { stroke-dashoffset: 0; }
+}
+.energy-flow-line {
+  stroke-dasharray: 10 8;
+  animation: energyFlow 1.35s linear infinite;
+}
+
+/* Staggered Card Reveal */
+@keyframes cardRiseIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.stagger-card {
+  animation: cardRiseIn 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--stagger-idx, 0) * 42ms);
+}
+
+/* Floating +XP Arcane Burst on Correct Quiz Answer */
+@keyframes xpFloatUp {
+  0%   { opacity: 0; transform: translate(-50%, 6px) scale(0.85); }
+  20%  { opacity: 1; transform: translate(-50%, -8px) scale(1.06); }
+  80%  { opacity: 1; transform: translate(-50%, -26px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -42px) scale(0.95); }
+}
+.xp-float-burst {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  pointer-events: none;
+  z-index: 30;
+  animation: xpFloatUp 950ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Live Telemetry Pulse Ring */
+@keyframes beaconPing {
+  0%   { transform: scale(1); opacity: 0.75; }
+  75%, 100% { transform: scale(2.2); opacity: 0; }
+}
+.arcane-beacon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: beaconPing 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Holographic Interactive 3D Flashcard Tilt Surface */
+.holo-tilt-wrap {
+  perspective: 1400px;
+}
+.holo-tilt-inner {
+  transform-style: preserve-3d;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Celebratory Arcane Particle Burst (Quiz Complete) */
+@keyframes sparkBurst {
+  0%   { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--tx, 0px), var(--ty, -60px)) scale(0.2); }
+}
+.arcane-spark {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  pointer-events: none;
+  animation: sparkBurst 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hud-wipe,
   .hud-drawer-in,
@@ -348,10 +484,16 @@
   .eq-bar,
   .aura-halo-gold,
   .aura-halo-crimson,
-  .rune-orbit {
+  .rune-orbit,
+  .energy-flow-line,
+  .stagger-card,
+  .xp-float-burst,
+  .arcane-beacon::after,
+  .arcane-spark {
     animation: none !important;
   }
-  .flip-card {
+  .flip-card,
+  .holo-tilt-inner {
     transition: none !important;
   }
 }

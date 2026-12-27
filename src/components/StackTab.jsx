@@ -481,10 +481,20 @@ export function StackTab({
   // SVG coordinates for the 6-Node Connected Accounting Constellation Flowchart
   const nodePositions = [80, 240, 400, 560, 720, 880];
 
+  const handleCardSpotlight = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+  };
+
   return (
     <div className="space-y-4 hud-wipe">
       {/* ==================== 1. BLACK CLOVER GRIMOIRE LESSON BANNER ==================== */}
-      <section className="relative overflow-hidden glass-card-gold p-4 sm:p-5">
+      <section
+        onMouseMove={handleCardSpotlight}
+        className="relative overflow-hidden glass-card-gold arcane-corners holo-card cyber-spotlight p-4 sm:p-5"
+      >
+        <div className="holo-scanline" aria-hidden="true" />
         <img
           src="./images/bc-squad-crests.jpg"
           alt=""
@@ -542,10 +552,10 @@ export function StackTab({
       </section>
 
       {/* ==================== 2. CONNECTED 6-STEP ACCOUNTING PATHWAY MAP (SVG + VISUAL NODES) ==================== */}
-      <section className="hud-panel p-4 sm:p-5 space-y-4">
+      <section className="hud-panel arcane-corners p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#e8be5a]" />
+          <div className="flex items-center gap-2.5">
+            <span className="relative w-2.5 h-2.5 rounded-full bg-[#e8be5a] text-[#e8be5a] arcane-beacon" />
             <h3 className="text-sm sm:text-base font-bold text-white">
               แผนผังเส้นทางบัญชีขั้นต้น (ต่อกัน 6 ขั้นตามลำดับจริง)
             </h3>
@@ -570,7 +580,7 @@ export function StackTab({
         </div>
 
         {/* Connected SVG Skill-Tree Pathway Graph (Interactive — tap any node!) */}
-        <div className="rounded-2xl bg-[#07060b]/85 border border-white/10 p-3 sm:p-4 overflow-x-auto">
+        <div className="relative rounded-2xl bg-[#07060b]/90 arcane-grid-surface border border-amber-300/20 p-3 sm:p-4 overflow-x-auto">
           <svg
             viewBox="0 0 960 156"
             className="w-full min-w-[680px] h-auto block select-none"
@@ -605,6 +615,7 @@ export function StackTab({
               const isAlertBeam = next.isWeak || next.isDue;
               const isGoldBeam = curr.status === 'DONE' && !isAlertBeam;
               const beamColor = isAlertBeam ? '#ff2e4c' : isGoldBeam ? '#e8be5a' : '#64748b';
+              const orbColor = isAlertBeam ? '#fda4af' : '#fef08a';
 
               return (
                 <g key={`beam-${curr.id}`}>
@@ -616,23 +627,46 @@ export function StackTab({
                       x2={x2}
                       y2={y}
                       stroke={beamColor}
-                      strokeOpacity="0.28"
-                      strokeWidth="9"
+                      strokeOpacity="0.24"
+                      strokeWidth="10"
                       strokeLinecap="round"
                     />
                   )}
-                  {/* Crisp glowing core energy beam */}
+                  {/* Base conduit rail */}
                   <line
                     x1={x1}
                     y1={y}
                     x2={x2}
                     y2={y}
                     stroke={beamColor}
-                    strokeOpacity={isAlertBeam || isGoldBeam ? '0.95' : '0.45'}
-                    strokeWidth={isAlertBeam || isGoldBeam ? '3' : '2'}
+                    strokeOpacity={isAlertBeam || isGoldBeam ? '0.6' : '0.35'}
+                    strokeWidth={isAlertBeam || isGoldBeam ? '2.5' : '2'}
                     strokeDasharray={curr.status === 'DONE' ? undefined : '6 5'}
                     strokeLinecap="round"
                   />
+                  {/* Animated travelling energy pulse stream */}
+                  {(isAlertBeam || isGoldBeam) && (
+                    <>
+                      <line
+                        x1={x1}
+                        y1={y}
+                        x2={x2}
+                        y2={y}
+                        stroke={orbColor}
+                        strokeOpacity="0.92"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        className="energy-flow-line"
+                      />
+                      <circle r="3.2" fill={orbColor} filter={isAlertBeam ? 'url(#bc-glow-crimson)' : 'url(#bc-glow-gold)'}>
+                        <animateMotion
+                          dur={`${1.9 + idx * 0.18}s`}
+                          repeatCount="indefinite"
+                          path={`M ${x1},${y} L ${x2},${y}`}
+                        />
+                      </circle>
+                    </>
+                  )}
                   {/* Directional chevron arrow at midpoint */}
                   <polygon
                     points={`${midX - 5},${y - 6} ${midX + 7},${y} ${midX - 5},${y + 6}`}
@@ -664,21 +698,22 @@ export function StackTab({
                   }}
                   className="cursor-pointer group"
                 >
-                  {/* Outer arcane dashed ring */}
+                  {/* Outer rotating arcane dashed rune ring */}
                   <circle
                     cx={cx}
                     cy={cy}
                     r={33}
-                    fill={isSelected ? 'rgba(232,190,90,0.14)' : 'rgba(12,10,16,0.92)'}
+                    fill={isSelected ? 'rgba(232,190,90,0.16)' : 'rgba(12,10,16,0.92)'}
                     stroke={
                       isSelected
                         ? '#e8be5a'
                         : node.isWeak
-                        ? 'rgba(255,46,76,0.55)'
-                        : 'rgba(232,190,90,0.34)'
+                        ? 'rgba(255,46,76,0.62)'
+                        : 'rgba(232,190,90,0.42)'
                     }
-                    strokeWidth={isSelected ? '2' : '1.2'}
+                    strokeWidth={isSelected ? '2' : '1.3'}
                     strokeDasharray="3 4"
+                    className={node.isWeak || isSelected || node.status === 'DONE' ? 'rune-orbit' : undefined}
                   />
 
                   {/* Track ring */}
@@ -780,7 +815,7 @@ export function StackTab({
                   sfx.click();
                   setStatusFilter(st);
                 }}
-                className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors min-h-[38px] ${
+                className={`cursor-pointer px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all active:scale-95 min-h-[38px] ${
                   statusFilter === st
                     ? 'hud-btn-solid'
                     : 'border-white/12 bg-white/[0.04] text-slate-200 hover:text-white hover:border-amber-300/35'
@@ -797,7 +832,7 @@ export function StackTab({
 
         {/* Branch 1: Accounting Visual Node Cards (Connected numbered grid) */}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-          {accountingNodes.map((topic) => {
+          {accountingNodes.map((topic, idx) => {
             const chainMeta = ACCOUNTING_CHAIN.find((c) => c.id === topic.category);
             const Icon = chainMeta?.icon || BookOpen;
             const mem = calcMemoryHealth(topic, today);
@@ -809,16 +844,18 @@ export function StackTab({
             return (
               <div
                 key={topic.id}
+                style={{ '--stagger-idx': idx }}
+                onMouseMove={handleCardSpotlight}
                 onClick={() => {
                   sfx.click();
                   setSelectedId(topic.id);
                 }}
-                className={`group relative rounded-2xl p-3.5 border cursor-pointer transition-all flex items-center gap-3.5 ${
+                className={`stagger-card cyber-spotlight group relative rounded-2xl p-3.5 border cursor-pointer transition-all duration-200 hover:-translate-y-0.5 flex items-center gap-3.5 ${
                   isWeak
-                    ? 'bg-rose-950/25 border-rose-500/40 hover:border-rose-400'
+                    ? 'bg-rose-950/25 border-rose-500/45 hover:border-rose-400'
                     : due
-                    ? 'bg-amber-950/20 border-amber-400/35 hover:border-amber-300'
-                    : 'bg-white/[0.03] border-white/10 hover:border-amber-300/45 hover:bg-white/[0.06]'
+                    ? 'bg-amber-950/22 border-amber-400/40 hover:border-amber-300'
+                    : 'bg-white/[0.03] border-white/10 hover:border-amber-300/50 hover:bg-white/[0.06]'
                 }`}
               >
                 <NodeRingGauge percent={mem} status={topic.status} isWeak={isWeak} size={58} />

@@ -1,14 +1,31 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   Layers,
   FileCheck2,
   AlertTriangle,
   Sparkles,
   BookOpen,
+  Cpu,
+  Target,
 } from 'lucide-react';
 import { StackTab } from './StackTab';
 import { ExamTab } from './ExamTab';
 import { sfx } from '../utils/sfx';
+
+const TOPIC_THAI = {
+  fundamentals: 'พื้นฐานบัญชี',
+  debit_credit: 'เดบิต-เครดิต',
+  general_journal: 'สมุดรายวัน',
+  adjusting_entries: 'ปรับปรุงบัญชี',
+  financial_statements: 'งบการเงิน',
+  closing_entries: 'ปิดบัญชี',
+};
+
+function handleSpotlightMove(e) {
+  const rect = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+  e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+}
 
 export function AccountingHubTab({
   section = 'lessons',
@@ -20,7 +37,7 @@ export function AccountingHubTab({
   skills,
   activityLog,
   learningTopics,
-  weaknessRanking,
+  weaknessRanking = [],
   dueCount = 0,
   onReviewTopic,
   onUpdateTopic,
@@ -49,14 +66,65 @@ export function AccountingHubTab({
 
   const isExamSection = section === 'daily' || section === 'weakness' || section === 'flashcards';
 
+  const telemetry = useMemo(() => {
+    const totalAttempted = weaknessRanking.reduce((s, r) => s + (r.attempted || 0), 0);
+    const totalCorrect = weaknessRanking.reduce((s, r) => s + (r.correct || 0), 0);
+    const acc = totalAttempted > 0 ? Math.round((totalCorrect / totalAttempted) * 100) : 0;
+    const weakest = weaknessRanking.find((r) => r.attempted > 0 && r.errorRate >= 25) || null;
+    return {
+      acc,
+      totalAttempted,
+      weakestName: weakest ? TOPIC_THAI[weakest.id] || weakest.name : null,
+      weakestRate: weakest?.errorRate || 0,
+    };
+  }, [weaknessRanking]);
+
   return (
     <div className="space-y-4 hud-wipe">
-      {/* Unified Accounting Top Switcher (Single Hub for Lessons + Exam + Weakness + Flashcards + Cheat Sheet) */}
-      <div className="glass-card-gold px-3.5 py-3 flex flex-wrap items-center justify-between gap-2.5">
+      {/* Futuristic Arcane-HUD Command Deck (Single Unified Accounting Hub) */}
+      <div
+        onMouseMove={handleSpotlightMove}
+        className="glass-card-gold arcane-corners arcane-grid-surface cyber-spotlight px-4 py-3.5 space-y-3"
+      >
+        {/* Top Live Telemetry Strip */}
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08]">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-2 font-mono text-[11px] font-bold tracking-[0.16em] text-amber-200 uppercase">
+              <span className="relative w-2 h-2 rounded-full bg-[#ff2e4c] text-[#ff2e4c] arcane-beacon" />
+              <Cpu className="w-3.5 h-3.5 text-[#e8be5a]" strokeWidth={1.8} />
+              <span>GRIMOIRE // ACCOUNTING OS</span>
+            </span>
+            <span className="hidden sm:inline text-white/20">·</span>
+            <span className="hidden sm:inline-flex items-center gap-1.5 font-mono text-[11px] text-slate-300">
+              <Target className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.8} />
+              <span>แม่นยำรวม <strong className="text-white">{telemetry.acc}%</strong></span>
+            </span>
+            {telemetry.weakestName && (
+              <span className="hidden md:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-400/35 font-mono text-[11px] text-rose-200">
+                <span>โฟกัส: {telemetry.weakestName} (ผิด {telemetry.weakestRate}%)</span>
+              </span>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onMouseEnter={() => sfx.hover()}
+            onClick={() => {
+              sfx.lock();
+              onOpenCheatSheet?.();
+            }}
+            className="cursor-pointer min-h-[36px] px-3 py-1 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-300/45 text-amber-100 hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-all active:scale-95 shrink-0"
+          >
+            <BookOpen className="w-3.5 h-3.5 text-[#e8be5a]" strokeWidth={1.8} />
+            <span>สูตรบัญชี</span>
+          </button>
+        </div>
+
+        {/* Bottom Interactive Sub-Mode Deck */}
         <div
           role="tablist"
           aria-label="หมวดย่อยในหน้าบัญชี"
-          className="flex flex-wrap items-center gap-1.5"
+          className="relative z-10 flex flex-wrap items-center gap-2"
         >
           {sections.map((item) => {
             const Icon = item.icon;
@@ -72,18 +140,21 @@ export function AccountingHubTab({
                   sfx.lock();
                   onSectionChange(item.id);
                 }}
-                className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                className={`cursor-pointer min-h-[42px] px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-all active:scale-95 ${
                   active
-                    ? 'bg-gradient-to-r from-[#be123c] to-[#d97706] border-amber-300/60 text-white font-bold'
-                    : 'bg-white/[0.04] border-white/10 text-slate-300 hover:text-white hover:bg-white/[0.08]'
+                    ? 'bg-gradient-to-r from-[#be123c] via-[#d94626] to-[#d97706] border-amber-300/70 text-white font-bold'
+                    : 'bg-black/35 border-white/10 text-slate-300 hover:text-white hover:bg-white/[0.08] hover:border-amber-300/35'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5 shrink-0" strokeWidth={active ? 2 : 1.7} />
+                <Icon
+                  className={`w-4 h-4 shrink-0 ${active ? 'text-amber-100' : 'text-slate-400'}`}
+                  strokeWidth={active ? 2 : 1.7}
+                />
                 <span>{item.label}</span>
                 {item.badge > 0 && (
                   <span
-                    className={`min-w-[18px] h-[18px] px-1 rounded-full font-mono text-[10px] font-bold flex items-center justify-center ${
-                      active ? 'bg-black/35 text-amber-200' : 'bg-[#be123c] text-white'
+                    className={`min-w-[19px] h-[19px] px-1.5 rounded-full font-mono text-[10px] font-bold flex items-center justify-center ${
+                      active ? 'bg-black/40 text-amber-200 border border-amber-200/30' : 'bg-[#be123c] text-white'
                     }`}
                   >
                     {item.badge}
@@ -93,19 +164,6 @@ export function AccountingHubTab({
             );
           })}
         </div>
-
-        <button
-          type="button"
-          onMouseEnter={() => sfx.hover()}
-          onClick={() => {
-            sfx.lock();
-            onOpenCheatSheet?.();
-          }}
-          className="min-h-[38px] px-3 py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-300/40 text-amber-200 hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shrink-0"
-        >
-          <BookOpen className="w-3.5 h-3.5" strokeWidth={1.8} />
-          <span>สูตรบัญชี</span>
-        </button>
       </div>
 
       {/* Section Content */}
