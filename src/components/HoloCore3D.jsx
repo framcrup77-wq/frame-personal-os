@@ -1,5 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import {
+  buildShadowMonarchCore,
+  buildDungeonGatePortal,
+  buildSystemHologramCore,
+} from './SoloModels3D';
 
 /**
  * Helper: Build a procedurally sculpted 3D Weapon
@@ -371,7 +376,7 @@ export function HoloCore3D({
     }
 
     const getCamParams = (w) => {
-      if (w < 640) return { z: 8.8, yOffset: 1.92, scale: 0.66 };
+      if (w < 640) return { z: 9.0, yOffset: 1.72, scale: 0.6 };
       if (w < 1024) return { z: 7.9, yOffset: 1.4, scale: 0.8 };
       return { z: 6.75, yOffset: 0.14, scale: 0.94 };
     };
@@ -419,8 +424,11 @@ export function HoloCore3D({
       obj.traverse((child) => {
         if (child.geometry) child.geometry.dispose();
         if (child.material) {
-          if (Array.isArray(child.material)) child.material.forEach((m) => m.dispose());
-          else child.material.dispose();
+          const mats = Array.isArray(child.material) ? child.material : [child.material];
+          mats.forEach((m) => {
+            if (m.map) m.map.dispose();
+            m.dispose();
+          });
         }
       });
     };
@@ -434,29 +442,46 @@ export function HoloCore3D({
       }
       activeRefs = {};
 
+      if (isSolo) {
+        if (type === 'magic') {
+          const gate = buildDungeonGatePortal();
+          modelSlot.add(gate.group);
+          activeRefs = gate;
+        } else if (type === 'twinblade') {
+          const sys = buildSystemHologramCore();
+          modelSlot.add(sys.group);
+          activeRefs = sys;
+        } else {
+          const monarch = buildShadowMonarchCore();
+          modelSlot.add(monarch.group);
+          activeRefs = monarch;
+        }
+        return;
+      }
+
       if (type === 'magic') {
-        const constructed = buildArcaneMagicConstruct(isSolo);
+        const constructed = buildArcaneMagicConstruct(false);
         modelSlot.add(constructed.group);
         activeRefs = { type: 'magic', ...constructed };
       } else if (type === 'twinblade') {
         const twinGroup = new THREE.Group();
         const leftBlade = buildAntiMagicSword({
           scale: 0.94,
-          edgeColor: isSolo ? 0x38bdf8 : 0xff2e4c,
-          accentColor: isSolo ? 0xbae6fd : 0xe8be5a,
+          edgeColor: 0xff2e4c,
+          accentColor: 0xe8be5a,
           slim: true,
-          isSolo,
+          isSolo: false,
         });
         const rightBlade = buildAntiMagicSword({
           scale: 0.94,
-          edgeColor: isSolo ? 0x0ea5e9 : 0xe8be5a,
-          accentColor: isSolo ? 0x7dd3fc : 0xff2e4c,
+          edgeColor: 0xe8be5a,
+          accentColor: 0xff2e4c,
           slim: true,
-          isSolo,
+          isSolo: false,
         });
-        leftBlade.group.rotation.z = isSolo ? 0.44 : 0.5;
+        leftBlade.group.rotation.z = 0.5;
         leftBlade.group.position.x = 0.26;
-        rightBlade.group.rotation.z = isSolo ? -0.44 : -0.5;
+        rightBlade.group.rotation.z = -0.5;
         rightBlade.group.position.x = -0.26;
         rightBlade.group.position.z = 0.16;
         twinGroup.add(leftBlade.group, rightBlade.group);
@@ -470,10 +495,10 @@ export function HoloCore3D({
         const swordHolder = new THREE.Group();
         const blade = buildAntiMagicSword({
           scale: 1.02,
-          edgeColor: isSolo ? 0x38bdf8 : 0xff2e4c,
-          accentColor: isSolo ? 0xbae6fd : 0xe8be5a,
+          edgeColor: 0xff2e4c,
+          accentColor: 0xe8be5a,
           slim: false,
-          isSolo,
+          isSolo: false,
         });
         swordHolder.add(blade.group);
         swordHolder.rotation.z = -0.22;
@@ -773,16 +798,68 @@ export function HoloCore3D({
       const speedMult = 0.85 + masteryFactor * 0.4 + boost * 4.5;
 
       if (!dragging) {
-        rootGroup.rotation.y += 0.0044 * speedMult + velY;
+        const autoSpin = activeRefs.type === 'solo_gate' ? 0.0018 : 0.0044;
+        rootGroup.rotation.y += autoSpin * speedMult + velY;
         rootGroup.rotation.x += velX;
         velX *= 0.91;
         velY *= 0.91;
       }
 
-      modelSlot.position.y = Math.sin(t * 2.0) * 0.16;
-      modelSlot.position.z = Math.sin(t * 1.4) * 0.24 + boost * 0.48;
+      modelSlot.position.y = Math.sin(t * 2.0) * 0.14;
+      modelSlot.position.z = Math.sin(t * 1.4) * 0.2 + boost * 0.45;
 
-      if (activeRefs.type === 'magic') {
+      // Hide generic orbital torus rings on Dungeon Gate & [SYSTEM] Hologram so silhouettes stay razor-clean
+      const showOuterRings = !isSoloNow || activeRefs.type === 'solo_monarch';
+      ring1.visible = showOuterRings;
+      ring2.visible = !isSoloNow;
+
+      if (activeRefs.type === 'solo_monarch') {
+        // Lub-dub Black Heartbeat + hovering Gothic Sovereign Crown + rising ARISE tendrils
+        const beat = Math.pow(Math.max(0, Math.sin(t * 3.6)), 6) * 0.14 + boost * 0.22;
+        activeRefs.heartGroup.scale.setScalar(1 + beat);
+        activeRefs.heartGroup.rotation.y += dt * (0.75 + boost * 3.0);
+        activeRefs.heartGroup.rotation.x = Math.sin(t * 0.9) * 0.22;
+        activeRefs.heartCorona.material.opacity = 0.2 + beat * 1.4;
+        activeRefs.crownGroup.rotation.y -= dt * (0.45 + boost * 2.4);
+        activeRefs.crownGroup.position.y = 0.84 + Math.sin(t * 2.4) * 0.08 + boost * 0.18;
+        activeRefs.zenithGem.rotation.y += dt * 2.6;
+        activeRefs.tendrilGroup.rotation.y += dt * (0.95 + boost * 3.6);
+        activeRefs.tendrilMat.opacity = Math.min(0.95, 0.46 + Math.sin(t * 3.5) * 0.12 + boost * 0.4);
+        activeRefs.wingsGroup.rotation.y -= dt * (0.65 + boost * 2.8);
+      } else if (activeRefs.type === 'solo_gate') {
+        // Swirling S-Rank Dungeon Gate vortex + zero-gravity floating obsidian monolith debris
+        activeRefs.vortexFront.rotation.z -= dt * (1.2 + boost * 5.2);
+        activeRefs.vortexBack.rotation.z += dt * (0.85 + boost * 4.0);
+        activeRefs.vortexFront.scale.setScalar(1 + Math.sin(t * 3.2) * 0.03 + boost * 0.14);
+        activeRefs.tunnelGroup.rotation.z += dt * (0.35 + boost * 1.8);
+        activeRefs.rocks.forEach((rock, idx) => {
+          const a = rock.userData.angle + t * rock.userData.speed * (1 + boost * 2.4);
+          const rad = rock.userData.rad + Math.sin(t * 1.8 + idx) * 0.08 + boost * 0.28;
+          rock.position.set(
+            Math.cos(a) * rad,
+            Math.sin(a) * rad,
+            rock.userData.baseZ + Math.cos(t * 2.0 + idx) * 0.12
+          );
+          rock.rotation.x += dt * (0.7 + idx * 0.08);
+          rock.rotation.y += dt * (0.9 + idx * 0.06);
+        });
+      } else if (activeRefs.type === 'solo_system') {
+        // Spinning [SYSTEM] Tesseract + 3 orbiting 3D Holographic Solo Leveling UI Windows
+        activeRefs.innerGroup.rotation.x += dt * (0.8 + boost * 3.2);
+        activeRefs.innerGroup.rotation.y += dt * (1.1 + boost * 3.6);
+        activeRefs.outerGroup.rotation.x -= dt * (0.45 + boost * 2.0);
+        activeRefs.outerGroup.rotation.y -= dt * (0.65 + boost * 2.5);
+        activeRefs.panelsGroup.rotation.y += dt * (0.38 + boost * 2.2);
+        activeRefs.panels.forEach((panel, idx) => {
+          const rad = panel.userData.radius + boost * 0.35;
+          panel.position.set(
+            Math.cos(panel.userData.baseAngle) * rad,
+            panel.userData.baseY + Math.sin(t * 2.2 + idx * 2.1) * 0.08,
+            Math.sin(panel.userData.baseAngle) * rad
+          );
+        });
+        activeRefs.floorRing.rotation.z -= dt * (0.5 + boost * 2.4);
+      } else if (activeRefs.type === 'magic') {
         activeRefs.sealGroup.rotation.z -= dt * (0.45 + boost * 3.0);
         activeRefs.baseSeal.rotation.y += dt * (0.7 + boost * 3.5);
         activeRefs.helixGroup.rotation.y -= dt * (1.25 + boost * 4.0);

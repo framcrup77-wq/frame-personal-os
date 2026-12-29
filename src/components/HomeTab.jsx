@@ -39,9 +39,9 @@ const BC_CORE_FORMS = [
 ];
 
 const SL_CORE_FORMS = [
-  { id: 'sword', label: 'เขี้ยวคากะ' },
-  { id: 'magic', label: 'อาณาเขตเงา' },
-  { id: 'twinblade', label: 'มีดคู่เงา' },
+  { id: 'sword', label: 'มงกุฎเงา' },
+  { id: 'magic', label: 'เกตระดับ S' },
+  { id: 'twinblade', label: 'หน้าต่าง SYSTEM' },
 ];
 
 const TOPIC_THAI = {
