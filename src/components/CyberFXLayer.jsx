@@ -1,10 +1,11 @@
 import React, { useEffect, useRef } from 'react';
 
-export function CyberFXLayer({ enabled = true, examMode = false }) {
+export function CyberFXLayer({ enabled = true, examMode = false, animeTheme = 'clover' }) {
   const bgCanvasRef = useRef(null);
   const clickCanvasRef = useRef(null);
+  const isSolo = animeTheme === 'solo';
 
-  // 1. Ambient Background Embers & Anti-Magic Streaks (z-0)
+  // 1. Ambient Background Embers & Shadow/Anti-Magic Streaks (z-0)
   useEffect(() => {
     if (!enabled) return undefined;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -32,7 +33,7 @@ export function CyberFXLayer({ enabled = true, examMode = false }) {
       vx: (Math.random() - 0.5) * 0.36,
       vy: -(0.18 + Math.random() * 0.42),
       r: 1.2 + Math.random() * 2.1,
-      hue: i % 3 === 0 ? 'crimson' : i % 3 === 1 ? 'gold' : 'ember',
+      hue: i % 3 === 0 ? 'primary' : i % 3 === 1 ? 'secondary' : 'ember',
       alpha: 0.28 + Math.random() * 0.55,
     }));
 
@@ -63,15 +64,21 @@ export function CyberFXLayer({ enabled = true, examMode = false }) {
           n.x = Math.random() * width;
         }
 
-        const color = examMode
-          ? n.hue === 'gold'
-            ? `rgba(245, 185, 66, ${n.alpha})`
-            : `rgba(255, 77, 77, ${n.alpha * 0.85})`
-          : n.hue === 'crimson'
-            ? `rgba(255, 46, 76, ${n.alpha})`
-            : n.hue === 'gold'
-              ? `rgba(232, 190, 90, ${n.alpha})`
-              : `rgba(251, 113, 133, ${n.alpha * 0.85})`;
+        const color = isSolo
+          ? n.hue === 'primary'
+            ? `rgba(56, 189, 248, ${n.alpha})`
+            : n.hue === 'secondary'
+              ? `rgba(186, 230, 253, ${n.alpha})`
+              : `rgba(14, 165, 233, ${n.alpha * 0.85})`
+          : examMode
+            ? n.hue === 'secondary'
+              ? `rgba(245, 185, 66, ${n.alpha})`
+              : `rgba(255, 77, 77, ${n.alpha * 0.85})`
+            : n.hue === 'primary'
+              ? `rgba(255, 46, 76, ${n.alpha})`
+              : n.hue === 'secondary'
+                ? `rgba(232, 190, 90, ${n.alpha})`
+                : `rgba(251, 113, 133, ${n.alpha * 0.85})`;
 
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
@@ -86,9 +93,11 @@ export function CyberFXLayer({ enabled = true, examMode = false }) {
           ctx.beginPath();
           ctx.moveTo(n.x, n.y);
           ctx.lineTo(pointer.x, pointer.y);
-          ctx.strokeStyle = examMode
-            ? `rgba(245, 185, 66, ${lineAlpha})`
-            : `rgba(255, 46, 76, ${lineAlpha})`;
+          ctx.strokeStyle = isSolo
+            ? `rgba(56, 189, 248, ${lineAlpha})`
+            : examMode
+              ? `rgba(245, 185, 66, ${lineAlpha})`
+              : `rgba(255, 46, 76, ${lineAlpha})`;
           ctx.lineWidth = 0.85;
           ctx.stroke();
         }
@@ -107,9 +116,15 @@ export function CyberFXLayer({ enabled = true, examMode = false }) {
         const tailX = slash.x - slash.vx * 12;
         const tailY = slash.y - slash.vy * 12;
         const grad = ctx.createLinearGradient(slash.x, slash.y, tailX, tailY);
-        grad.addColorStop(0, `rgba(255, 224, 150, ${slash.life * 0.9})`);
-        grad.addColorStop(0.35, `rgba(255, 46, 76, ${slash.life * 0.65})`);
-        grad.addColorStop(1, 'rgba(255, 46, 76, 0)');
+        if (isSolo) {
+          grad.addColorStop(0, `rgba(224, 242, 254, ${slash.life * 0.92})`);
+          grad.addColorStop(0.35, `rgba(56, 189, 248, ${slash.life * 0.72})`);
+          grad.addColorStop(1, 'rgba(2, 132, 199, 0)');
+        } else {
+          grad.addColorStop(0, `rgba(255, 224, 150, ${slash.life * 0.9})`);
+          grad.addColorStop(0.35, `rgba(255, 46, 76, ${slash.life * 0.65})`);
+          grad.addColorStop(1, 'rgba(255, 46, 76, 0)');
+        }
         ctx.beginPath();
         ctx.moveTo(slash.x, slash.y);
         ctx.lineTo(tailX, tailY);
@@ -134,7 +149,7 @@ export function CyberFXLayer({ enabled = true, examMode = false }) {
       window.removeEventListener('resize', onResize);
       window.removeEventListener('pointermove', onMove);
     };
-  }, [enabled, examMode]);
+  }, [enabled, examMode, isSolo]);
 
   // 2. Global Foreground Click Aura, Energy Slash & Magic Sparks (z-[120], on-demand loop)
   useEffect(() => {
@@ -182,18 +197,22 @@ export function CyberFXLayer({ enabled = true, examMode = false }) {
         const ease = 1 - Math.pow(1 - age, 3);
         const fade = 1 - age;
 
-        // Soft radial magic flash at origin
-        const flashR = (10 + ease * (b.strong ? 36 : 26));
+        const flashR = 10 + ease * (b.strong ? 36 : 26);
         const flashGrad = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, flashR);
-        flashGrad.addColorStop(0, `rgba(255, 232, 163, ${fade * 0.55})`);
-        flashGrad.addColorStop(0.45, `rgba(255, 46, 76, ${fade * 0.32})`);
-        flashGrad.addColorStop(1, 'rgba(255, 46, 76, 0)');
+        if (isSolo) {
+          flashGrad.addColorStop(0, `rgba(224, 242, 254, ${fade * 0.58})`);
+          flashGrad.addColorStop(0.45, `rgba(56, 189, 248, ${fade * 0.36})`);
+          flashGrad.addColorStop(1, 'rgba(2, 132, 199, 0)');
+        } else {
+          flashGrad.addColorStop(0, `rgba(255, 232, 163, ${fade * 0.55})`);
+          flashGrad.addColorStop(0.45, `rgba(255, 46, 76, ${fade * 0.32})`);
+          flashGrad.addColorStop(1, 'rgba(255, 46, 76, 0)');
+        }
         ctx.beginPath();
         ctx.arc(b.x, b.y, flashR, 0, Math.PI * 2);
         ctx.fillStyle = flashGrad;
         ctx.fill();
 
-        // Outer expanding Crimson-Gold Arcane Ring
         const ringR = 6 + ease * (b.strong ? 52 : 38);
         ctx.save();
         ctx.translate(b.x, b.y);
@@ -201,28 +220,38 @@ export function CyberFXLayer({ enabled = true, examMode = false }) {
 
         ctx.beginPath();
         ctx.arc(0, 0, ringR, 0, Math.PI * 2);
-        ctx.strokeStyle = b.strong
-          ? `rgba(232, 190, 90, ${fade * 0.92})`
-          : `rgba(255, 46, 76, ${fade * 0.85})`;
+        ctx.strokeStyle = isSolo
+          ? b.strong
+            ? `rgba(186, 230, 253, ${fade * 0.94})`
+            : `rgba(56, 189, 248, ${fade * 0.88})`
+          : b.strong
+            ? `rgba(232, 190, 90, ${fade * 0.92})`
+            : `rgba(255, 46, 76, ${fade * 0.85})`;
         ctx.lineWidth = Math.max(0.8, 2.4 * fade);
         ctx.stroke();
 
-        // Inner dashed rune circle
         ctx.beginPath();
         ctx.setLineDash([4, 5]);
         ctx.arc(0, 0, ringR * 0.68, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(255, 46, 76, ${fade * 0.72})`;
+        ctx.strokeStyle = isSolo
+          ? `rgba(56, 189, 248, ${fade * 0.78})`
+          : `rgba(255, 46, 76, ${fade * 0.72})`;
         ctx.lineWidth = 1.2;
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // Sharp Anti-Magic Energy Slash Gleam across click point
         const slashLen = (b.strong ? 38 : 26) * (0.4 + ease * 0.8);
         ctx.rotate(b.slashAngle);
         const slashGrad = ctx.createLinearGradient(-slashLen, 0, slashLen, 0);
-        slashGrad.addColorStop(0, 'rgba(255, 46, 76, 0)');
-        slashGrad.addColorStop(0.5, `rgba(255, 240, 190, ${fade * 0.95})`);
-        slashGrad.addColorStop(1, 'rgba(255, 46, 76, 0)');
+        if (isSolo) {
+          slashGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+          slashGrad.addColorStop(0.5, `rgba(224, 242, 254, ${fade * 0.96})`);
+          slashGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        } else {
+          slashGrad.addColorStop(0, 'rgba(255, 46, 76, 0)');
+          slashGrad.addColorStop(0.5, `rgba(255, 240, 190, ${fade * 0.95})`);
+          slashGrad.addColorStop(1, 'rgba(255, 46, 76, 0)');
+        }
         ctx.beginPath();
         ctx.moveTo(-slashLen, 0);
         ctx.lineTo(slashLen, 0);
@@ -231,7 +260,6 @@ export function CyberFXLayer({ enabled = true, examMode = false }) {
         ctx.stroke();
         ctx.restore();
 
-        // Radial Crimson & Gold Energy Sparks
         for (let s = 0; s < b.sparks.length; s++) {
           const sp = b.sparks[s];
           const dist = sp.speed * ease;
@@ -244,9 +272,13 @@ export function CyberFXLayer({ enabled = true, examMode = false }) {
           ctx.beginPath();
           ctx.moveTo(tx, ty);
           ctx.lineTo(px, py);
-          ctx.strokeStyle = sp.gold
-            ? `rgba(243, 207, 122, ${fade * 0.95})`
-            : `rgba(255, 46, 76, ${fade * 0.95})`;
+          ctx.strokeStyle = isSolo
+            ? sp.gold
+              ? `rgba(224, 242, 254, ${fade * 0.96})`
+              : `rgba(56, 189, 248, ${fade * 0.96})`
+            : sp.gold
+              ? `rgba(243, 207, 122, ${fade * 0.95})`
+              : `rgba(255, 46, 76, ${fade * 0.95})`;
           ctx.lineWidth = sp.size * fade;
           ctx.lineCap = 'round';
           ctx.stroke();
@@ -298,7 +330,7 @@ export function CyberFXLayer({ enabled = true, examMode = false }) {
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointerdown', onPointerDown);
     };
-  }, [enabled]);
+  }, [enabled, isSolo]);
 
   if (!enabled) return null;
 

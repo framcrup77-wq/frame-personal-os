@@ -28,6 +28,7 @@ function handleSpotlightMove(e) {
 }
 
 export function AccountingHubTab({
+  animeTheme = 'solo',
   section = 'lessons',
   onSectionChange,
   autoStartMode,
@@ -57,6 +58,7 @@ export function AccountingHubTab({
   onImportQuestionsJSON,
   onMarkFlashcard,
 }) {
+  const isSolo = animeTheme === 'solo';
   const sections = [
     { id: 'lessons', label: 'บทเรียน & แผนผัง', icon: Layers, badge: dueCount },
     { id: 'daily', label: 'ฝึกสอบ 10 ข้อ', icon: FileCheck2, badge: 0 },
@@ -89,10 +91,21 @@ export function AccountingHubTab({
         {/* Top Live Telemetry Strip */}
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08]">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-2 font-mono text-[11px] font-bold tracking-[0.16em] text-amber-200 uppercase">
-              <span className="relative w-2 h-2 rounded-full bg-[#ff2e4c] text-[#ff2e4c] arcane-beacon" />
-              <Cpu className="w-3.5 h-3.5 text-[#e8be5a]" strokeWidth={1.8} />
-              <span>GRIMOIRE // ACCOUNTING OS</span>
+            <span
+              className={`inline-flex items-center gap-2 font-mono text-[11px] font-bold tracking-[0.16em] uppercase ${
+                isSolo ? 'text-sky-200' : 'text-amber-200'
+              }`}
+            >
+              <span
+                className={`relative w-2 h-2 rounded-full arcane-beacon ${
+                  isSolo ? 'bg-[#38bdf8] text-[#38bdf8]' : 'bg-[#ff2e4c] text-[#ff2e4c]'
+                }`}
+              />
+              <Cpu
+                className={`w-3.5 h-3.5 ${isSolo ? 'text-sky-300' : 'text-[#e8be5a]'}`}
+                strokeWidth={1.8}
+              />
+              <span>{isSolo ? '[SYSTEM] // ACCOUNTING OS' : 'GRIMOIRE // ACCOUNTING OS'}</span>
             </span>
             <span className="hidden sm:inline text-white/20">·</span>
             <span className="hidden sm:inline-flex items-center gap-1.5 font-mono text-[11px] text-slate-300">
@@ -113,9 +126,16 @@ export function AccountingHubTab({
               sfx.lock();
               onOpenCheatSheet?.();
             }}
-            className="cursor-pointer min-h-[36px] px-3 py-1 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-300/45 text-amber-100 hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-all active:scale-95 shrink-0"
+            className={`cursor-pointer min-h-[36px] px-3 py-1 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-all active:scale-95 shrink-0 ${
+              isSolo
+                ? 'bg-sky-400/15 hover:bg-sky-400/25 border-sky-300/45 text-sky-100 hover:text-white'
+                : 'bg-amber-400/15 hover:bg-amber-400/25 border-amber-300/45 text-amber-100 hover:text-white'
+            }`}
           >
-            <BookOpen className="w-3.5 h-3.5 text-[#e8be5a]" strokeWidth={1.8} />
+            <BookOpen
+              className={`w-3.5 h-3.5 ${isSolo ? 'text-sky-300' : 'text-[#e8be5a]'}`}
+              strokeWidth={1.8}
+            />
             <span>สูตรบัญชี</span>
           </button>
         </div>
@@ -142,19 +162,29 @@ export function AccountingHubTab({
                 }}
                 className={`cursor-pointer min-h-[42px] px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-all active:scale-95 ${
                   active
-                    ? 'bg-gradient-to-r from-[#be123c] via-[#d94626] to-[#d97706] border-amber-300/70 text-white font-bold'
-                    : 'bg-black/35 border-white/10 text-slate-300 hover:text-white hover:bg-white/[0.08] hover:border-amber-300/35'
+                    ? isSolo
+                      ? 'hud-btn-solid border-sky-300/70 text-white font-bold'
+                      : 'bg-gradient-to-r from-[#be123c] via-[#d94626] to-[#d97706] border-amber-300/70 text-white font-bold'
+                    : isSolo
+                      ? 'bg-black/35 border-white/10 text-slate-300 hover:text-white hover:bg-white/[0.08] hover:border-sky-300/35'
+                      : 'bg-black/35 border-white/10 text-slate-300 hover:text-white hover:bg-white/[0.08] hover:border-amber-300/35'
                 }`}
               >
                 <Icon
-                  className={`w-4 h-4 shrink-0 ${active ? 'text-amber-100' : 'text-slate-400'}`}
+                  className={`w-4 h-4 shrink-0 ${
+                    active ? (isSolo ? 'text-sky-100' : 'text-amber-100') : 'text-slate-400'
+                  }`}
                   strokeWidth={active ? 2 : 1.7}
                 />
                 <span>{item.label}</span>
                 {item.badge > 0 && (
                   <span
                     className={`min-w-[19px] h-[19px] px-1.5 rounded-full font-mono text-[10px] font-bold flex items-center justify-center ${
-                      active ? 'bg-black/40 text-amber-200 border border-amber-200/30' : 'bg-[#be123c] text-white'
+                      active
+                        ? isSolo
+                          ? 'bg-black/40 text-sky-200 border border-sky-200/35'
+                          : 'bg-black/40 text-amber-200 border border-amber-200/30'
+                        : 'bg-[#be123c] text-white'
                     }`}
                   >
                     {item.badge}

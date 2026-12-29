@@ -2,56 +2,88 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
 /**
- * Helper: Build a procedurally sculpted 3D Anti-Magic Greatsword (Demon-Slayer style)
+ * Helper: Build a procedurally sculpted 3D Weapon
+ * - Black Clover: Anti-Magic Greatsword (Demon-Slayer style)
+ * - Solo Leveling: Kasaka's Venom Fang / Shadow Monarch curved assassin dagger-blade
  */
-function buildAntiMagicSword({ scale = 1, edgeColor = 0xff2e4c, accentColor = 0xe8be5a, slim = false }) {
+function buildAntiMagicSword({
+  scale = 1,
+  edgeColor = 0xff2e4c,
+  accentColor = 0xe8be5a,
+  slim = false,
+  isSolo = false,
+}) {
   const sword = new THREE.Group();
 
-  const w = slim ? 0.17 : 0.36;
-  const bladeLen = slim ? 2.65 : 2.75;
-  const tipStart = bladeLen - (slim ? 0.44 : 0.58);
-
   const bladeShape = new THREE.Shape();
-  bladeShape.moveTo(-w, 0);
-  bladeShape.lineTo(w, 0);
-  bladeShape.lineTo(w * 0.92, tipStart);
-  bladeShape.lineTo(0, bladeLen);
-  bladeShape.lineTo(-w * 0.92, tipStart);
-  bladeShape.closePath();
+  let bladeLen = slim ? 2.65 : 2.75;
+  let w = slim ? 0.17 : 0.36;
+  let tipStart = bladeLen - (slim ? 0.44 : 0.58);
+
+  if (isSolo) {
+    // Sleek, sinister curved Shadow Monarch dagger-blade (Kasaka's Venom Fang style)
+    bladeLen = slim ? 2.55 : 2.82;
+    w = slim ? 0.15 : 0.22;
+    bladeShape.moveTo(-w * 0.72, 0);
+    bladeShape.lineTo(w * 0.95, 0);
+    bladeShape.lineTo(w * 0.62, bladeLen * 0.18);
+    bladeShape.lineTo(w * 1.12, bladeLen * 0.34);
+    bladeShape.quadraticCurveTo(w * 1.15, bladeLen * 0.72, 0.14, bladeLen);
+    bladeShape.quadraticCurveTo(-w * 0.65, bladeLen * 0.66, -w * 0.92, bladeLen * 0.24);
+    bladeShape.closePath();
+  } else {
+    bladeShape.moveTo(-w, 0);
+    bladeShape.lineTo(w, 0);
+    bladeShape.lineTo(w * 0.92, tipStart);
+    bladeShape.lineTo(0, bladeLen);
+    bladeShape.lineTo(-w * 0.92, tipStart);
+    bladeShape.closePath();
+  }
 
   const bladeGeo = new THREE.ExtrudeGeometry(bladeShape, {
-    depth: slim ? 0.055 : 0.095,
+    depth: slim ? 0.055 : isSolo ? 0.072 : 0.095,
     bevelEnabled: true,
-    bevelThickness: slim ? 0.032 : 0.06,
-    bevelSize: slim ? 0.038 : 0.065,
+    bevelThickness: slim ? 0.032 : 0.05,
+    bevelSize: slim ? 0.036 : 0.052,
     bevelSegments: 2,
   });
-  bladeGeo.translate(0, 0, slim ? -0.028 : -0.048);
+  bladeGeo.translate(0, 0, slim ? -0.028 : isSolo ? -0.036 : -0.048);
 
   const bladeMat = new THREE.MeshPhysicalMaterial({
-    color: 0x130d16,
-    emissive: 0x380814,
-    emissiveIntensity: 0.72,
-    metalness: 0.9,
-    roughness: 0.16,
+    color: isSolo ? 0x071226 : 0x130d16,
+    emissive: isSolo ? 0x06315e : 0x380814,
+    emissiveIntensity: isSolo ? 0.92 : 0.72,
+    metalness: 0.92,
+    roughness: 0.14,
     clearcoat: 1.0,
   });
   sword.add(new THREE.Mesh(bladeGeo, bladeMat));
 
-  // Luminous Anti-Magic Edge Aura tracing the blade outline
+  // Luminous Edge Aura tracing the blade silhouette
   const auraShape = new THREE.Shape();
-  const aw = w + (slim ? 0.065 : 0.105);
-  auraShape.moveTo(-aw, -0.02);
-  auraShape.lineTo(aw, -0.02);
-  auraShape.lineTo(aw * 0.92, tipStart + 0.03);
-  auraShape.lineTo(0, bladeLen + 0.18);
-  auraShape.lineTo(-aw * 0.92, tipStart + 0.03);
-  auraShape.closePath();
+  if (isSolo) {
+    const aw = w + (slim ? 0.065 : 0.095);
+    auraShape.moveTo(-aw * 0.78, -0.02);
+    auraShape.lineTo(aw * 1.04, -0.02);
+    auraShape.lineTo(aw * 0.72, bladeLen * 0.18);
+    auraShape.lineTo(aw * 1.24, bladeLen * 0.34);
+    auraShape.quadraticCurveTo(aw * 1.28, bladeLen * 0.74, 0.16, bladeLen + 0.19);
+    auraShape.quadraticCurveTo(-aw * 0.76, bladeLen * 0.68, -aw * 1.02, bladeLen * 0.24);
+    auraShape.closePath();
+  } else {
+    const aw = w + (slim ? 0.065 : 0.105);
+    auraShape.moveTo(-aw, -0.02);
+    auraShape.lineTo(aw, -0.02);
+    auraShape.lineTo(aw * 0.92, tipStart + 0.03);
+    auraShape.lineTo(0, bladeLen + 0.18);
+    auraShape.lineTo(-aw * 0.92, tipStart + 0.03);
+    auraShape.closePath();
+  }
 
   const auraMat = new THREE.MeshBasicMaterial({
     color: edgeColor,
     transparent: true,
-    opacity: 0.48,
+    opacity: isSolo ? 0.56 : 0.48,
     side: THREE.DoubleSide,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
@@ -62,33 +94,37 @@ function buildAntiMagicSword({ scale = 1, edgeColor = 0xff2e4c, accentColor = 0x
   const spineMat = new THREE.MeshStandardMaterial({
     color: edgeColor,
     emissive: edgeColor,
-    emissiveIntensity: 1.8,
+    emissiveIntensity: isSolo ? 2.1 : 1.8,
     metalness: 0.4,
-    roughness: 0.18,
+    roughness: 0.16,
   });
   const spineMesh = new THREE.Mesh(
-    new THREE.BoxGeometry(slim ? 0.032 : 0.058, bladeLen * 0.74, slim ? 0.14 : 0.22),
+    new THREE.BoxGeometry(slim ? 0.032 : isSolo ? 0.044 : 0.058, bladeLen * 0.72, slim ? 0.14 : 0.19),
     spineMat
   );
-  spineMesh.position.y = bladeLen * 0.41;
+  spineMesh.position.set(isSolo ? 0.04 : 0, bladeLen * 0.41, 0);
+  if (isSolo) spineMesh.rotation.z = -0.04;
   sword.add(spineMesh);
 
-  // Sculpted Winged Crossguard (Antique Gold)
+  // Sculpted Winged Crossguard (Ice Silver / Sapphire in Solo, Antique Gold in Clover)
   const guardMat = new THREE.MeshStandardMaterial({
     color: accentColor,
-    emissive: 0x8a580a,
-    emissiveIntensity: 0.65,
+    emissive: isSolo ? 0x0369a1 : 0x8a580a,
+    emissiveIntensity: isSolo ? 0.85 : 0.65,
     metalness: 0.92,
-    roughness: 0.18,
+    roughness: 0.16,
   });
-  const guardMain = new THREE.Mesh(new THREE.BoxGeometry(slim ? 0.82 : 1.3, 0.16, 0.28), guardMat);
+  const guardMain = new THREE.Mesh(
+    new THREE.BoxGeometry(slim ? 0.78 : isSolo ? 1.05 : 1.3, 0.15, 0.26),
+    guardMat
+  );
   guardMain.position.y = -0.04;
   sword.add(guardMain);
 
   [-1, 1].forEach((dir) => {
-    const wing = new THREE.Mesh(new THREE.ConeGeometry(0.12, slim ? 0.36 : 0.52, 4), guardMat);
-    wing.position.set(dir * (slim ? 0.46 : 0.72), 0.06, 0);
-    wing.rotation.z = dir * -0.95;
+    const wing = new THREE.Mesh(new THREE.ConeGeometry(0.11, slim ? 0.36 : 0.5, 4), guardMat);
+    wing.position.set(dir * (slim ? 0.44 : isSolo ? 0.58 : 0.72), isSolo ? 0.12 : 0.06, 0);
+    wing.rotation.z = dir * (isSolo ? -0.62 : -0.95);
     sword.add(wing);
   });
 
@@ -96,25 +132,29 @@ function buildAntiMagicSword({ scale = 1, edgeColor = 0xff2e4c, accentColor = 0x
   const gemMat = new THREE.MeshStandardMaterial({
     color: edgeColor,
     emissive: edgeColor,
-    emissiveIntensity: 2.2,
+    emissiveIntensity: 2.35,
     metalness: 0.2,
     roughness: 0.1,
   });
-  const gem = new THREE.Mesh(new THREE.OctahedronGeometry(slim ? 0.12 : 0.17, 0), gemMat);
+  const gem = new THREE.Mesh(new THREE.OctahedronGeometry(slim ? 0.12 : 0.16, 0), gemMat);
   gem.position.set(0, -0.04, 0);
   gem.scale.set(1, 1.25, 1.38);
   sword.add(gem);
 
-  // Ribbed Hilt / Grip + Gold Bands
+  // Ribbed Hilt / Grip + Metallic Bands
   const hilt = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.078, 0.09, 0.94, 12),
-    new THREE.MeshStandardMaterial({ color: 0x1c1720, metalness: 0.35, roughness: 0.65 })
+    new THREE.CylinderGeometry(0.075, 0.088, 0.94, 12),
+    new THREE.MeshStandardMaterial({
+      color: isSolo ? 0x0c172a : 0x1c1720,
+      metalness: 0.38,
+      roughness: 0.6,
+    })
   );
   hilt.position.y = -0.55;
   sword.add(hilt);
 
   for (let i = 0; i < 3; i++) {
-    const band = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.019, 8, 20), guardMat);
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.019, 8, 20), guardMat);
     band.rotation.x = Math.PI / 2;
     band.position.y = -0.28 - i * 0.24;
     sword.add(band);
@@ -132,56 +172,81 @@ function buildAntiMagicSword({ scale = 1, edgeColor = 0xff2e4c, accentColor = 0x
 }
 
 /**
- * Helper: Build a 3D Layered Arcane Magic Circle + Rising Double-Helix Mana Vortex
+ * Helper: Build a 3D Layered Magic Circle + Rising Double-Helix Mana Vortex
+ * - Black Clover: 5-Pointed Crimson/Gold Five-Leaf Arcane Seal
+ * - Solo Leveling: 6-Pointed Electric Blue/Ice-Silver Monarch System Hexagram
  */
-function buildArcaneMagicConstruct() {
+function buildArcaneMagicConstruct(isSolo = false) {
   const magic = new THREE.Group();
 
-  const goldMat = new THREE.MeshStandardMaterial({
-    color: 0xe8be5a,
-    emissive: 0xc2861a,
-    emissiveIntensity: 1.25,
-    metalness: 0.85,
-    roughness: 0.16,
+  const primaryMat = new THREE.MeshStandardMaterial({
+    color: isSolo ? 0xbae6fd : 0xe8be5a,
+    emissive: isSolo ? 0x0284c7 : 0xc2861a,
+    emissiveIntensity: isSolo ? 1.38 : 1.25,
+    metalness: 0.86,
+    roughness: 0.15,
   });
 
-  const crimsonMat = new THREE.MeshStandardMaterial({
-    color: 0xff2e4c,
-    emissive: 0xe11d48,
-    emissiveIntensity: 1.55,
+  const secondaryMat = new THREE.MeshStandardMaterial({
+    color: isSolo ? 0x38bdf8 : 0xff2e4c,
+    emissive: isSolo ? 0x0ea5e9 : 0xe11d48,
+    emissiveIntensity: isSolo ? 1.75 : 1.55,
     metalness: 0.55,
     roughness: 0.18,
   });
 
   const sealGroup = new THREE.Group();
   sealGroup.add(
-    new THREE.Mesh(new THREE.TorusGeometry(1.78, 0.036, 16, 96), goldMat),
-    new THREE.Mesh(new THREE.TorusGeometry(1.46, 0.024, 14, 80), crimsonMat),
-    new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.026, 14, 64), goldMat)
+    new THREE.Mesh(new THREE.TorusGeometry(1.78, 0.036, 16, 96), primaryMat),
+    new THREE.Mesh(new THREE.TorusGeometry(1.46, 0.024, 14, 80), secondaryMat),
+    new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.026, 14, 64), primaryMat)
   );
 
-  // 5-Pointed Arcane Star Seal
-  const starPts = [];
-  for (let i = 0; i < 5; i++) {
-    const a = (i / 5) * Math.PI * 2 + Math.PI / 2;
-    starPts.push(new THREE.Vector3(Math.cos(a) * 1.44, Math.sin(a) * 1.44, 0));
+  if (isSolo) {
+    // 6-Pointed Shadow Monarch System Hexagram (2 interlocking triangles)
+    const hexPts = [];
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + Math.PI / 2;
+      hexPts.push(new THREE.Vector3(Math.cos(a) * 1.44, Math.sin(a) * 1.44, 0));
+    }
+    [
+      [0, 2, 4, 0],
+      [1, 3, 5, 1],
+    ].forEach((tri) => {
+      for (let i = 0; i < 3; i++) {
+        const curve = new THREE.LineCurve3(hexPts[tri[i]], hexPts[tri[i + 1]]);
+        sealGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 2, 0.024, 8, false), primaryMat));
+      }
+    });
+    hexPts.forEach((pt) => {
+      const node = new THREE.Mesh(new THREE.OctahedronGeometry(0.115, 0), secondaryMat);
+      node.position.copy(pt);
+      sealGroup.add(node);
+    });
+  } else {
+    // 5-Pointed Arcane Star Seal
+    const starPts = [];
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2 + Math.PI / 2;
+      starPts.push(new THREE.Vector3(Math.cos(a) * 1.44, Math.sin(a) * 1.44, 0));
+    }
+    const starOrder = [0, 2, 4, 1, 3, 0];
+    for (let i = 0; i < 5; i++) {
+      const curve = new THREE.LineCurve3(starPts[starOrder[i]], starPts[starOrder[i + 1]]);
+      sealGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 2, 0.024, 8, false), primaryMat));
+    }
+    starPts.forEach((pt) => {
+      const node = new THREE.Mesh(new THREE.OctahedronGeometry(0.115, 0), secondaryMat);
+      node.position.copy(pt);
+      sealGroup.add(node);
+    });
   }
-  const starOrder = [0, 2, 4, 1, 3, 0];
-  for (let i = 0; i < 5; i++) {
-    const curve = new THREE.LineCurve3(starPts[starOrder[i]], starPts[starOrder[i + 1]]);
-    sealGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 2, 0.024, 8, false), goldMat));
-  }
-  starPts.forEach((pt) => {
-    const node = new THREE.Mesh(new THREE.OctahedronGeometry(0.115, 0), crimsonMat);
-    node.position.copy(pt);
-    sealGroup.add(node);
-  });
   magic.add(sealGroup);
 
   const baseSeal = new THREE.Group();
-  const baseOuter = new THREE.Mesh(new THREE.TorusGeometry(2.02, 0.026, 12, 96), crimsonMat);
+  const baseOuter = new THREE.Mesh(new THREE.TorusGeometry(2.02, 0.026, 12, 96), secondaryMat);
   baseOuter.rotation.x = Math.PI / 2;
-  const baseInner = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.02, 12, 72), goldMat);
+  const baseInner = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.02, 12, 72), primaryMat);
   baseInner.rotation.x = Math.PI / 2;
   baseSeal.add(baseOuter, baseInner);
   baseSeal.position.y = -0.34;
@@ -200,16 +265,21 @@ function buildArcaneMagicConstruct() {
     helixGroup.add(
       new THREE.Mesh(
         new THREE.TubeGeometry(curve, 56, 0.034, 8, false),
-        idx === 0 ? crimsonMat : goldMat
+        idx === 0 ? secondaryMat : primaryMat
       )
     );
   });
   magic.add(helixGroup);
 
-  const coreCrystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.45, 0), crimsonMat);
+  const coreCrystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.45, 0), secondaryMat);
   const coreCage = new THREE.Mesh(
     new THREE.OctahedronGeometry(0.66, 0),
-    new THREE.MeshBasicMaterial({ color: 0xe8be5a, wireframe: true, transparent: true, opacity: 0.88 })
+    new THREE.MeshBasicMaterial({
+      color: isSolo ? 0xbae6fd : 0xe8be5a,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.88,
+    })
   );
   magic.add(coreCrystal, coreCage);
 
@@ -218,11 +288,12 @@ function buildArcaneMagicConstruct() {
 
 /**
  * Full-Viewport 3D WebGL Layer (fixed inset-0, zero container clipping!).
- * Particles, energy rings, shockwaves, and the 3D Sword / Magic Vortex
+ * Particles, energy rings, shockwaves, and the 3D Weapon / Magic Vortex
  * flow freely across the ENTIRE Home screen without any invisible wall.
  */
 export function HoloCore3D({
   coreForm = 'sword',
+  animeTheme = 'solo',
   overdriveSignal = 0,
   masteryPercent = 0,
   memoryPercent = 0,
@@ -235,6 +306,8 @@ export function HoloCore3D({
   const overdriveRef = useRef(0);
   const slashBurstRef = useRef(0);
   const rebuildModelRef = useRef(null);
+  const applyThemeRef = useRef(null);
+  const themeRef = useRef(animeTheme);
   const slashCallbackRef = useRef(onSlashTriggered);
   const [webglError, setWebglError] = useState(false);
 
@@ -260,16 +333,20 @@ export function HoloCore3D({
     };
   }, [masteryPercent, memoryPercent, dailySolved, weaknessRanking, mistakeCount]);
 
-  // Switch 3D construct cleanly when prop changes
+  // Switch 3D construct & palette cleanly when form or animeTheme changes
   useEffect(() => {
+    themeRef.current = animeTheme;
+    if (applyThemeRef.current) {
+      applyThemeRef.current(animeTheme);
+    }
     if (rebuildModelRef.current) {
       overdriveRef.current = Math.max(overdriveRef.current, 0.72);
       slashBurstRef.current = 0.85;
-      rebuildModelRef.current(coreForm);
+      rebuildModelRef.current(coreForm, animeTheme);
     }
-  }, [coreForm]);
+  }, [coreForm, animeTheme]);
 
-  // Trigger Devil Union shockwave when external button increments signal
+  // Trigger ARISE / Devil Union shockwave when external button increments signal
   useEffect(() => {
     if (overdriveSignal > 0) {
       overdriveRef.current = 1.0;
@@ -294,7 +371,7 @@ export function HoloCore3D({
     }
 
     const getCamParams = (w) => {
-      if (w < 640) return { z: 8.6, yOffset: 1.5, scale: 0.74 };
+      if (w < 640) return { z: 8.8, yOffset: 1.92, scale: 0.66 };
       if (w < 1024) return { z: 7.9, yOffset: 1.4, scale: 0.8 };
       return { z: 6.75, yOffset: 0.14, scale: 0.94 };
     };
@@ -315,11 +392,13 @@ export function HoloCore3D({
 
     scene.add(new THREE.AmbientLight(0xf1f5f9, 0.65));
 
-    const crimsonLight = new THREE.PointLight(0xff2e4c, 6.0, 32);
+    const initialSolo = themeRef.current === 'solo';
+
+    const crimsonLight = new THREE.PointLight(initialSolo ? 0x38bdf8 : 0xff2e4c, 6.0, 32);
     crimsonLight.position.set(-3.6, 2.6, 4.8);
     scene.add(crimsonLight);
 
-    const goldLight = new THREE.PointLight(0xe8be5a, 5.0, 30);
+    const goldLight = new THREE.PointLight(initialSolo ? 0xbae6fd : 0xe8be5a, 5.0, 30);
     goldLight.position.set(3.8, -2.0, 4.8);
     scene.add(goldLight);
 
@@ -346,7 +425,8 @@ export function HoloCore3D({
       });
     };
 
-    const buildModel = (type) => {
+    const buildModel = (type, theme = themeRef.current) => {
+      const isSolo = theme === 'solo';
       while (modelSlot.children.length > 0) {
         const c = modelSlot.children[0];
         modelSlot.remove(c);
@@ -355,16 +435,28 @@ export function HoloCore3D({
       activeRefs = {};
 
       if (type === 'magic') {
-        const constructed = buildArcaneMagicConstruct();
+        const constructed = buildArcaneMagicConstruct(isSolo);
         modelSlot.add(constructed.group);
         activeRefs = { type: 'magic', ...constructed };
       } else if (type === 'twinblade') {
         const twinGroup = new THREE.Group();
-        const leftBlade = buildAntiMagicSword({ scale: 0.94, edgeColor: 0xff2e4c, accentColor: 0xe8be5a, slim: true });
-        const rightBlade = buildAntiMagicSword({ scale: 0.94, edgeColor: 0xe8be5a, accentColor: 0xff2e4c, slim: true });
-        leftBlade.group.rotation.z = 0.5;
+        const leftBlade = buildAntiMagicSword({
+          scale: 0.94,
+          edgeColor: isSolo ? 0x38bdf8 : 0xff2e4c,
+          accentColor: isSolo ? 0xbae6fd : 0xe8be5a,
+          slim: true,
+          isSolo,
+        });
+        const rightBlade = buildAntiMagicSword({
+          scale: 0.94,
+          edgeColor: isSolo ? 0x0ea5e9 : 0xe8be5a,
+          accentColor: isSolo ? 0x7dd3fc : 0xff2e4c,
+          slim: true,
+          isSolo,
+        });
+        leftBlade.group.rotation.z = isSolo ? 0.44 : 0.5;
         leftBlade.group.position.x = 0.26;
-        rightBlade.group.rotation.z = -0.5;
+        rightBlade.group.rotation.z = isSolo ? -0.44 : -0.5;
         rightBlade.group.position.x = -0.26;
         rightBlade.group.position.z = 0.16;
         twinGroup.add(leftBlade.group, rightBlade.group);
@@ -376,7 +468,13 @@ export function HoloCore3D({
         };
       } else {
         const swordHolder = new THREE.Group();
-        const blade = buildAntiMagicSword({ scale: 1.02, edgeColor: 0xff2e4c, accentColor: 0xe8be5a, slim: false });
+        const blade = buildAntiMagicSword({
+          scale: 1.02,
+          edgeColor: isSolo ? 0x38bdf8 : 0xff2e4c,
+          accentColor: isSolo ? 0xbae6fd : 0xe8be5a,
+          slim: false,
+          isSolo,
+        });
         swordHolder.add(blade.group);
         swordHolder.rotation.z = -0.22;
         modelSlot.add(swordHolder);
@@ -388,13 +486,13 @@ export function HoloCore3D({
       }
     };
 
-    buildModel(coreForm);
+    buildModel(coreForm, themeRef.current);
     rebuildModelRef.current = buildModel;
 
     // 2 Wide Sweeping Halo Rings extending seamlessly into the full viewport
     const ring1Mat = new THREE.MeshStandardMaterial({
-      color: 0xe8be5a,
-      emissive: 0xa16207,
+      color: initialSolo ? 0xbae6fd : 0xe8be5a,
+      emissive: initialSolo ? 0x0284c7 : 0xa16207,
       emissiveIntensity: 0.88,
       metalness: 0.88,
       roughness: 0.2,
@@ -405,8 +503,8 @@ export function HoloCore3D({
     rootGroup.add(ring1);
 
     const ring2Mat = new THREE.MeshStandardMaterial({
-      color: 0xff2e4c,
-      emissive: 0xb91c1c,
+      color: initialSolo ? 0x38bdf8 : 0xff2e4c,
+      emissive: initialSolo ? 0x0369a1 : 0xb91c1c,
       emissiveIntensity: 0.98,
       metalness: 0.65,
       roughness: 0.22,
@@ -424,8 +522,8 @@ export function HoloCore3D({
     const shardGeo = new THREE.OctahedronGeometry(0.145, 0);
     const shardMeshes = Array.from({ length: 6 }, (_, i) => {
       const mat = new THREE.MeshStandardMaterial({
-        color: 0xe8be5a,
-        emissive: 0xe8be5a,
+        color: initialSolo ? 0x38bdf8 : 0xe8be5a,
+        emissive: initialSolo ? 0x38bdf8 : 0xe8be5a,
         emissiveIntensity: 0.92,
         metalness: 0.5,
         roughness: 0.2,
@@ -438,9 +536,9 @@ export function HoloCore3D({
       return mesh;
     });
 
-    // 3D Crescent Anti-Magic Slash Arc + Expanding Full-Viewport Shockwave Ring
+    // 3D Crescent Slash Arc + Expanding Full-Viewport Shockwave Ring
     const slashArcMat = new THREE.MeshBasicMaterial({
-      color: 0xff2e4c,
+      color: initialSolo ? 0x38bdf8 : 0xff2e4c,
       transparent: true,
       opacity: 0,
       side: THREE.DoubleSide,
@@ -451,7 +549,7 @@ export function HoloCore3D({
     scene.add(slashArc);
 
     const shockMat = new THREE.MeshBasicMaterial({
-      color: 0xe8be5a,
+      color: initialSolo ? 0xbae6fd : 0xe8be5a,
       transparent: true,
       opacity: 0,
       side: THREE.DoubleSide,
@@ -466,9 +564,13 @@ export function HoloCore3D({
     const basePositions = new Float32Array(orbitCount * 3);
     const orbitPositions = new Float32Array(orbitCount * 3);
     const orbitColors = new Float32Array(orbitCount * 3);
+
     const cRed = new THREE.Color(0xff2e4c);
     const cGold = new THREE.Color(0xe8be5a);
     const cEmber = new THREE.Color(0xfb7185);
+    const cSky = new THREE.Color(0x38bdf8);
+    const cIce = new THREE.Color(0xbae6fd);
+    const cSapphire = new THREE.Color(0x0284c7);
 
     for (let i = 0; i < orbitCount; i++) {
       // Spread wide horizontally across full 16:9 screen so mana floats everywhere!
@@ -484,11 +586,6 @@ export function HoloCore3D({
       orbitPositions[i * 3] = x;
       orbitPositions[i * 3 + 1] = y;
       orbitPositions[i * 3 + 2] = z;
-
-      const pick = i % 3 === 0 ? cRed : i % 3 === 1 ? cGold : cEmber;
-      orbitColors[i * 3] = pick.r;
-      orbitColors[i * 3 + 1] = pick.g;
-      orbitColors[i * 3 + 2] = pick.b;
     }
 
     const pGeo = new THREE.BufferGeometry();
@@ -516,10 +613,6 @@ export function HoloCore3D({
       streamPos[i * 3 + 1] = (Math.random() - 0.5) * 8.2;
       streamPos[i * 3 + 2] = -4.5 + Math.random() * 8.8;
       streamVel[i] = 0.65 + Math.random() * 1.4;
-      const pick = i % 2 === 0 ? cGold : cRed;
-      streamCol[i * 3] = pick.r;
-      streamCol[i * 3 + 1] = pick.g;
-      streamCol[i * 3 + 2] = pick.b;
     }
 
     const sGeo = new THREE.BufferGeometry();
@@ -535,6 +628,52 @@ export function HoloCore3D({
     });
     const depthStream = new THREE.Points(sGeo, sMat);
     scene.add(depthStream);
+
+    const applyThemeColors = (theme) => {
+      const isSolo = theme === 'solo';
+      crimsonLight.color.setHex(isSolo ? 0x38bdf8 : 0xff2e4c);
+      goldLight.color.setHex(isSolo ? 0xbae6fd : 0xe8be5a);
+
+      ring1Mat.color.setHex(isSolo ? 0xbae6fd : 0xe8be5a);
+      ring1Mat.emissive.setHex(isSolo ? 0x0284c7 : 0xa16207);
+
+      ring2Mat.color.setHex(isSolo ? 0x38bdf8 : 0xff2e4c);
+      ring2Mat.emissive.setHex(isSolo ? 0x0369a1 : 0xb91c1c);
+
+      slashArcMat.color.setHex(isSolo ? 0x38bdf8 : 0xff2e4c);
+      shockMat.color.setHex(isSolo ? 0xbae6fd : 0xe8be5a);
+
+      const pColAttr = pGeo.attributes.color;
+      for (let i = 0; i < orbitCount; i++) {
+        const pick = isSolo
+          ? i % 3 === 0
+            ? cSky
+            : i % 3 === 1
+              ? cIce
+              : cSapphire
+          : i % 3 === 0
+            ? cRed
+            : i % 3 === 1
+              ? cGold
+              : cEmber;
+        pColAttr.array[i * 3] = pick.r;
+        pColAttr.array[i * 3 + 1] = pick.g;
+        pColAttr.array[i * 3 + 2] = pick.b;
+      }
+      pColAttr.needsUpdate = true;
+
+      const sColAttr = sGeo.attributes.color;
+      for (let i = 0; i < streamCount; i++) {
+        const pick = isSolo ? (i % 2 === 0 ? cIce : cSky) : i % 2 === 0 ? cGold : cRed;
+        sColAttr.array[i * 3] = pick.r;
+        sColAttr.array[i * 3 + 1] = pick.g;
+        sColAttr.array[i * 3 + 2] = pick.b;
+      }
+      sColAttr.needsUpdate = true;
+    };
+
+    applyThemeColors(themeRef.current);
+    applyThemeRef.current = applyThemeColors;
 
     // Drag-to-Orbit + Tap-to-Slash on open canvas + Full-Viewport Mouse Parallax
     let dragging = false;
@@ -601,6 +740,7 @@ export function HoloCore3D({
     window.addEventListener('resize', onResize);
 
     const colGold = new THREE.Color(0xe8be5a);
+    const colSoloHealthy = new THREE.Color(0x38bdf8);
     const colAmber = new THREE.Color(0xf59e0b);
     const colCrimson = new THREE.Color(0xff2e4c);
 
@@ -612,6 +752,7 @@ export function HoloCore3D({
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.getElapsedTime();
       const live = liveDataRef.current;
+      const isSoloNow = themeRef.current === 'solo';
 
       const boost = overdriveRef.current;
       if (overdriveRef.current > 0.001) {
@@ -649,7 +790,7 @@ export function HoloCore3D({
         activeRefs.coreCrystal.rotation.x += dt * 1.1;
         activeRefs.coreCrystal.scale.setScalar(1 + Math.sin(t * 4) * 0.1 + boost * 0.28);
       } else if (activeRefs.auraMats) {
-        const auraPulse = 0.42 + Math.sin(t * 4.2) * 0.14 + boost * 0.48;
+        const auraPulse = 0.44 + Math.sin(t * 4.2) * 0.14 + boost * 0.48;
         activeRefs.auraMats.forEach((m) => {
           m.opacity = Math.min(0.95, auraPulse);
         });
@@ -661,15 +802,16 @@ export function HoloCore3D({
       ring2.rotation.z -= dt * 0.65 * speedMult;
 
       const ranking = live.weaknessRanking || [];
+      const healthyCol = isSoloNow ? colSoloHealthy : colGold;
       shardMeshes.forEach((m, idx) => {
         const topicStat = ranking[idx];
         const acc = topicStat && topicStat.attempted > 0 ? topicStat.accuracy : 80;
         const isWeak = acc < 68;
-        const targetColor = acc >= 80 ? colGold : acc >= 68 ? colAmber : colCrimson;
+        const targetColor = acc >= 80 ? healthyCol : acc >= 68 ? colAmber : colCrimson;
 
         m.material.color.lerp(targetColor, 0.1);
         m.material.emissive.lerp(targetColor, 0.1);
-        m.material.emissiveIntensity = isWeak ? 1.35 + Math.sin(t * 6 + idx) * 0.45 : 0.82;
+        m.material.emissiveIntensity = isWeak ? 1.35 + Math.sin(t * 6 + idx) * 0.45 : 0.85;
         m.scale.setScalar(isWeak ? 1.28 + Math.sin(t * 5 + idx) * 0.15 : 0.96);
 
         const a = m.userData.angle + t * (0.46 + idx * 0.03) * (1 + boost * 2.0);
@@ -765,7 +907,11 @@ export function HoloCore3D({
   return (
     <div
       ref={mountRef}
-      aria-label="โมเดล 3D แอนตี้เมจิกเต็มหน้าจอ ลากหมุนหรือแตะเพื่อฟัน"
+      aria-label={
+        animeTheme === 'solo'
+          ? 'โมเดล 3D จักรพรรดิเงาเต็มหน้าจอ ลากหมุนหรือแตะเพื่อฟัน'
+          : 'โมเดล 3D แอนตี้เมจิกเต็มหน้าจอ ลากหมุนหรือแตะเพื่อฟัน'
+      }
       className="fixed inset-0 z-[2] w-screen h-screen"
     />
   );

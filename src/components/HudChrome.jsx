@@ -60,6 +60,8 @@ function MobileTabItem({ tab, active, badgeCount, onSelect }) {
 export function HudChrome({
   activeTab,
   isExamMode = false,
+  animeTheme = 'solo',
+  onToggleAnimeTheme,
   onTabChange,
   streak,
   sfxEnabled,
@@ -69,6 +71,7 @@ export function HudChrome({
   mistakeCount,
   children,
 }) {
+  const isSolo = animeTheme === 'solo';
   const [clock, setClock] = useState(() => new Date());
   const [fxEnabled, setFxEnabled] = useState(() => {
     try {
@@ -109,14 +112,20 @@ export function HudChrome({
   });
 
   const accountingBadge = (dueCount || 0) + (mistakeCount || 0);
+  const brandLabel = isSolo ? 'FRAME // MONARCH' : 'FRAME // CLOVER';
+  const themeSwitchLabel = isSolo ? 'SOLO' : 'CLOVER';
+  const themeSwitchTitle = isSolo
+    ? 'สลับไปธีม Black Clover'
+    : 'สลับไปธีม Solo Leveling';
 
   return (
     <div
+      data-anime-theme={animeTheme}
       data-hud-mode={isExamMode ? 'exam' : 'default'}
       className="cockpit-backdrop min-h-screen flex flex-col relative"
     >
-      {/* Subtle Black Clover Anti-Magic Ember & Constellation Layer */}
-      <CyberFXLayer enabled={fxEnabled} examMode={isExamMode} />
+      {/* Subtle Ambient Ember & Click Magic Burst Layer */}
+      <CyberFXLayer enabled={fxEnabled} examMode={isExamMode} animeTheme={animeTheme} />
 
       {/* Mobile & iPad Portrait Slim Top Bar (borderless on Home, glass pill on inner tabs) */}
       <div className="lg:hidden sticky top-0 z-30 px-3 sm:px-5 pt-3 pb-1">
@@ -131,19 +140,42 @@ export function HudChrome({
               sfx.click();
               onTabChange('home');
             }}
-            className={`min-h-[36px] flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-bold shrink-0 whitespace-nowrap ${
+            className={`cursor-pointer min-h-[36px] flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-bold shrink-0 whitespace-nowrap ${
               activeTab === 'home'
-                ? 'text-rose-100'
-                : 'bg-rose-500/20 border border-rose-400/45 text-rose-100'
+                ? isSolo
+                  ? 'text-sky-100'
+                  : 'text-rose-100'
+                : isSolo
+                  ? 'bg-sky-500/20 border border-sky-400/45 text-sky-100'
+                  : 'bg-rose-500/20 border border-rose-400/45 text-rose-100'
             }`}
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#f3cf7a]" strokeWidth={1.8} />
-            <span>FRAME // CLOVER</span>
+            <Sparkles
+              className={`w-3.5 h-3.5 ${isSolo ? 'text-sky-300' : 'text-[#f3cf7a]'}`}
+              strokeWidth={1.8}
+            />
+            <span>{brandLabel}</span>
           </button>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="hidden sm:flex items-center gap-1 text-amber-200 text-xs font-semibold whitespace-nowrap">
-              <Flame className="w-3.5 h-3.5 text-rose-400" strokeWidth={1.8} />
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                sfx.lock();
+                onToggleAnimeTheme?.();
+              }}
+              title={themeSwitchTitle}
+              className={`cursor-pointer min-h-[32px] px-2.5 py-1 rounded-full border font-mono text-[10px] font-bold tracking-wider transition-colors whitespace-nowrap ${
+                isSolo
+                  ? 'bg-sky-500/18 border-sky-400/45 text-sky-200 hover:text-white'
+                  : 'bg-rose-500/18 border-amber-300/45 text-amber-200 hover:text-white'
+              }`}
+            >
+              {themeSwitchLabel}
+            </button>
+
+            <div className={`hidden sm:flex items-center gap-1 text-xs font-semibold whitespace-nowrap ${isSolo ? 'text-sky-200' : 'text-amber-200'}`}>
+              <Flame className={`w-3.5 h-3.5 ${isSolo ? 'text-sky-400' : 'text-rose-400'}`} strokeWidth={1.8} />
               <span>{streak} วัน</span>
             </div>
 
@@ -152,7 +184,7 @@ export function HudChrome({
               onClick={onToggleSfx}
               aria-pressed={sfxEnabled}
               aria-label={sfxEnabled ? 'ปิดเสียงปุ่มกด' : 'เปิดเสียงปุ่มกด'}
-              className="min-h-[36px] min-w-[36px] flex items-center justify-center px-2 py-1 text-slate-200"
+              className="cursor-pointer min-h-[36px] min-w-[36px] flex items-center justify-center px-2 py-1 text-slate-200"
             >
               {sfxEnabled ? (
                 <Volume2 className="w-4 h-4 hud-text" strokeWidth={1.8} />
@@ -169,7 +201,7 @@ export function HudChrome({
                 sfx.click();
                 onTabChange('vault');
               }}
-              className={`min-h-[36px] flex items-center gap-1.5 px-2 py-1 text-xs font-semibold whitespace-nowrap ${
+              className={`cursor-pointer min-h-[36px] flex items-center gap-1.5 px-2 py-1 text-xs font-semibold whitespace-nowrap ${
                 activeTab === 'vault' ? 'text-white' : 'text-slate-200'
               }`}
             >
@@ -184,17 +216,35 @@ export function HudChrome({
       {activeTab === 'home' && (
         <header className="hidden lg:flex relative z-20 w-full max-w-[1440px] mx-auto px-8 pt-5 pb-1 items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-2 text-sm font-bold tracking-widest text-rose-100">
-              <Sparkles className="w-4 h-4 text-[#f3cf7a]" strokeWidth={1.8} />
-              <span>FRAME // CLOVER</span>
+            <span className={`inline-flex items-center gap-2 text-sm font-bold tracking-widest ${isSolo ? 'text-sky-100' : 'text-rose-100'}`}>
+              <Sparkles className={`w-4 h-4 ${isSolo ? 'text-sky-300' : 'text-[#f3cf7a]'}`} strokeWidth={1.8} />
+              <span>{brandLabel}</span>
             </span>
             <span className="text-white/20">·</span>
-            <span className="font-mono text-xs text-slate-400">UTCC · บัญชี ปี 1</span>
+            <span className="font-mono text-xs text-slate-400">
+              {isSolo ? '[SYSTEM] UTCC · บัญชี ปี 1' : 'UTCC · บัญชี ปี 1'}
+            </span>
           </div>
 
-          <div className="flex items-center gap-4 text-xs text-slate-300">
-            <span className="inline-flex items-center gap-1.5 text-amber-200 font-semibold">
-              <Flame className="w-3.5 h-3.5 text-rose-400" strokeWidth={1.8} />
+          <div className="flex items-center gap-3.5 text-xs text-slate-300">
+            <button
+              type="button"
+              onClick={() => {
+                sfx.lock();
+                onToggleAnimeTheme?.();
+              }}
+              title={themeSwitchTitle}
+              className={`cursor-pointer px-3 py-1 rounded-full border font-mono text-[11px] font-bold tracking-wider transition-all active:scale-95 ${
+                isSolo
+                  ? 'bg-sky-500/18 border-sky-400/50 text-sky-200 hover:bg-sky-500/28 hover:text-white'
+                  : 'bg-rose-500/18 border-amber-300/45 text-amber-200 hover:bg-rose-500/28 hover:text-white'
+              }`}
+            >
+              ธีม: {isSolo ? 'SOLO LEVELING' : 'BLACK CLOVER'}
+            </button>
+
+            <span className={`inline-flex items-center gap-1.5 font-semibold ${isSolo ? 'text-sky-200' : 'text-amber-200'}`}>
+              <Flame className={`w-3.5 h-3.5 ${isSolo ? 'text-sky-400' : 'text-rose-400'}`} strokeWidth={1.8} />
               <span>{streak} วัน</span>
             </span>
 
@@ -203,8 +253,12 @@ export function HudChrome({
               onClick={toggleFx}
               aria-pressed={fxEnabled}
               title="เปิด/ปิดเอฟเฟกต์ออร่า"
-              className={`px-2 py-1 rounded-lg transition-colors font-mono text-xs ${
-                fxEnabled ? 'text-rose-200 hover:text-white' : 'text-slate-500 hover:text-slate-300'
+              className={`cursor-pointer px-2 py-1 rounded-lg transition-colors font-mono text-xs ${
+                fxEnabled
+                  ? isSolo
+                    ? 'text-sky-200 hover:text-white'
+                    : 'text-rose-200 hover:text-white'
+                  : 'text-slate-500 hover:text-slate-300'
               }`}
             >
               FX {fxEnabled ? 'ON' : 'OFF'}
@@ -215,7 +269,7 @@ export function HudChrome({
               onClick={onToggleSfx}
               aria-pressed={sfxEnabled}
               aria-label={sfxEnabled ? 'ปิดเสียงปุ่มกด' : 'เปิดเสียงปุ่มกด'}
-              className="p-1.5 rounded-lg text-slate-300 hover:text-white transition-colors"
+              className="cursor-pointer p-1.5 rounded-lg text-slate-300 hover:text-white transition-colors"
               title="เปิด/ปิดเสียงปุ่มกด"
             >
               {sfxEnabled ? (
@@ -254,14 +308,18 @@ export function HudChrome({
                   sfx.click();
                   onTabChange('home');
                 }}
-                className="w-full text-left px-3 py-2.5 rounded-xl bg-rose-500/14 border border-rose-400/35 hover:border-amber-300/50 transition-colors"
+                className={`cursor-pointer w-full text-left px-3 py-2.5 rounded-xl border transition-colors ${
+                  isSolo
+                    ? 'bg-sky-500/14 border-sky-400/40 hover:border-sky-300/70'
+                    : 'bg-rose-500/14 border-rose-400/35 hover:border-amber-300/50'
+                }`}
               >
-                <div className="flex items-center gap-2 text-xs font-bold text-rose-100">
-                  <Sparkles className="w-4 h-4 text-[#f3cf7a] shrink-0" strokeWidth={1.8} />
-                  <span className="tracking-wide">FRAME // CLOVER</span>
+                <div className={`flex items-center gap-2 text-xs font-bold ${isSolo ? 'text-sky-100' : 'text-rose-100'}`}>
+                  <Sparkles className={`w-4 h-4 shrink-0 ${isSolo ? 'text-sky-300' : 'text-[#f3cf7a]'}`} strokeWidth={1.8} />
+                  <span className="tracking-wide">{brandLabel}</span>
                 </div>
-                <div className="text-[11px] text-amber-200/80 mt-0.5 font-mono">
-                  UTCC · บัญชี ปี 1
+                <div className={`text-[11px] mt-0.5 font-mono ${isSolo ? 'text-sky-200/80' : 'text-amber-200/80'}`}>
+                  {isSolo ? '[SYSTEM] · บัญชี ปี 1' : 'UTCC · บัญชี ปี 1'}
                 </div>
               </button>
 
@@ -281,15 +339,19 @@ export function HudChrome({
                         sfx.click();
                         onTabChange(t.id);
                       }}
-                      className={`w-full min-h-[46px] px-3 py-2 rounded-xl flex items-center justify-between gap-2 border transition-all text-left ${
+                      className={`cursor-pointer w-full min-h-[46px] px-3 py-2 rounded-xl flex items-center justify-between gap-2 border transition-all text-left ${
                         active
-                          ? 'bg-rose-500/20 border-amber-300/55 text-white'
+                          ? isSolo
+                            ? 'bg-sky-500/20 border-sky-300/55 text-white'
+                            : 'bg-rose-500/20 border-amber-300/55 text-white'
                           : 'border-transparent text-slate-300 hover:text-white hover:bg-white/[0.05] hover:border-white/10'
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <Icon
-                          className={`w-4 h-4 shrink-0 ${active ? 'text-[#f3cf7a]' : 'text-slate-400'}`}
+                          className={`w-4 h-4 shrink-0 ${
+                            active ? (isSolo ? 'text-sky-300' : 'text-[#f3cf7a]') : 'text-slate-400'
+                          }`}
                           strokeWidth={active ? 2 : 1.7}
                         />
                         <div className="min-w-0">
@@ -316,14 +378,18 @@ export function HudChrome({
                     sfx.click();
                     onTabChange('vault');
                   }}
-                  className={`w-full min-h-[46px] px-3 py-2 rounded-xl flex items-center gap-2.5 border transition-all text-left ${
+                  className={`cursor-pointer w-full min-h-[46px] px-3 py-2 rounded-xl flex items-center gap-2.5 border transition-all text-left ${
                     activeTab === 'vault'
-                      ? 'bg-rose-500/20 border-amber-300/55 text-white'
+                      ? isSolo
+                        ? 'bg-sky-500/20 border-sky-300/55 text-white'
+                        : 'bg-rose-500/20 border-amber-300/55 text-white'
                       : 'border-transparent text-slate-300 hover:text-white hover:bg-white/[0.05] hover:border-white/10'
                   }`}
                 >
                   <Shield
-                    className={`w-4 h-4 shrink-0 ${activeTab === 'vault' ? 'text-[#f3cf7a]' : 'text-slate-400'}`}
+                    className={`w-4 h-4 shrink-0 ${
+                      activeTab === 'vault' ? (isSolo ? 'text-sky-300' : 'text-[#f3cf7a]') : 'text-slate-400'
+                    }`}
                     strokeWidth={activeTab === 'vault' ? 2 : 1.7}
                   />
                   <div className="min-w-0">
@@ -338,9 +404,33 @@ export function HudChrome({
 
             {/* Sidebar Utility Footer */}
             <div className="space-y-2.5 pt-3 border-t border-white/10">
+              {/* 1-Click Theme Switcher */}
+              <button
+                type="button"
+                onClick={() => {
+                  sfx.lock();
+                  onToggleAnimeTheme?.();
+                }}
+                title={themeSwitchTitle}
+                className={`cursor-pointer w-full min-h-[38px] px-3 py-1.5 rounded-xl border font-mono text-[11px] font-bold flex items-center justify-between gap-2 transition-colors ${
+                  isSolo
+                    ? 'bg-sky-500/16 border-sky-400/45 text-sky-100 hover:bg-sky-500/25'
+                    : 'bg-rose-500/16 border-amber-300/40 text-amber-100 hover:bg-rose-500/25'
+                }`}
+              >
+                <span>{isSolo ? 'SOLO LEVELING' : 'BLACK CLOVER'}</span>
+                <span className="text-[10px] opacity-80">สลับธีม</span>
+              </button>
+
               <div className="flex items-center justify-between gap-1.5">
-                <div className="flex-1 min-h-[36px] flex items-center justify-center gap-1 px-2 py-1 rounded-xl bg-amber-400/10 border border-amber-400/25 text-amber-200 text-xs font-semibold">
-                  <Flame className="w-3.5 h-3.5 text-rose-400" strokeWidth={1.8} />
+                <div
+                  className={`flex-1 min-h-[36px] flex items-center justify-center gap-1 px-2 py-1 rounded-xl border text-xs font-semibold ${
+                    isSolo
+                      ? 'bg-sky-500/10 border-sky-400/30 text-sky-200'
+                      : 'bg-amber-400/10 border-amber-400/25 text-amber-200'
+                  }`}
+                >
+                  <Flame className={`w-3.5 h-3.5 ${isSolo ? 'text-sky-400' : 'text-rose-400'}`} strokeWidth={1.8} />
                   <span>{streak} วัน</span>
                 </div>
 
@@ -349,9 +439,11 @@ export function HudChrome({
                   onClick={toggleFx}
                   aria-pressed={fxEnabled}
                   title="เปิด/ปิดเอฟเฟกต์ออร่า"
-                  className={`min-h-[36px] px-2.5 py-1 rounded-xl border text-xs font-semibold transition-colors ${
+                  className={`cursor-pointer min-h-[36px] px-2.5 py-1 rounded-xl border text-xs font-semibold transition-colors ${
                     fxEnabled
-                      ? 'bg-rose-500/20 border-rose-400/45 text-rose-100'
+                      ? isSolo
+                        ? 'bg-sky-500/20 border-sky-400/45 text-sky-100'
+                        : 'bg-rose-500/20 border-rose-400/45 text-rose-100'
                       : 'bg-white/[0.04] border-white/10 text-slate-400'
                   }`}
                 >
@@ -364,7 +456,7 @@ export function HudChrome({
                   aria-pressed={sfxEnabled}
                   aria-label={sfxEnabled ? 'ปิดเสียงปุ่มกด' : 'เปิดเสียงปุ่มกด'}
                   title="เปิด/ปิดเสียงปุ่มกด"
-                  className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl bg-white/[0.05] border border-white/10 hover:border-white/25 text-slate-200"
+                  className="cursor-pointer min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl bg-white/[0.05] border border-white/10 hover:border-white/25 text-slate-200"
                 >
                   {sfxEnabled ? (
                     <Volume2 className="w-4 h-4 hud-text" strokeWidth={1.8} />
@@ -392,7 +484,11 @@ export function HudChrome({
       {/* Mobile & iPad Portrait Bottom Dock (hidden on lg+ where Left Sidebar navigates) */}
       <nav
         aria-label="แถบเมนูหลัก"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0a080f]/95 backdrop-blur-xl border-t border-amber-300/20 px-2 py-1.5 flex items-center gap-1"
+        className={`lg:hidden fixed bottom-0 inset-x-0 z-30 backdrop-blur-xl border-t px-2 py-1.5 flex items-center gap-1 ${
+          isSolo
+            ? 'bg-[#040915]/95 border-sky-400/25'
+            : 'bg-[#0a080f]/95 border-amber-300/20'
+        }`}
       >
         {NAV_TABS.map((tab) => (
           <MobileTabItem

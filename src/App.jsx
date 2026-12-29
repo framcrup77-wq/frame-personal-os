@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useFrameOS } from './hooks/useFrameOS';
 import { HudChrome } from './components/HudChrome';
 import { HomeTab } from './components/HomeTab';
@@ -9,6 +9,8 @@ import { DataStackTab } from './components/DataStackTab';
 import { DiscoverTab } from './components/DiscoverTab';
 import { CheatSheetModal } from './components/CheatSheetModal';
 
+const ANIME_THEME_KEY = 'frame_personal_os_anime_theme_v1';
+
 export default function App() {
   const os = useFrameOS();
   const [activeTab, setActiveTab] = useState('home');
@@ -16,6 +18,27 @@ export default function App() {
   const [examAutoStart, setExamAutoStart] = useState(null);
   const [discoverSubTab, setDiscoverSubTab] = useState('music');
   const [cheatOpen, setCheatOpen] = useState(false);
+  const [animeTheme, setAnimeTheme] = useState(() => {
+    try {
+      const saved = localStorage.getItem(ANIME_THEME_KEY);
+      return saved === 'clover' || saved === 'solo' ? saved : 'solo';
+    } catch {
+      return 'solo';
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-anime-theme', animeTheme);
+    try {
+      localStorage.setItem(ANIME_THEME_KEY, animeTheme);
+    } catch {
+      // ignore
+    }
+  }, [animeTheme]);
+
+  const handleToggleAnimeTheme = () => {
+    setAnimeTheme((prev) => (prev === 'solo' ? 'clover' : 'solo'));
+  };
 
   const handleOpenAccounting = (section = 'lessons') => {
     setAccountingSection(section);
@@ -58,6 +81,8 @@ export default function App() {
       <HudChrome
         activeTab={activeTab}
         isExamMode={isExamMode}
+        animeTheme={animeTheme}
+        onToggleAnimeTheme={handleToggleAnimeTheme}
         onTabChange={setActiveTab}
         streak={os.state.profile.streak}
         sfxEnabled={os.state.sfxEnabled}
@@ -68,6 +93,7 @@ export default function App() {
       >
         {activeTab === 'home' && (
           <HomeTab
+            animeTheme={animeTheme}
             profile={os.state.profile}
             overallAccuracy={os.overallAccuracy}
             topWeakness={os.topWeakness}
@@ -95,6 +121,7 @@ export default function App() {
 
         {activeTab === 'accounting' && (
           <AccountingHubTab
+            animeTheme={animeTheme}
             section={accountingSection}
             onSectionChange={setAccountingSection}
             autoStartMode={examAutoStart}
@@ -124,7 +151,7 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'finance' && <FinanceTab />}
+        {activeTab === 'finance' && <FinanceTab animeTheme={animeTheme} />}
 
         {activeTab === 'datastack' && <DataStackTab />}
 

@@ -27,10 +27,21 @@ const BC_WALLPAPERS = [
   { src: './images/bc-music-night.jpg', label: 'Black Bulls Hideout', pos: 'object-center' },
 ];
 
-const CORE_FORMS = [
+const SL_WALLPAPERS = [
+  { src: './images/sl-shadow-monarch.jpg', label: 'Shadow Monarch', pos: 'object-center' },
+  { src: './images/sl-system-dungeon.jpg', label: 'Double Dungeon', pos: 'object-center' },
+];
+
+const BC_CORE_FORMS = [
   { id: 'sword', label: 'ดาบแอนตี้เมจิก' },
   { id: 'magic', label: 'พลังเวทกรีมัวร์' },
   { id: 'twinblade', label: 'ดาบคู่เดวิล' },
+];
+
+const SL_CORE_FORMS = [
+  { id: 'sword', label: 'เขี้ยวคากะ' },
+  { id: 'magic', label: 'อาณาเขตเงา' },
+  { id: 'twinblade', label: 'มีดคู่เงา' },
 ];
 
 const TOPIC_THAI = {
@@ -60,10 +71,22 @@ function GrimoireRingGauge({
   const dash = (clamped / 100) * circ;
 
   const isCrimson = variant === 'crimson';
+  const isSoloRing = variant === 'solo';
   const stops = isCrimson
     ? ['#be123c', '#ff2e4c', '#fb7185']
-    : ['#d97706', '#e8be5a', '#fef08a'];
-  const glowColor = isCrimson ? 'rgba(255, 46, 76, 0.88)' : 'rgba(232, 190, 90, 0.88)';
+    : isSoloRing
+      ? ['#0284c7', '#38bdf8', '#e0f2fe']
+      : ['#d97706', '#e8be5a', '#fef08a'];
+  const glowColor = isCrimson
+    ? 'rgba(255, 46, 76, 0.88)'
+    : isSoloRing
+      ? 'rgba(56, 189, 248, 0.90)'
+      : 'rgba(232, 190, 90, 0.88)';
+  const orbitStroke = isCrimson
+    ? 'rgba(255,46,76,0.52)'
+    : isSoloRing
+      ? 'rgba(56,189,248,0.54)'
+      : 'rgba(232,190,90,0.48)';
 
   return (
     <div className="relative flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
@@ -87,7 +110,7 @@ function GrimoireRingGauge({
           cy={size / 2}
           r={outerR}
           fill="none"
-          stroke={isCrimson ? 'rgba(255,46,76,0.52)' : 'rgba(232,190,90,0.48)'}
+          stroke={orbitStroke}
           strokeWidth="1.2"
           strokeDasharray="3 4"
           className="rune-orbit"
@@ -129,6 +152,7 @@ function GrimoireRingGauge({
 }
 
 export function HomeTab({
+  animeTheme = 'solo',
   profile,
   overallAccuracy,
   topWeakness,
@@ -145,8 +169,8 @@ export function HomeTab({
   onGoDataStack,
   onGoVault,
   onGoDiscoverMusic,
-  onOpenCheatSheet,
 }) {
+  const isSolo = animeTheme === 'solo';
   const today = toISODate();
   const dailySolved = profile.dailyQuizCountToday || 0;
   const masteryPct = overallAccuracy.attempted > 0 ? overallAccuracy.percent : 0;
@@ -170,16 +194,21 @@ export function HomeTab({
   const [bgIndex, setBgIndex] = useState(() => {
     try {
       const saved = Number(localStorage.getItem('frame_personal_os_bc_bg'));
-      return Number.isFinite(saved) && saved >= 0 && saved < BC_WALLPAPERS.length ? saved : 0;
+      return Number.isFinite(saved) && saved >= 0 ? saved : 0;
     } catch {
       return 0;
     }
   });
 
+  const activeWallpapers = isSolo ? SL_WALLPAPERS : BC_WALLPAPERS;
+  const safeBgIndex = bgIndex % activeWallpapers.length;
+  const activeWallpaper = activeWallpapers[safeBgIndex];
+  const coreForms = isSolo ? SL_CORE_FORMS : BC_CORE_FORMS;
+
   const cycleWallpaper = () => {
     sfx.lock();
     setBgIndex((prev) => {
-      const next = (prev + 1) % BC_WALLPAPERS.length;
+      const next = (prev + 1) % activeWallpapers.length;
       try {
         localStorage.setItem('frame_personal_os_bc_bg', String(next));
       } catch {
@@ -189,14 +218,13 @@ export function HomeTab({
     });
   };
 
-  const triggerDevilUnion = () => {
+  const triggerOverdrive = () => {
     sfx.correct();
     setOverdriveSignal((n) => n + 1);
     setOverdriveActive(true);
     setTimeout(() => setOverdriveActive(false), 1100);
   };
 
-  const activeWallpaper = BC_WALLPAPERS[bgIndex];
   const topDue = dueQueue[0] || null;
   const weakTopicTh = topWeakness ? TOPIC_THAI[topWeakness.id] || topWeakness.name : '';
 
@@ -206,7 +234,7 @@ export function HomeTab({
     {
       id: 'accounting',
       label: 'บัญชี',
-      sub: 'บทเรียน 6 ขั้น · ฝึกสอบ · สูตรบัญชี',
+      sub: 'บทเรียน · ฝึกสอบ · สูตรบัญชี',
       icon: Layers,
       action: onGoAccounting || onGoStack,
       badge: dueQueue.length + mistakeCount,
@@ -217,7 +245,7 @@ export function HomeTab({
 
   return (
     <div className="relative hud-wipe">
-      {/* ==================== LAYER 0: CLEAN FULL-SCREEN BLACK CLOVER BACK PLATE ==================== */}
+      {/* ==================== LAYER 0: CLEAN FULL-SCREEN ANIME BACK PLATE ==================== */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
@@ -225,21 +253,25 @@ export function HomeTab({
         <img
           src={activeWallpaper.src}
           alt=""
-          className={`w-full h-full object-cover ${activeWallpaper.pos} opacity-[0.30] transition-all duration-700`}
+          className={`w-full h-full object-cover ${activeWallpaper.pos} ${
+            isSolo ? 'opacity-[0.52]' : 'opacity-[0.34]'
+          } transition-all duration-700`}
         />
         {/* Single smooth readability vignette: darkens outer edges softly so text left/right reads crisp without boxes */}
         <div
           className="absolute inset-0"
           style={{
-            background:
-              'radial-gradient(ellipse 52% 56% at 50% 48%, rgba(6, 6, 10, 0.25) 0%, rgba(6, 6, 10, 0.78) 62%, rgba(6, 6, 10, 0.94) 100%)',
+            background: isSolo
+              ? 'radial-gradient(ellipse 58% 60% at 50% 48%, rgba(4, 7, 17, 0.16) 0%, rgba(4, 7, 17, 0.62) 64%, rgba(4, 7, 17, 0.82) 100%)'
+              : 'radial-gradient(ellipse 52% 56% at 50% 48%, rgba(6, 6, 10, 0.25) 0%, rgba(6, 6, 10, 0.76) 62%, rgba(6, 6, 10, 0.92) 100%)',
           }}
         />
       </div>
 
-      {/* ==================== LAYER 1: TRUE FULL-SCREEN 3D ANTI-MAGIC STAGE (ZERO CLIPPING) ==================== */}
+      {/* ==================== LAYER 1: TRUE FULL-SCREEN 3D STAGE (ZERO CLIPPING) ==================== */}
       <HoloCore3D
         coreForm={coreForm}
+        animeTheme={animeTheme}
         overdriveSignal={overdriveSignal}
         masteryPercent={masteryPct}
         memoryPercent={avgMemoryHealth}
@@ -250,31 +282,47 @@ export function HomeTab({
       />
 
       {/* ==================== LAYER 2: PURE OPEN FLOATING UI OVERLAY (ZERO OVERLAPPING BOXES) ==================== */}
-      <div className="relative z-20 pointer-events-none lg:min-h-[calc(100vh-92px)] flex flex-col lg:justify-between gap-4 lg:gap-0">
+      <div className="relative z-20 pointer-events-none lg:min-h-[calc(100vh-92px)] flex flex-col lg:justify-between gap-2.5 lg:gap-0">
         {/* TOP WHISPER IDENTITY (Centered, borderless) */}
         <div className="pt-1 sm:pt-2 flex flex-wrap items-center justify-center gap-2.5 text-center">
+          {isSolo && (
+            <span className="font-mono text-[11px] font-bold tracking-[0.22em] text-sky-400">
+              [PLAYER]
+            </span>
+          )}
           <h1 className="text-base sm:text-lg font-bold tracking-wide text-white drop-shadow">
             {profile.name}
           </h1>
-          <span className="font-mono text-xs font-bold text-amber-300 tabular-nums">
+          <span
+            className={`font-mono text-xs font-bold tabular-nums ${
+              isSolo ? 'text-sky-300' : 'text-amber-300'
+            }`}
+          >
             {profile.totalXP || 0} XP
           </span>
           <span className="text-white/25">·</span>
           <span className="inline-flex items-center gap-1 text-xs text-slate-300">
-            <Rotate3d className="w-3.5 h-3.5 text-rose-400" strokeWidth={1.8} />
+            <Rotate3d
+              className={`w-3.5 h-3.5 ${isSolo ? 'text-sky-400' : 'text-rose-400'}`}
+              strokeWidth={1.8}
+            />
             <span>แตะฟัน · ลากหมุน 360°</span>
           </span>
         </div>
 
         {/* MIDDLE SYMMETRICAL OPEN STAGE: EQUAL LEFT MENU (272px) — OPEN 3D CENTER — EQUAL RIGHT TELEMETRY (272px) */}
-        <div className="my-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 lg:gap-6">
+        <div className="my-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 lg:gap-6">
           {/* LEFT RAIL (Desktop lg+): Pure Open Typographic Menu (ZERO icon boxes / ZERO frames) */}
           <nav
             aria-label="เมนูหลัก"
             className="hidden lg:flex pointer-events-auto w-[272px] shrink-0 flex-col justify-center space-y-2.5"
           >
-            <div className="pb-1 text-[11px] font-mono tracking-[0.2em] text-amber-200/80 uppercase">
-              เมนูหลัก
+            <div
+              className={`pb-1 text-[11px] font-mono tracking-[0.2em] uppercase ${
+                isSolo ? 'text-sky-300/90' : 'text-amber-200/80'
+              }`}
+            >
+              {isSolo ? '[SYSTEM MENU] เมนูหลัก' : 'เมนูหลัก'}
             </div>
 
             {sideMenuItems.map((item) => {
@@ -293,12 +341,18 @@ export function HomeTab({
                   {/* Thin vertical light stroke on hover (zero box!) */}
                   <span
                     aria-hidden="true"
-                    className="absolute left-0 top-1/2 -translate-y-1/2 w-[2.5px] h-2 group-hover:h-7 rounded-full bg-white/15 group-hover:bg-gradient-to-b group-hover:from-[#e8be5a] group-hover:to-[#ff2e4c] transition-all duration-200"
+                    className={`absolute left-0 top-1/2 -translate-y-1/2 w-[2.5px] h-2 group-hover:h-7 rounded-full bg-white/15 group-hover:bg-gradient-to-b transition-all duration-200 ${
+                      isSolo
+                        ? 'group-hover:from-[#bae6fd] group-hover:to-[#0284c7]'
+                        : 'group-hover:from-[#e8be5a] group-hover:to-[#ff2e4c]'
+                    }`}
                   />
 
                   <div className="flex items-center gap-3 min-w-0">
                     <Icon
-                      className="w-4 h-4 text-slate-300 group-hover:text-[#f3cf7a] transition-colors shrink-0"
+                      className={`w-4 h-4 text-slate-300 transition-colors shrink-0 ${
+                        isSolo ? 'group-hover:text-sky-300' : 'group-hover:text-[#f3cf7a]'
+                      }`}
                       strokeWidth={1.8}
                     />
                     <div className="min-w-0">
@@ -318,7 +372,9 @@ export function HomeTab({
                       </span>
                     )}
                     <ArrowRight
-                      className="w-4 h-4 text-amber-300 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all"
+                      className={`w-4 h-4 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all ${
+                        isSolo ? 'text-sky-300' : 'text-amber-300'
+                      }`}
                       strokeWidth={1.8}
                     />
                   </div>
@@ -327,29 +383,39 @@ export function HomeTab({
             })}
           </nav>
 
-          {/* CENTER OPEN TRANSPARENT WINDOW (Mobile/iPad spacer framed cleanly below the hovering 3D Sword) */}
-          <div className="h-[260px] sm:h-[340px] lg:h-[460px] lg:flex-1 pointer-events-none" />
+          {/* CENTER OPEN TRANSPARENT WINDOW (Mobile/iPad spacer framed cleanly below the hovering 3D Weapon) */}
+          <div className="h-[205px] sm:h-[320px] lg:h-[460px] lg:flex-1 pointer-events-none" />
 
           {/* RIGHT RAIL: Exact Equal Width (272px) & Equal Vertical Alignment as Left Menu (ZERO boxes / ZERO lines) */}
-          <aside className="pointer-events-auto w-full lg:w-[272px] shrink-0 flex flex-col justify-center items-center lg:items-end text-center lg:text-right space-y-4 lg:space-y-6">
-            <div className="hidden lg:block text-[11px] font-mono tracking-[0.2em] text-amber-200/80 uppercase">
-              สถานะวันนี้
+          <aside className="pointer-events-auto w-full lg:w-[272px] shrink-0 flex flex-col justify-center items-center lg:items-end text-center lg:text-right space-y-2.5 lg:space-y-6">
+            <div
+              className={`hidden lg:block text-[11px] font-mono tracking-[0.2em] uppercase ${
+                isSolo ? 'text-sky-300/90' : 'text-amber-200/80'
+              }`}
+            >
+              {isSolo ? '[STATUS] สถานะวันนี้' : 'สถานะวันนี้'}
             </div>
 
             {/* 1. Floating Luminous Aura Percentage Rings (Zero Box / Zero Fill) */}
             <div className="flex flex-col items-center lg:items-end gap-2.5">
               <div className="flex items-center gap-6">
-                <GrimoireRingGauge percent={masteryPct} variant="gold" subLabel="แม่นยำ" />
+                <GrimoireRingGauge
+                  percent={masteryPct}
+                  variant={isSolo ? 'solo' : 'gold'}
+                  subLabel="แม่นยำ"
+                />
                 <GrimoireRingGauge
                   percent={avgMemoryHealth}
-                  variant={avgMemoryHealth < 55 ? 'crimson' : 'gold'}
+                  variant={avgMemoryHealth < 55 ? 'crimson' : isSolo ? 'solo' : 'gold'}
                   subLabel="ความจำ"
                 />
               </div>
               <div className="flex items-center gap-2.5 font-mono text-xs text-slate-300 tabular-nums">
                 <span>ถูก {overallAccuracy.correct}/{overallAccuracy.attempted} ข้อ</span>
                 <span className="text-white/25">·</span>
-                <span className="text-amber-200">จบ {doneCount}/{learningTopics.length} บท</span>
+                <span className={isSolo ? 'text-sky-200' : 'text-amber-200'}>
+                  จบ {doneCount}/{learningTopics.length} บท
+                </span>
               </div>
             </div>
 
@@ -395,7 +461,10 @@ export function HomeTab({
             <div className="w-full max-w-sm lg:max-w-none space-y-1">
               <div className="flex items-center justify-center lg:justify-end gap-2.5">
                 <span className="text-xs font-semibold text-slate-300">
-                  ต้องทบทวนวันนี้ <span className="font-mono text-amber-300">({dueQueue.length})</span>
+                  ต้องทบทวนวันนี้{' '}
+                  <span className={`font-mono ${isSolo ? 'text-sky-300' : 'text-amber-300'}`}>
+                    ({dueQueue.length})
+                  </span>
                 </span>
                 <button
                   type="button"
@@ -403,7 +472,9 @@ export function HomeTab({
                     sfx.click();
                     onGoStack?.();
                   }}
-                  className="text-xs text-amber-200 hover:text-white inline-flex items-center gap-1 font-medium"
+                  className={`text-xs hover:text-white inline-flex items-center gap-1 font-medium ${
+                    isSolo ? 'text-sky-200' : 'text-amber-200'
+                  }`}
                 >
                   <span>แผนผัง</span>
                   <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.8} />
@@ -425,7 +496,9 @@ export function HomeTab({
                         sfx.correct();
                         onReviewTopic?.(topDue.topic.id);
                       }}
-                      className="font-bold text-amber-300 hover:text-white inline-flex items-center gap-1 transition-colors"
+                      className={`font-bold hover:text-white inline-flex items-center gap-1 transition-colors ${
+                        isSolo ? 'text-sky-300' : 'text-amber-300'
+                      }`}
                     >
                       <Check className="w-3.5 h-3.5" strokeWidth={2} />
                       <span>ทบทวน +20 XP</span>
@@ -443,7 +516,7 @@ export function HomeTab({
         <div className="pointer-events-auto pt-3 pb-2 flex flex-col items-center gap-3">
           {/* Clean Borderless Text Mode Switcher (Glowing Underline Only — Zero Box!) */}
           <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
-            {CORE_FORMS.map((f) => {
+            {coreForms.map((f) => {
               const active = coreForm === f.id;
               return (
                 <button
@@ -459,7 +532,13 @@ export function HomeTab({
                 >
                   <span>{f.label}</span>
                   {active && (
-                    <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-gradient-to-r from-[#ff2e4c] to-[#e8be5a]" />
+                    <span
+                      className={`absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-gradient-to-r ${
+                        isSolo
+                          ? 'from-[#0284c7] via-[#38bdf8] to-[#bae6fd]'
+                          : 'from-[#ff2e4c] to-[#e8be5a]'
+                      }`}
+                    />
                   )}
                 </button>
               );
@@ -467,9 +546,15 @@ export function HomeTab({
 
             <button
               type="button"
-              onClick={triggerDevilUnion}
+              onClick={triggerOverdrive}
               className={`pb-1.5 text-xs sm:text-sm font-bold inline-flex items-center gap-1 transition-colors ${
-                overdriveActive ? 'text-amber-300' : 'text-rose-400 hover:text-rose-200'
+                isSolo
+                  ? overdriveActive
+                    ? 'text-white'
+                    : 'text-sky-300 hover:text-sky-100'
+                  : overdriveActive
+                    ? 'text-amber-300'
+                    : 'text-rose-400 hover:text-rose-200'
               }`}
             >
               {overdriveActive ? (
@@ -477,7 +562,7 @@ export function HomeTab({
               ) : (
                 <Flame className="w-3.5 h-3.5" strokeWidth={2} />
               )}
-              <span>DEVIL UNION</span>
+              <span>{isSolo ? 'ARISE' : 'DEVIL UNION'}</span>
             </button>
           </div>
 
@@ -498,13 +583,18 @@ export function HomeTab({
             <button
               type="button"
               onClick={cycleWallpaper}
-              className="min-h-[38px] px-2 py-1 text-xs text-slate-300 hover:text-amber-200 inline-flex items-center gap-1.5 transition-colors"
+              className={`min-h-[38px] px-2 py-1 text-xs text-slate-300 inline-flex items-center gap-1.5 transition-colors ${
+                isSolo ? 'hover:text-sky-200' : 'hover:text-amber-200'
+              }`}
               title={`สลับภาพพื้นหลัง: ${activeWallpaper.label}`}
             >
-              <Image className="w-3.5 h-3.5 text-amber-300" strokeWidth={1.7} />
+              <Image
+                className={`w-3.5 h-3.5 ${isSolo ? 'text-sky-300' : 'text-amber-300'}`}
+                strokeWidth={1.7}
+              />
               <span className="hidden sm:inline">{activeWallpaper.label}</span>
               <span className="font-mono text-[11px] text-slate-400">
-                ({bgIndex + 1}/{BC_WALLPAPERS.length})
+                ({safeBgIndex + 1}/{activeWallpapers.length})
               </span>
             </button>
           </div>

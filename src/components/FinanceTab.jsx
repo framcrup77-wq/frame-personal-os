@@ -224,7 +224,8 @@ function WalletCard({
   );
 }
 
-export function FinanceTab() {
+export function FinanceTab({ animeTheme = 'solo' }) {
+  const isSolo = animeTheme === 'solo';
   const [gasUrl, setGasUrl] = useState(() => {
     try {
       return localStorage.getItem(GAS_URL_STORAGE_KEY) || '';
@@ -620,14 +621,25 @@ export function FinanceTab() {
         {/* Top Telemetry & Sync Controls */}
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-white/[0.08]">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-2 font-mono text-[11px] font-bold tracking-[0.16em] text-amber-200 uppercase">
+            <span
+              className={`inline-flex items-center gap-2 font-mono text-[11px] font-bold tracking-[0.16em] uppercase ${
+                isSolo ? 'text-sky-200' : 'text-amber-200'
+              }`}
+            >
               <span
                 className={`relative w-2 h-2 rounded-full arcane-beacon ${
-                  gasUrl && !error ? 'bg-emerald-400 text-emerald-400' : 'bg-[#ff2e4c] text-[#ff2e4c]'
+                  gasUrl && !error
+                    ? 'bg-emerald-400 text-emerald-400'
+                    : isSolo
+                      ? 'bg-[#38bdf8] text-[#38bdf8]'
+                      : 'bg-[#ff2e4c] text-[#ff2e4c]'
                 }`}
               />
-              <Sparkles className="w-3.5 h-3.5 text-[#e8be5a]" strokeWidth={1.8} />
-              <span>GRIMOIRE // FINANCE OS</span>
+              <Sparkles
+                className={`w-3.5 h-3.5 ${isSolo ? 'text-sky-300' : 'text-[#e8be5a]'}`}
+                strokeWidth={1.8}
+              />
+              <span>{isSolo ? '[SYSTEM] // FINANCE OS' : 'GRIMOIRE // FINANCE OS'}</span>
             </span>
 
             {isUsingSample ? (
